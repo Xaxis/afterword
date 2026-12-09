@@ -5,6 +5,7 @@ import { sweepChallenges } from "@/server/auth/passkeys";
 import { sweepSessions } from "@/server/auth/sessions";
 import { pg } from "@/server/db";
 import { cronAllowed, failure, json } from "@/server/http";
+import { beat } from "@/server/overlook";
 import { sweepRemoved } from "@/server/plan/items";
 import { sweepNotes } from "@/server/plan/notes";
 
@@ -29,8 +30,10 @@ export async function GET(req: Request) {
         await pg()`delete from afterword.inbound_events where received_at < now() - interval '30 days'`
       ).count,
     };
+    await beat("OVERLOOK_BEAT_MAINTAIN");
     return json(200, { ok: true, counts });
   } catch (e) {
+    await beat("OVERLOOK_BEAT_MAINTAIN", e instanceof Error ? e.message : "failed");
     return failure(e, "cron.maintain");
   }
 }

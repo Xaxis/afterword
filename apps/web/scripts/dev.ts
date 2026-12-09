@@ -13,7 +13,7 @@ import { existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { migrateDatabase } from "../src/server/db/migrate";
 import { startPostgres } from "../test/postgres";
-import { APP_PASSWORD, localEnv, localPorts } from "./local-env";
+import { APP_PASSWORD, localEnv, localPorts, PRODUCTION_ONLY } from "./local-env";
 
 const port = Number(process.env.PORT ?? 3570);
 const prod = process.argv.includes("--prod");
@@ -26,14 +26,7 @@ await migrateDatabase(pg.url, { appPassword: APP_PASSWORD });
 const distDir = `.next-${prod ? "prod" : "dev"}-${port}`;
 const dist = resolve(import.meta.dirname, "..", distDir);
 const env: NodeJS.ProcessEnv = { ...process.env, ...localEnv(port), NEXT_DIST_DIR: distDir };
-for (const k of [
-  "SUPABASE_URL",
-  "SUPABASE_SECRET_KEY",
-  "OVERLOOK_INGEST_URL",
-  "OVERLOOK_KEY",
-  "VERCEL",
-])
-  delete env[k];
+for (const k of [...PRODUCTION_ONLY, "VERCEL"]) delete env[k];
 if (built) {
   if (!existsSync(resolve(dist, "BUILD_ID"))) {
     console.error(`${distDir} has no build: run with --prod --build-only first.`);

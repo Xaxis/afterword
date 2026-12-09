@@ -39,6 +39,8 @@ const schema = z.object({
   /** Overlook (overlook.technology): where failures are reported, and the stats token. */
   OVERLOOK_INGEST_URL: z.url().optional(),
   OVERLOOK_KEY: z.string().optional(),
+  OVERLOOK_BEAT_RELEASE: z.url().optional(),
+  OVERLOOK_BEAT_MAINTAIN: z.url().optional(),
   STATS_TOKEN: z.string().min(16).optional(),
 });
 

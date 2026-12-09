@@ -33,6 +33,15 @@ export default function Privacy() {
             settings.
           </li>
         </ul>
+        <h2>Counting visits</h2>
+        <p>
+          We count visits to our public pages, like this one, with our own privacy-friendly
+          analytics. Pages of your plan, invitations and sign-in are never counted. It sets no
+          cookies and stores nothing on your device unless you opt out; your IP address is used only
+          to make a daily anonymous count and is never stored. To opt out on this site, open any
+          page with <span className="code">?ov_ignore=1</span> at the end of its address, which this
+          browser then remembers.
+        </p>
         <h2>Who else handles it</h2>
         <p>Afterword runs on a few services that store or carry data for us under contract:</p>
         <ul>

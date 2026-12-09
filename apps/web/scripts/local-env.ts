@@ -18,6 +18,16 @@ export function localPorts(port: number) {
 const local = (name: string) =>
   createHash("sha256").update(`afterword-local-${name}`).digest().toString("base64");
 
+/** Settings that reach production services: a local run never has them. */
+export const PRODUCTION_ONLY = [
+  "SUPABASE_URL",
+  "SUPABASE_SECRET_KEY",
+  "OVERLOOK_INGEST_URL",
+  "OVERLOOK_KEY",
+  "OVERLOOK_BEAT_RELEASE",
+  "OVERLOOK_BEAT_MAINTAIN",
+] as const;
+
 export function localEnv(port: number): Record<string, string> {
   const { pgPort } = localPorts(port);
   return {
@@ -34,14 +44,15 @@ export function localEnv(port: number): Record<string, string> {
     SUPABASE_URL: "",
     OVERLOOK_INGEST_URL: "",
     OVERLOOK_KEY: "",
+    OVERLOOK_BEAT_RELEASE: "",
+    OVERLOOK_BEAT_MAINTAIN: "",
   };
 }
 
 /** Points this process at the local database, and refuses to go on if that isn't where it points. */
 export function pointAtLocalDb(port: number) {
   Object.assign(process.env, localEnv(port));
-  for (const k of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "OVERLOOK_INGEST_URL", "OVERLOOK_KEY"])
-    delete process.env[k];
+  for (const k of PRODUCTION_ONLY) delete process.env[k];
   if (!/@127\.0\.0\.1:\d+\//.test(process.env.DATABASE_URL ?? "")) {
     throw new Error("this works only against the local database");
   }

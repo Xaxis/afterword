@@ -1,4 +1,5 @@
 import { cronAllowed, failure, json } from "@/server/http";
+import { beat } from "@/server/overlook";
 import { readWaitingNotes } from "@/server/plan/notes";
 import { takeWaitingEmail } from "@/server/plan/notes-email";
 import { runRelease } from "@/server/plan/release";
@@ -16,8 +17,10 @@ export async function GET(req: Request) {
     const release = await runRelease();
     const emails = await takeWaitingEmail();
     const notes = await readWaitingNotes();
+    await beat("OVERLOOK_BEAT_RELEASE");
     return json(200, { ok: true, ...release, emails, notes });
   } catch (e) {
+    await beat("OVERLOOK_BEAT_RELEASE", e instanceof Error ? e.message : "failed");
     return failure(e, "cron.release");
   }
 }

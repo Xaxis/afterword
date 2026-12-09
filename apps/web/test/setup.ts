@@ -17,7 +17,13 @@ process.env.RESEND_INBOUND_KEY = "re_inbound_test";
 process.env.RESEND_WEBHOOK_SECRET = `whsec_${Buffer.alloc(24, 3).toString("base64")}`;
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_API_KEY;
-delete process.env.OVERLOOK_INGEST_URL;
+for (const k of [
+  "OVERLOOK_INGEST_URL",
+  "OVERLOOK_KEY",
+  "OVERLOOK_BEAT_RELEASE",
+  "OVERLOOK_BEAT_MAINTAIN",
+])
+  delete process.env[k];
 
 afterAll(async () => {
   await closeDb();
