@@ -28,6 +28,11 @@ const OPTIONAL = ["RESEND_API_KEY", "OVERLOOK_INGEST_URL", "OVERLOOK_KEY", "STAT
 const inbound = ["RESEND_INBOUND_KEY", "RESEND_WEBHOOK_SECRET"].filter((k) => env[k]);
 if (inbound.length === 1)
   throw new Error(`.env has ${inbound[0]} but not the other inbound setting`);
+// Any full-access key on a team reads every email that team receives: notes come in only on a
+// Resend team of Afterword's own, never the team the other projects share.
+if (env.RESEND_INBOUND_KEY && env.RESEND_INBOUND_KEY === env.RESEND_FULL_KEY) {
+  throw new Error("RESEND_INBOUND_KEY is the shared team's key: notes need a team of their own");
+}
 const SECRETS = [
   "CODE_SECRET",
   "AFTERWORD_MASTER_KEY",
