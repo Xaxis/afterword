@@ -1,0 +1,376 @@
+# Flows: what a person does, step by step
+
+Each journey as built, from the person's side, with page paths and the words on screen. "Primary" is
+the one filled button on a screen. "Planner only" marks what nobody else can do. Seven scripts drive
+most of this for real in Chromium: `apps/web/scripts/flow-check.ts`, `files-check.ts`,
+`notes-check.ts`, `connector-check.ts`, `release-check.ts`, `takeback-check.ts` and
+`delete-check.ts`. The kinds of entry are in `taxonomy.md`.
+
+## Who is who
+
+| Role | Now | When the plan is passed on |
+|---|---|---|
+| Planner | Whose plan it is: "Decides everything." | After a death, the plan can't be changed |
+| Helper | "Sees what the planner shares with helpers, and adds to it, to help put the plan together." | Receives what the planner chose; sees "if I can't manage" entries on incapacity |
+| Trusted contact | "Sees nothing now unless it's shared with everyone." Changes nothing. | Receives what's meant for them, and "can let Afterword know" |
+| Executor | A mark on a helper or trusted contact: "the person who will settle things." | Receives "Only my executor" entries (money, by default); sees "if I can't manage" entries |
+
+Wording from `apps/web/src/server/plan/words.ts`. Who sees and changes what is decided in one place,
+`packages/core/src/sharing.ts`.
+
+## 1. First visit and sign-up
+
+1. Home `/`: "Start your plan" goes to `/signin`.
+2. `/signin`, "Sign in to Afterword": "New here? Type your email and we'll make your account. There's
+   no password to remember." Field "Your email address". Primary: **"Email me a code"**.
+3. "Check your email": a six-digit code that "works for 30 minutes". Field "The code from the email".
+   Primary: **"Sign in"**. Below: "send a new code" and "Use a different email address".
+4. She lands on `/plans`: "Welcome to Afterword" with "Start your plan", or straight into her plan if
+   she has exactly one and no invitation waiting.
+
+No passwords anywhere. Sessions last 30 days idle and 90 at most, because people here sign in rarely
+(`apps/web/src/server/auth/sessions.ts`). Changing the circle, the release wait, notes by email,
+an own AI key, passkeys, connecting an assistant, taking a plan back and deleting it need a sign-in
+from the last 15 minutes: she sees "Confirm it's you" and signs in again.
+
+**Passkeys, later.** The welcome page offers "Make signing in easier" with "Set it up on this
+device"; Settings, "Signing in", has "Set up this device". After that, `/signin` shows "Or use this
+device" with "Use my face, fingerprint or screen lock".
+
+Driven by `flow-check.ts`.
+
+## 2. Starting a plan and the guided start
+
+1. `/plans/new`, "What is your full name?": "The plan is yours, in your name. Only you decide who sees
+   it and who receives what." Primary: **"Start my plan"**. A side box, "Helping someone else with
+   theirs?", says a plan belongs to the person it's about. Each person has one plan of their own.
+2. `/plan/[id]/welcome`, "Welcome, Margaret.": a book of 9 chapters, start with the 19 essentials,
+   "We'll ask one question at a time. Answer what you can, skip what you can't, and stop whenever you
+   like." and "For now, only you can see your plan." Primary: **"Start with the first question"**.
+   Link: "Look at the contents first".
+3. `/plan/[id]/next`: one essential per page, in contents order. Running head "About me, question 1
+   of 19"; heading the kind's question; under it, why it matters. Then:
+   - Primary: **"Yes, let's write it down"** (one-only kinds) or **"Add a doctor"** (kinds with
+     several entries; the words come from `addWords()` in `packages/core/src/taxonomy.ts`, so it
+     reads "Add a person to tell" or "Add someone who depends on you"), opening
+     `/plan/[id]/add/[kind]?then=next`.
+   - "This doesn't apply to me": counts as done.
+   - "Come back to this later": moves on, marks nothing, asks again next time.
+4. After saving: back on `/next` with "Saved." and, where it fits, "Add another doctor".
+5. At the end: "That's all for now" (with how many were left for later) or "Every essential is in
+   place". Primary: "Back to the contents".
+
+The contents page `/plan/[id]` is home from then on: "6 of the 19 essentials are in place." (never
+how many are left), primary **"Pick up where you left off"** with "Next: medicines." under it, the
+nine chapters marked "Done", "Started" or nothing yet, the essentials (", done" or ", doesn't
+apply"), the circle, and "Also" (print, things removed, and for the planner "When and how your plan
+is passed on" and "Delete this plan"). On a phone each chapter's word sits under its title.
+
+The guided start, the progress and the essentials are the planner's: a helper sees only part of the
+plan, so "what's missing" would ask about things the planner already wrote down. A helper's contents
+page says "This is what Margaret has shared with you so far. Add what you know: Margaret decides who
+sees it.", with a count of what they can see beside each chapter. A trusted contact sees only the
+chapters with something shared with them.
+
+Driven by `flow-check.ts` (plan started, first question answered, "1 of the 19 essentials" counted).
+
+## 3. Adding and changing entries
+
+1. A chapter, `/plan/[id]/s/[section]`, lists each kind with its entries ("Open"), or its question when
+   empty, with "Add a pet", "Add your will", "Add someone who depends on you" or "Add another pet"
+   (`addWords()`). Empty essentials also offer "This doesn't apply to me" ("Actually, it does" undoes
+   it).
+2. `/plan/[id]/add/[kind]`: heading, why it matters, any caution as "Note: ...", then each field with
+   its label above and hint below. Rarer fields wait behind "More details, if you know them".
+   Primary: **"Save this"** ("Save my details" for kinds named "My ..."); "Cancel". A "Good to know"
+   box holds the professional note and official links.
+3. `/plan/[id]/e/[item]`: "Saved." with the time. The heading is the entry's name; a one-only entry
+   is called by its kind ("Will", "Facts for the death certificate"), except "My details", which
+   takes her name. Each answer beside its question with "Change"; a secondary "Add more details" or
+   "Change this"; "Papers and photos" (section 4); "Who sees this" in three sentences; "Last changed
+   ... by Sarah, first added by you."; "Remove this entry".
+4. `/plan/[id]/e/[item]/edit`, primary **"Save changes"**. If someone saved first: "Someone changed
+   this entry while you had it open. Your changes weren't saved. Look at it again."
+
+What was typed survives every problem. A one-only kind never gets a second entry; adding again
+changes the one there. Helpers add and change what they can see. Trusted contacts read only. An
+entry someone may not see is simply "not found".
+
+## 4. Papers and photos
+
+The "Papers and photos" part of an entry's page keeps a scan of the real thing with it: the will,
+the front of a policy, the deed (`apps/web/src/server/plan/entry-files.ts`).
+
+1. Empty, it says "Nothing is kept with this yet. A photo or scan of the real thing helps your
+   family find it and trust it." Field "Add a photo or a PDF", hint "On a phone this lets you take a
+   photo. A photo of the first page is often enough. Please don't add anything that shows a
+   password or a full card or account number." Secondary: **"Keep it with this entry"**.
+2. Photos shrink on the device (2000px on the longest side) and go one at a time ("Keeping 2 of
+   3…"); PDFs go as they are. Then "Kept." or "Kept, all of them."
+3. Each file: the photo itself (a PDF shows only its name), its name, "Photo, 240 KB, added December
+   9, 2026", and "Open", "Save a copy" and "Remove".
+4. "Remove" acts at once: "Removed. You can bring it back for 30 days." with **"Bring it back"**
+   ("It's back."). After 30 days the daily sweep deletes it and its stored bytes. A removed entry's
+   files go with it when it is swept.
+
+Only photos and PDFs, told apart by their bytes ("Afterword keeps photos and PDFs. That file is
+neither."). Up to 20 per entry, 4 MB each, and 100 MB per plan ("Your plan holds 100 MB of papers and
+photos, and this would go over. Remove some you no longer need first.").
+
+Papers follow their entry: whoever may see it may open them, whoever may change it may add or
+remove them until a death, and a release passes them on with it. To anyone else the entry and its files are "not
+found". The printed plan lists their names ("Kept with it in Afterword: ..."), and an assistant sees
+only their names (`get_entry`).
+
+Driven by `files-check.ts` (a photo shrunk, kept, shown, saved, removed and brought back, at phone
+and desktop widths; a trusted contact gets "not found" for an entry he may not see and its file).
+
+## 5. Choosing who sees an entry (planner only)
+
+"Change who sees this" opens `/plan/[id]/e/[item]/share`, "Who sees ...?":
+
+- "Who can see it now?": "Only me", "Me and my helpers", "Everyone in my circle, trusted contacts too".
+- "Who receives it when you die?": "Everyone in my circle", "Only my executor", "Only the people I
+  choose" (a tick box per person), "No one. It stays private." Hint: "Nobody receives anything until
+  Afterword has been told, and the wait you set has passed."
+- "If you can no longer manage your own affairs": "Let my helpers and executor see it, so they can
+  look after things for me".
+
+Primary: **"Save who sees this"**, then "Who sees this is changed." A helper can never widen sharing,
+an assistant can't reach it, and after a death nobody can change it. `/plan/[id]/release` lists what
+each person would receive, each line linking back here.
+
+## 6. Secrets caught before saving
+
+`findSecrets()` (`packages/core/src/sensitive.ts`) checks every value for a password, PIN, full Social
+Security or card number, recovery phrase, security answer or backup codes.
+
+- **On the site**, nothing is saved yet. "Before we save this" names it ("This looks like a password.
+  Afterword isn't the place for passwords. Say where they are kept instead.") and offers to change
+  it or "Save it as it is". A full Social Security or card number or a recovery phrase can't be
+  saved past the warning, on any path: the box says "Change it below: Afterword can't keep this
+  one." (`neverKept()`). Everything typed stays in the form.
+- **From a note**, it is left out of the suggestions: "Your note had what looks like a password, PIN
+  or full number. We left it out and didn't keep it." A secret typed into a suggestion is refused.
+- **From an assistant**, an addition or a change is refused with the reason.
+- **Papers and photos** aren't read, so nothing checks them; the hint asks her not to add one that
+  shows a password or a full number.
+
+Driven by `flow-check.ts` (caught, typed text kept) and `notes-check.ts` (never reaches the page).
+
+## 7. Removing and bringing back
+
+"Remove this entry" acts at once, with no "are you sure". The chapter then says "Removed. You can
+bring it back for 30 days." with **"Undo"**. "Things removed in the last 30 days" on the contents page
+opens `/plan/[id]/removed`, with "Bring it back" beside each ("It's back."). After 30 days the daily
+sweep deletes it for good, with its papers and photos. Whoever could change an entry can remove and
+restore it, until a death.
+
+## 8. The circle
+
+`/plan/[id]/circle`, "Your circle": "Only you decide who is here and what they see." Each person with
+role, relationship and what the role means, and a box, "What each person can do".
+
+**Inviting (planner).** Without a fresh sign-in, the page first asks her to "Confirm it's me". "Invite
+someone" opens `/plan/[id]/circle/invite`, "Who would you like to invite?": "Their name", "Their email
+address", "Who they are to you" (optional), "What they'll do" (Helper or Trusted contact, each
+explained), "They are my executor". Primary: **"Send the invitation"**, then "Invitation sent."
+
+**Accepting.** The email ("Margaret asked you to join Margaret's plan on Afterword") has "See the
+invitation". The link works for 14 days, once, and only for the address it was sent to, so a
+forwarded link opens nothing. `/invite/[token]` explains the role, then: "Continue with sarah@..."
+(signs her in, or makes her account); primary **"Accept and open the plan"** once signed in as that
+address; "Sign out" if signed in as someone else. Expired: "This invitation has run out." Used or
+taken back: "This invitation can't be used". Invitations also wait on `/plans` with "Accept". Either
+way she lands on the contents page: "Welcome. You're in Margaret's circle now, as a helper. Below is
+what Margaret has shared with you so far; it grows as they add to it." When a helper joins,
+everyone already in the circle is emailed, so a new face is never a secret.
+
+**A helper invites.** "Margaret will be asked first. Nobody is invited until Margaret says yes."
+Primary: "Ask for a yes". The planner is emailed and sees "Waiting for your yes" with "Yes, invite
+Ruth" and "No".
+
+**Changing and removing (planner only, fresh sign-in).** "Change" opens `/plan/[id]/circle/[member]`
+(relationship, role, executor; "Save"). "Remove from the circle" and "Send the invitation again" act at
+once, each saying what it is doing ("Removing…", "Sending it again…"). Anyone but the planner can
+"Leave Margaret's circle".
+
+## 9. Notes: a photo, typed text or an email
+
+1. "Have notes already? Add them from a photo or an email" on the contents page opens
+   `/plan/[id]/notes`, "Notes and photos": "Afterword reads it and suggests what to add to the plan.
+   Nothing is saved until you check it."
+2. "A photo of your notes, or a document" (up to 10 photos or a PDF; on a phone it takes a photo) and
+   "Or type or paste your notes". Primary: **"Read my note"**. Photos shrink on the device and go one
+   at a time ("Sending photo 2 of 3…", "Keep this page open.").
+3. `/plan/[id]/notes/[note]`: "Reading your note…", "This page will update by itself."
+4. Then "2 things to check", a one-sentence summary, and each suggestion: its kind, "From your note:
+   "..."", and its fields as a form she can change, beside the photo (above it on a phone). Primary per
+   suggestion: **"Save to the plan"**; or "Not this". When none are left: "All checked". If nothing
+   fitted: "We didn't find anything for the plan in this note."
+
+A saved suggestion is an ordinary checked entry: she confirmed it. Notes and photos are deleted 30
+days after they arrive ("Delete this note now" does it sooner); what was saved stays. Planner and
+helpers can add notes; a helper sees only their own. The contents page says "A note is waiting for
+you to check" until it's done.
+
+**Notes by email (planner only).** "Set up notes by email" opens `/plan/[id]/notes/email`. "Who may
+email notes to your plan?": "Off", "Only me", "Me and my helpers" (fresh sign-in). The plan gets its own
+address, like `margaret.k7q2m9x4p3w8@...`, shown on the notes page with "Save this address as a
+contact". Mail from an allowed sender, signed by the sender's domain, is read the same way, and the
+sender gets a reply with "Check my note". Anything else is held, "An email is waiting for you", with
+"Read it anyway" and "Delete it", and is never replied to. "Give my plan a new address" retires the old
+one.
+
+Driven by `notes-check.ts` (two suggestions read, the password left out, one changed and saved, one
+set aside, the entry found in the plan).
+
+## 10. Entries that need checking
+
+Anything an assistant adds or changes is saved as "needs checking". It shows on the contents page
+("One entry needs checking:"), in its chapter (a "Needs checking" tag in blue-black, not a warning),
+and on the entry: "This needs checking. Claude added this, and nobody has checked it yet. Read it
+below. If it's right, say so; if not, change it." Primary: **"It's right"**; or "Change something".
+Then "Thank you. It's checked." Saving a change on the site also checks it.
+
+Only a person on the site can check an entry. Until then it doesn't count toward the essentials. It
+is still passed on in a release, so the release preview names it with "(not yet checked)", and it
+prints with "(not yet checked)".
+
+## 11. Connecting Claude or ChatGPT
+
+1. `/assistants` gives the address, `https://afterword.diy/mcp`, and the steps for Claude ("Add custom
+   connector") and ChatGPT (Apps and Connectors).
+2. The assistant sends her to `/oauth/authorize` (fresh sign-in). "Connect Claude to Afterword?" says
+   it will "read what you can read in your plans" and, when the assistant asks to write, a ticked box
+   "Also add things and change them." It never gets more than it asked for or she allowed. It "will
+   never be able to" change who sees or receives anything, change the circle, change how or
+   when the plan is passed on, delete or send anything. "It stops after 60 days without use, and after
+   six months in any case." Primary: **"Allow"**; or "Don't allow". An email confirms it.
+3. Settings, "Claude and ChatGPT", lists each connection with "Disconnect".
+
+The tools (`apps/web/src/server/mcp/tools.ts`) open each plan as the person behind the connection, so
+the assistant sees exactly what they would. An assistant reading the planner's plan never counts as
+the planner being here (section 12).
+
+Driven by `connector-check.ts` (discovery, consent, "Don't allow" and "Allow", tokens, tool calls, and
+Margaret checking Claude's entry on the site).
+
+## 12. Reporting, and passing a plan on
+
+Rules: `apps/web/src/server/plan/release.ts` and `life.ts`. The planner reads them on
+`/plan/[id]/release`, "How your plan is passed on": "Nothing is passed on until Afterword is told, a
+second person confirms it, and a wait has passed. If you sign in at any point, it stops."
+
+**Reporting (anyone in the circle but the planner).** "Tell Afterword that Margaret has died or can no
+longer manage" on the contents page opens `/plan/[id]/report`, "Let Afterword know about Margaret".
+"What has happened?": "Margaret has died" or "Margaret can no longer manage their own affairs,
+because of illness or injury". An optional note everyone sees. "What happens next" in three steps,
+and a required tick, "I understand, and what I'm telling Afterword is true". Primary: **"Tell
+Afterword"**. One report waits at a time.
+
+**Alerts to the planner, by email only.** At once (day 0): "Are you all right? Someone has contacted
+Afterword about you", with one button, **"I'm here: stop this"**. Again on days 2, 4 and 6 while it
+waits for a second person. The moment someone confirms it: "Are you all right? Your plan will be
+passed on unless you stop it", and again on days 2, 4 and 6 after that. Every email about one report
+carries the same link, so pressing an older one still works.
+
+**Confirming (a second person, within 14 days).** The others are emailed, and their contents page
+says "Tom Ellis told Afterword that Margaret has died." with "Confirm it, or say it's a mistake". The
+report page shows when, what was written, and what happens next. "Only confirm it if you know it to be
+true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report; unconfirmed, it
+lapses after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
+the planner's wait, at least 14 days), and the release page warns the planner of this. The reporter
+is told so too: "Nobody else in the circle can confirm it, so we'll wait twice as long before
+anything is passed on."
+
+**The wait (planner only).** From confirmation: 3, 7 ("most people choose this"), 14 or 30 days, set
+with "Save the wait" (fresh sign-in). Everyone is told the date.
+
+**Stopping it.** Any of these ends a waiting report, and the circle is told:
+- The planner opens her plan on the site. Her contents page says "Because you're here, we've stopped
+  it, and told your circle. Nothing was passed on." Only her own visit counts, never an assistant's
+  (`openPlan`, `apps/web/src/server/plan/access.ts`).
+- She opens the emailed link, `/here/[token]`, "Are you all right?", and presses **"I'm here: stop
+  this"**. No sign-in; a press, so a mail scanner following the link can't stop anything. Then
+  "Thank you. It's stopped." A link with nothing left to stop says "This link has nothing waiting
+  to stop", tells her that signing in stops anything still waiting, and offers **"Sign in to
+  Afterword"**.
+- Anyone in the circle presses "It's a mistake: stop this" (the reporter: "Take back my report"), a
+  secondary button, since stopping is the safe choice.
+
+A person whose report the planner stopped can't report again for 30 days.
+
+**Release.** A job every 15 minutes releases what is due. After a death, each person who receives
+something, and the executor, is emailed "Margaret left some things for you in Afterword". They see
+only the chapters holding what they receive, with the papers and photos kept with each entry: "Take
+your time: nothing in it will change." The plan is read-only for everyone, the planner included:
+"This plan is now kept as it was." Only a living planner can undo it (section 13).
+
+**Incapacity is different.** Helpers and the executor see what the planner marked "Let my helpers and
+executor see it" (health and money entries, by default). The plan stays editable, and it all closes
+the moment the planner signs in: "Welcome back. What was opened while you couldn't manage is private
+to you again."
+
+**What the planner checks.** The release page's "What each person would receive" shows, after a death
+and on incapacity, what everyone gets, what only one person gets, and "Nobody yet": entries nobody
+would receive, like a letter to someone outside the circle. Each is named "Bank account: First
+Federal", or just "Will" for an entry called by its kind, with "(not yet checked)" after any entry
+nobody has checked.
+
+Driven by `release-check.ts` (the tick is required; Tom reports; Sarah confirms; Margaret stops it from
+the emailed link, once; her opening the plan stops a second report; the release page). The release
+after the wait, the reminders and the lapse are not driven by a script; `apps/web/test/release.test.ts`
+covers the reminders, the one link and the email on confirmation.
+
+## 13. Taking a plan back (planner only)
+
+If a plan was passed on after a report of her death and Margaret is alive, her contents page says
+"Afterword was told that you had died": "Your plan was passed to the people you chose on ... If
+you're reading this, it was a mistake. You can take your plan back: it becomes private to you
+again, and we tell your circle." Primary: **"It's me: take my plan back"**.
+
+1. Without a sign-in from the last 15 minutes, pressing it sends her to "Confirm it's you" first,
+   then back to the contents page to press it again.
+2. Then "Your plan is yours again, private as it was, and we've told your circle." The circle is
+   emailed "Margaret is here: the plan was passed on by mistake". Whoever reported it can't report
+   again for 30 days.
+
+Opening the plan is not enough, unlike stopping a waiting report: after a real death someone else
+may be using her signed-in tablet. It takes a fresh sign-in and a press (`takeBackPlan`,
+`apps/web/src/server/plan/release.ts`). An incapacity release needs none of this; it ends when she
+signs in.
+
+Driven by `takeback-check.ts` (a throwaway plan marked passed on, its planner sees what happened,
+presses once, and the plan is hers again).
+
+## 14. Print
+
+"Print the plan, or save it as a PDF" opens `/plan/[id]/print`. Primary: **"Print, or save as a PDF"**
+(the browser's print). "This shows only what you can see. Printed pages aren't locked, so keep them
+somewhere safe, like with your will." A title page ("What my family will need to know", "Printed on
+... Check Afterword for anything newer."), the contents, then each chapter on its own pages, each entry
+ending with the names of papers kept with it ("Kept with it in Afterword: ...") and who receives it.
+Anyone who can open a plan can print what they can see.
+
+## 15. Deleting a plan (planner only)
+
+"Delete this plan" in "Also" on the contents page opens `/plan/[id]/delete`, "Delete this plan":
+"Everything in it goes: every entry, letter, paper and photo, and the record of who changed what.
+Nobody in your circle will be able to open it again, and neither will we. It can't be undone." Then
+"If you'd like a copy first, print it, or save it as a PDF." and "We'll email the people in your
+circle to say it has been deleted."
+
+1. Without a sign-in from the last 15 minutes: "To keep your plan safe, sign in again first." with
+   "Sign in again".
+2. Then a tick, "I understand that my plan will be deleted for good.", and **"Delete my plan for
+   good"** in oxblood ("Deleting…").
+3. She lands on `/plans`: "Your plan has been deleted, and we've told your circle." The circle is
+   emailed "Margaret has deleted their plan". The plan's address now answers "not found".
+
+The stored files go first, then the plan, its key, everything in it and its history
+(`apps/web/src/server/plan/erase.ts`). Not offered once a plan was passed on after a death; then the
+executor asks Afterword (the privacy page).
+
+Driven by `delete-check.ts` (a throwaway planner with a helper deletes the plan from its own page,
+is told so, and the plan's address is gone).
