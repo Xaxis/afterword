@@ -21,7 +21,9 @@ const PUBLIC: RegExp[] = [
   /^\/api\/auth\/(code|verify|signout)$/,
   /^\/api\/auth\/passkey\/(options|verify)$/,
   /^\/api\/cron\/[a-z-]+$/,
-  /^\/api\/(health|stats)$/,
+  /^\/api\/health$/,
+  // Resend's webhook: no session, its own Svix signature instead (server/inbound/svix.ts).
+  /^\/api\/inbound\/resend$/,
   /^\/mcp$/,
   /^\/\.well-known\/oauth-(protected-resource|authorization-server)(\/mcp)?$/,
   /^\/oauth\/(register|token)$/,
