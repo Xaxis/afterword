@@ -58,6 +58,11 @@ at 390px, then back to Regular).
 ## Gotchas
 
 - `code-gap` allows one code per address and device every 20 seconds: wait before asking again.
+- Seen once (2026-12-09, live-check started seconds after a deploy): the right code was refused
+  with "That code has run out or was already used", and its row in `auth_codes` still had 0 tries,
+  so the verify request didn't carry the asker cookie the code was bound to. Not reproduced since;
+  the person can ask for a new code. If it recurs, capture the request's cookies before changing
+  the asker binding, which is what keeps a code asked for elsewhere from being spent.
 - POSTs from another origin are refused by the proxy; send `origin` as above.
 - Passkeys are not driven by any script yet. To check them, use Playwright with a CDP virtual
   authenticator (`WebAuthn.enable`, `WebAuthn.addVirtualAuthenticator`, ctap2, internal, resident
