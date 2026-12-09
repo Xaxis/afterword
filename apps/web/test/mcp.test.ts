@@ -27,7 +27,7 @@ const mcpFetch = (async (input: string | URL | Request, init?: RequestInit) => {
 }) as typeof fetch;
 
 /** Claude's connect, as the person allowing it with these scopes: an access token. */
-async function connect(u: User, scopes: Scope[]): Promise<string> {
+async function connect(u: User, scopes: Scope[], asked = "read write"): Promise<string> {
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const parsed = await parseAuthorize({
@@ -37,7 +37,7 @@ async function connect(u: User, scopes: Scope[]): Promise<string> {
     code_challenge: challenge,
     code_challenge_method: "S256",
     resource: MCP_URL,
-    scope: "read write",
+    scope: asked,
     state: "s1",
   });
   if (parsed.kind !== "ok") throw new Error(`authorize: ${parsed.kind}`);
@@ -108,6 +108,13 @@ describe("the connector", () => {
     expect((await mailTo(mom.email)).map((m) => m.subject)).toContain(
       "Claude was connected to your plans",
     );
+  });
+
+  it("never grants more than the assistant asked for, whatever was ticked", async () => {
+    const mom = await person("Margaret");
+    await planFor(mom);
+    const c = await client(await connect(mom, ["read", "write"], "read"));
+    expect((await c.listTools()).tools.map((t) => t.name)).not.toContain("add_entries");
   });
 
   it("gives a read-only connection only the tools that read", async () => {
@@ -204,6 +211,14 @@ describe("the connector", () => {
     expect(changed.json.needs_checking).toBe(true);
     const after = (await listItems(await open(mom, p.plan.id), { includeDrafts: true }))[0]!;
     expect(after.sharing).toEqual(bank.sharing);
+
+    // A change from an assistant is held to the same rule as an addition: no secrets at all.
+    const sneaky = await call(c, "change_entry", {
+      entry_id: bank.id,
+      values: { joint: "password: Bluebird77" },
+    });
+    expect(sneaky.isError).toBe(true);
+    expect(sneaky.json.error).toBe("secret");
 
     // Only a person checks it: never the assistant that wrote it.
     const asClaude = await openPlan(

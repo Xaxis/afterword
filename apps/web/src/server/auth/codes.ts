@@ -1,12 +1,12 @@
 /**
  * One-time sign-in codes (from Overhead's auth/codes.ts, UPSTREAM.md). Only an HMAC of
- * (email, code) is stored, so a database dump reveals no usable code. A code works once, for 15
+ * (email, code) is stored, so a database dump reveals no usable code. A code works once, for 30
  * minutes, and ends after 5 wrong tries. Each belongs to the address and to the browser that asked
  * for it (`asker`): a code asked for elsewhere neither replaces it nor spends its tries.
  *
  * Six digits, not Overhead's eight: the people here type it from a phone's mail app into another
- * window, often slowly. The guess limits in flow.ts keep the odds of a stranger guessing one far
- * below one in a million a day (docs/product/security-model.md).
+ * window, often slowly. The guess limits in flow.ts hold a stranger to about a 1 in 100,000 chance
+ * a day at one address, and each try mails a code to its owner (docs/product/security-model.md).
  */
 import { randomInt } from "node:crypto";
 import { hmac, safeEqual } from "../crypto";

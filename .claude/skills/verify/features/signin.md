@@ -7,7 +7,9 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
 ## Sub-features
 
 - code: `POST /api/auth/code` mails a code (sets an asker cookie); `POST /api/auth/verify` with
-  the code signs in (session cookie). Rate limits per address, device, network and overall.
+  the code signs in (session cookie). Codes last 30 minutes and die after 5 wrong tries. A
+  stranger (a device that never signed in to that address) gets 10 guesses a day per address,
+  each counted atomically before it's checked: about 1 in 100,000 a day.
 - passkeys: `/api/auth/passkey/options` + `/verify` sign in; `/new` + `/add` add one (Settings,
   "Set up this device"). A passkey added in a code sign-in from a new place waits before working,
   and the person is mailed.
@@ -24,8 +26,9 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
 
 ## How to check it
 
-Static: covered indirectly by `test/plan.test.ts` and the rest (they sign people in through
-`ensureUser`); no unit test drives the HTTP routes.
+Static: `test/signin.test.ts` drives the code routes: the right code signs in, and a stranger's
+15 guesses sent at once get at most 10 checks (each counted before it's checked), after which even
+the right code waits. The rest of the suite signs people in through `ensureUser`.
 
 Runtime (from `apps/web`):
 

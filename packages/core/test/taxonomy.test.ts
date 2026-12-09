@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanValue, cleanValues } from "../src/fields";
 import { essentials, progress, sections } from "../src/progress";
-import { findSecrets } from "../src/sensitive";
+import { findSecrets, neverKept } from "../src/sensitive";
 import { KINDS, kindOf, SECTIONS } from "../src/taxonomy";
 
 describe("the taxonomy", () => {
@@ -110,5 +110,12 @@ describe("secrets", () => {
     }
     expect(findSecrets("gmail password: Tulips1948!").map((f) => f.kind)).toContain("password");
     expect(findSecrets("Passwords are in the red notebook")).toEqual([]);
+  });
+
+  it("never keeps a full SSN, card number or recovery phrase, and lets a person save past the rest", () => {
+    expect(neverKept(findSecrets("SSN 123-45-6789")).map((f) => f.kind)).toEqual(["ssn"]);
+    expect(neverKept(findSecrets("Visa 4111 1111 1111 1111")).map((f) => f.kind)).toEqual(["card"]);
+    expect(neverKept(findSecrets("password: Tulip1948"))).toEqual([]);
+    expect(findSecrets("password: Tulip1948").map((f) => f.kind)).toEqual(["password"]);
   });
 });

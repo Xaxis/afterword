@@ -1,6 +1,6 @@
 "use client";
 
-import { kindOf } from "@afterword/core";
+import { kindOf, neverKept } from "@afterword/core";
 import { useActionState } from "react";
 import { type EntryState, saveEntry } from "@/app/(app)/plan/[id]/actions";
 import { FieldInput } from "./FieldInput";
@@ -56,12 +56,18 @@ export function EntryForm({
               {s.message}
             </p>
           ))}
-          <p className="mb-4 font-sans">
-            You can change it below, or save it as it is if we've got it wrong.
-          </p>
-          <Submit kind="secondary" name="secret_ok" value="1">
-            Save it as it is
-          </Submit>
+          {neverKept(state.secrets).length ? (
+            <p className="font-sans">Please change it below: Afterword can't keep this one.</p>
+          ) : (
+            <>
+              <p className="mb-4 font-sans">
+                You can change it below, or save it as it is if we've got it wrong.
+              </p>
+              <Submit kind="secondary" name="secret_ok" value="1">
+                Save it as it is
+              </Submit>
+            </>
+          )}
         </Problem>
       ) : null}
       {state.problem ? <Problem items={[{ message: state.problem }]} /> : null}

@@ -7,8 +7,9 @@
  *   field, name and note in the plan, bound to the row it belongs to (AAD);
  * - each file has its own key, sealed under the plan's key, that encrypts its bytes.
  *
- * Erasing a plan deletes its wrapped key, so every copy of its sealed values (a backup, a log)
- * can no longer be opened. Sealed form: `v1.<iv>.<tag>.<data>` in base64url, so a later key can
+ * Erasing a plan deletes its wrapped key, so every copy of its sealed values outside the database
+ * (a log, a file in storage) can no longer be opened. A daily database backup still holds the
+ * wrapped key beside them until it is replaced. Sealed form: `v1.<iv>.<tag>.<data>` in base64url, so a later key can
  * come in as `v2` while `v1` still opens.
  */
 import {

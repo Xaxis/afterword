@@ -40,9 +40,6 @@ const FORM_TARGETS = [
   "http://127.0.0.1:*",
 ];
 
-// Responses that carry their own content security policy (a plan's files).
-const OWN_POLICY = /^\/api\/files\/[^/]+$/;
-
 const recent = new Map<string, number>();
 const RECENT_MS = 30_000;
 
@@ -112,8 +109,6 @@ export async function proxy(req: NextRequest) {
       { status: 401, headers: { "cache-control": "no-store" } },
     );
   }
-
-  if (OWN_POLICY.test(pathname)) return NextResponse.next();
 
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64");
   const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");

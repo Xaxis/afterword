@@ -5,9 +5,10 @@
  *
  * Long, on purpose: 30 days idle and 90 at most. The people here sign in rarely, often on one
  * device of their own, and being asked again and again is how they lose their way in. What
- * matters is guarded separately: changing who receives a plan, the release settings, the circle,
- * connecting an assistant, downloading everything and passkeys all need a sign-in from the last
- * 15 minutes (`fresh`).
+ * matters is guarded separately: the release settings, the circle, connecting an assistant, an
+ * own AI key, notes by email, taking a plan back, deleting it, and passkeys all need a sign-in from
+ * the last 15 minutes (`fresh`). An entry's sharing doesn't: it can only name people already in
+ * the circle, whom only a fresh sign-in can add.
  */
 import { randomToken, sha256 } from "../crypto";
 import { pg } from "../db";

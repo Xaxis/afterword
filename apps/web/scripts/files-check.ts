@@ -89,7 +89,11 @@ try {
     // It was shrunk on the device before it was sent: 2000px on the longest side.
     const natural = await img.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
     if (Math.max(...natural) > 2000) throw new Error(`the photo wasn't shrunk: ${natural}`);
-    await page.screenshot({ path: `${out}/files-entry-${label}.png`, fullPage: true });
+    await page.screenshot({
+      path: `${out}/files-entry-${label}.png`,
+      fullPage: true,
+      caret: "initial",
+    });
     const href = await page
       .getByRole("link", { name: /^Save a copy/ })
       .last()

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Your plans" };
 export default async function Plans({
   searchParams,
 }: {
-  searchParams: Promise<{ left?: string; stay?: string }>;
+  searchParams: Promise<{ left?: string; stay?: string; deleted?: string }>;
 }) {
   const sp = await searchParams;
   const viewer = await requireViewer("/plans");
@@ -23,16 +23,18 @@ export default async function Plans({
     listPlans(viewer.user.id),
     waitingInvitations(viewer.user.id),
   ]);
-  if (plans.length === 1 && invitations.length === 0 && !sp.left && !sp.stay)
+  if (plans.length === 1 && invitations.length === 0 && !sp.left && !sp.stay && !sp.deleted)
     redirect(`/plan/${plans[0]!.id}`);
   const own = plans.find((p) => p.role === "planner");
   const others = plans.filter((p) => p.role !== "planner");
 
   return (
     <Page>
-      {sp.left ? (
+      {sp.left || sp.deleted ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
-          You've left that circle.
+          {sp.deleted
+            ? "Your plan has been deleted, and we've told your circle."
+            : "You've left that circle."}
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">{plans.length ? "Your plans" : "Welcome to Afterword"}</h1>

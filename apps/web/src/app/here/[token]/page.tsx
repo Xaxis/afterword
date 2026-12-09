@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Page } from "@/components/Page";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Submit } from "@/components/Submit";
@@ -34,9 +35,16 @@ export default async function Here({
           </>
         ) : sp.gone ? (
           <>
-            <h1 className="text-h1 mb-6">There's nothing to stop</h1>
+            <h1 className="text-h1 mb-6">This link has nothing waiting to stop</h1>
+            <p className="mb-4">
+              It was used already, or what it was about has ended. If you are worried that someone
+              has told Afterword you have died or can no longer manage, sign in: that stops anything
+              still waiting, straight away, and shows you where things stand.
+            </p>
             <p>
-              This link has already been used, or the report has ended. Nothing more needs doing.
+              <Link href="/signin" className="button">
+                Sign in to Afterword
+              </Link>
             </p>
           </>
         ) : (

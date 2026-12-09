@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isNextSignal, messageFor, pagePlan } from "@/server/plan/page";
-import { confirmReport, makeReport, setWait, stopReport } from "@/server/plan/release";
+import {
+  confirmReport,
+  makeReport,
+  setWait,
+  stopReport,
+  takeBackPlan,
+} from "@/server/plan/release";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -55,4 +61,20 @@ export async function saveWait(form: FormData): Promise<void> {
     redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
   }
   redirect(`${back}?saved=1`);
+}
+
+/** The planner, alive, after a death release: "It's me: take my plan back". */
+export async function takeBack(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}`;
+  try {
+    const { p, viewer } = await pagePlan(planId, back);
+    if (!viewer.fresh) redirect(`/signin?again=1&next=${encodeURIComponent(`${back}?takeback=1`)}`);
+    await takeBackPlan(p, viewer.fresh);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(back, "layout");
+  redirect(`${back}?takenback=1`);
 }

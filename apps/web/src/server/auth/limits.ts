@@ -39,24 +39,6 @@ export async function take(rules: Rule[]): Promise<Taken> {
   return { ok: true };
 }
 
-/** Whether every rule still has room, counting nothing (for limits counted after the fact). */
-export async function room(rules: Rule[]): Promise<Taken> {
-  const sql = pg();
-  for (const r of rules) {
-    const [row] = await sql<{ count: number; reset_at: Date }[]>`
-      select count, reset_at from afterword.rate_limits
-      where bucket = ${`${r.name}:${r.who}`} and reset_at > now()`;
-    if (row && row.count >= r.limit) {
-      return {
-        ok: false,
-        rule: r.name,
-        retryAfterSec: Math.max(1, Math.ceil((row.reset_at.getTime() - Date.now()) / 1000)),
-      };
-    }
-  }
-  return { ok: true };
-}
-
 /** Drops expired counters; called from the daily maintenance cron. */
 export async function sweepLimits(): Promise<number> {
   const rows =

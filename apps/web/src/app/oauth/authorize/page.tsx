@@ -64,6 +64,7 @@ export default async function AuthorizePage({
   const local = isLoopback(r.redirectUri);
   const who = r.client.pinned ? r.client.name : destinationName(r.redirectUri);
   const It = local ? "The program" : who;
+  const wantsWrite = r.requested.includes("write");
   return (
     <Frame>
       <h1 className="text-h1 mb-6">Connect {who} to Afterword?</h1>
@@ -88,15 +89,17 @@ export default async function AuthorizePage({
         <ul className="mb-6 list-disc space-y-1 pl-7">
           <li>read what you can read in your plans</li>
         </ul>
-        <label className="choice mb-6">
-          <input type="checkbox" name="write" value="yes" defaultChecked />
-          <span>
-            Also add things and change them.
-            <span className="hint block">
-              Anything it adds or changes is marked "needs checking" until you look at it.
+        {wantsWrite ? (
+          <label className="choice mb-6">
+            <input type="checkbox" name="write" value="yes" defaultChecked />
+            <span>
+              Also add things and change them.
+              <span className="hint block">
+                Anything it adds or changes is marked "needs checking" until you look at it.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        ) : null}
         <h2 className="text-h3 mb-3">{It} will never be able to</h2>
         <ul className="mb-8 list-disc space-y-1 pl-7">
           <li>change who sees or receives anything</li>

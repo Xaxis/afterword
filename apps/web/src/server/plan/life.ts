@@ -1,7 +1,9 @@
 /**
- * The planner being here. Any sign of life from the planner (opening their plan on the site or
- * through an assistant) stops a waiting report at once and ends an incapacity release: cancelling
- * never needs more proof than that (docs/research/03-trust-release-security.md). Everyone in the
+ * The planner being here. The planner opening their plan on Afterword's site (never an assistant
+ * answering whoever holds their Claude or ChatGPT account) stops a waiting report at once and ends
+ * an incapacity release: cancelling never needs more proof than that
+ * (docs/research/03-trust-release-security.md). Undoing a death release takes more: a deliberate
+ * press after a fresh sign-in (release.ts, takeBackPlan). Everyone in the
  * circle is told. Kept apart from release.ts so openPlan() can call it without a cycle.
  */
 import { pg } from "../db";

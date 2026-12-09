@@ -336,9 +336,10 @@ export async function approve(
   scopes: Scope[],
   now = new Date(),
 ): Promise<string> {
-  const chosen: Scope[] = [...new Set<Scope>(["read", ...scopes])].filter((s) =>
-    SCOPES.includes(s),
-  );
+  // Never more than the assistant asked for, nor than the person allowed.
+  const chosen: Scope[] = [
+    ...new Set<Scope>(["read", ...scopes.filter((s) => r.requested.includes(s))]),
+  ].filter((s) => SCOPES.includes(s));
   const code = `aw_code_${randomId(32)}`;
   const id = `og_${randomId(16)}`;
   const label =

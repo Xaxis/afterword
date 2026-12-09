@@ -189,4 +189,20 @@ describe("the circle", () => {
     await removeMember(await open(mom, p.plan.id), true, sarahId);
     await expect(open(sarah, p.plan.id)).rejects.toMatchObject({ status: 404 });
   });
+
+  it("never keeps a full SSN or card number, even past the warning, but lets a password hint through", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    await expect(
+      addItem(p, { kind: "bank_account", values: { bank: "Arvest", joint: "SSN 123-45-6789" } }),
+    ).rejects.toMatchObject({ code: "secret" });
+    const { item, warnings } = await addItem(p, {
+      kind: "bank_account",
+      values: { bank: "Arvest", joint: "password: Tulip1948" },
+    });
+    expect(warnings.map((w) => w.kind)).toEqual(["password"]);
+    await expect(
+      updateItem(await open(mom, p.plan.id), item.id, { values: { joint: "4111 1111 1111 1111" } }),
+    ).rejects.toMatchObject({ code: "secret" });
+  });
 });

@@ -35,7 +35,9 @@ export default async function ReportPage({
       {sp.told || sp.confirmed || sp.stopped ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
           {sp.told
-            ? `Thank you. We've emailed ${owner}, and asked the others in the circle to confirm it.`
+            ? r && !r.confirmBy
+              ? `Thank you. We've emailed ${owner}. Nobody else in the circle can confirm it, so we'll wait twice as long before anything is passed on.`
+              : `Thank you. We've emailed ${owner}, and asked the others in the circle to confirm it.`
             : sp.confirmed
               ? "Thank you. We'll email everyone when the plan is passed on."
               : "It's stopped. We've told everyone in the circle."}

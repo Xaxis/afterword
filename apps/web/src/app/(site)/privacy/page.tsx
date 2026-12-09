@@ -59,9 +59,11 @@ export default function Privacy() {
         </p>
         <h2>Your choices</h2>
         <p>
-          You can print or download your plan, change it, or delete it at any time. Deleting a plan
-          destroys its key, so nothing readable is left. You can ask us what we hold about you, or
-          to delete your account, by writing to privacy@afterword.diy.
+          You can print your plan or save it as a PDF, change it, or delete it at any time ("Delete
+          this plan", on its contents page). Deleting a plan destroys its key, so nothing readable
+          is left; our daily database backups keep a copy until they are replaced, and we never
+          bring a deleted plan back from them. You can ask us what we hold about you, or to delete
+          your account, by writing to privacy@afterword.diy.
         </p>
         <h2>After you die</h2>
         <p>

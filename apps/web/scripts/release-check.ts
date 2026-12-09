@@ -115,7 +115,7 @@ try {
   await shot(stranger.page, "here-done");
   await stranger.page.goto(base + link);
   await stranger.page.getByRole("button", { name: "I'm here: stop this" }).click();
-  await expectText(stranger.page, "There's nothing to stop");
+  await expectText(stranger.page, "This link has nothing waiting to stop");
   step("Margaret stopped it from the emailed link, without signing in, and only once");
 
   await tom.page.goto(`${base}/plan/${planId}`);

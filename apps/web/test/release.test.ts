@@ -8,6 +8,7 @@ import {
   runRelease,
   stopByLink,
   stopReport,
+  takeBackPlan,
   waitingReport,
 } from "../src/server/plan/release";
 import { inviteToken, mailTo, open, person, planFor } from "./world";
@@ -139,5 +140,49 @@ describe("passing a plan on", () => {
     expect(death.only[0]!.items.map((i) => i.label)).toEqual(["Bank account: First Federal"]);
     // A letter to someone outside the circle would reach nobody: the planner needs to see that.
     expect(death.nobody.map((i) => i.label)).toEqual(["Letter: Jamie, my grandson"]);
+  });
+
+  it("keeps the first email's link working after reminders, and tells the planner of a confirmation", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    const first = linkIn((await mailTo(mom.email)).at(-1)!.text);
+    // Day 2: a reminder, with the same link, not a new one that kills the first.
+    expect((await runRelease(later(2.1))).reminded).toBe(1);
+    expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
+    // Sarah confirms: the planner hears it, with the same link.
+    await confirmReport(await open(sarah, planId), r.id);
+    const told = (await mailTo(mom.email)).at(-1)!;
+    expect(told.subject).toContain("passed on unless you stop it");
+    expect(linkIn(told.text)).toBe(first);
+    // Reminders count again from the confirmation (2, 4 and 6 days after it), through the wait.
+    expect((await runRelease(later(1))).reminded).toBe(0);
+    expect((await runRelease(later(2.1))).reminded).toBe(1);
+    expect((await runRelease(later(4.1))).reminded).toBe(1);
+    expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
+    expect(await stopByLink(first)).toMatchObject({ planName: "Margaret Ellis" });
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
+  });
+
+  it("lets a living planner take back a plan passed on by mistake, but only deliberately", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    await confirmReport(await open(sarah, planId), r.id);
+    await runRelease(later(8));
+    // Opening the plan isn't enough: someone may be using her tablet after a real death.
+    const mp = await open(mom, planId);
+    expect(mp.state).toBe("death");
+    expect((await open(tom, planId)).state).toBe("death");
+    await expect(takeBackPlan(mp, false)).rejects.toMatchObject({ code: "not_fresh" });
+    await expect(takeBackPlan(await open(tom, planId), true)).rejects.toMatchObject({
+      code: "planner_only",
+    });
+    await takeBackPlan(mp, true);
+    expect((await open(tom, planId)).state).toBe("none");
+    expect((await open(mom, planId)).state).toBe("none");
+    expect((await mailTo(sarah.email)).at(-1)?.subject).toContain("passed on by mistake");
+    // Whoever reported it can't report again for 30 days, as when she stops a waiting report.
+    await expect(makeReport(await open(tom, planId), { kind: "death" })).rejects.toMatchObject({
+      code: "too_soon",
+    });
   });
 });

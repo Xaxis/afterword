@@ -104,6 +104,18 @@ export function findSecretsIn(values: Record<string, string>): Finding[] {
   return findSecrets(Object.values(values).join("\n"));
 }
 
+/**
+ * What is never kept, whatever the person says: a full Social Security or card number (only the
+ * last four), and a recovery phrase (only where it's kept). The rest (passwords, PINs, answers,
+ * backup codes) can be mistaken, so a person may save past the warning
+ * (docs/research/03-trust-release-security.md, section 3.3).
+ */
+export const NEVER_KEPT: readonly Secret[] = ["ssn", "card", "seed"];
+
+export function neverKept(findings: readonly Finding[]): Finding[] {
+  return findings.filter((f) => NEVER_KEPT.includes(f.kind));
+}
+
 /** What a line left out of a note says in its place. */
 export const LEFT_OUT = "(A line that looked like a password, PIN or full number was left out.)";
 

@@ -13,8 +13,9 @@ deleting or sending.
 - registration: CIMD clients pinned in `server/auth/oauth.ts` (Claude, Claude Code, ChatGPT), and
   DCR at `/oauth/register` for others (allow-listed redirects only).
 - consent (`/oauth/authorize`): fresh sign-in; names the assistant by where the answer goes; says
-  what it can and can never do; "Also add things and change them" (on by default); Allow or
-  Don't allow; the person is emailed that it connected.
+  what it can and can never do; "Also add things and change them" (on by default, and only shown
+  when the assistant asked for write: a grant never exceeds what was asked); Allow or Don't allow;
+  the person is emailed that it connected.
 - tokens (`/oauth/token`): code with PKCE, then rotating refresh tokens; access lasts an hour.
 - tools (`/mcp`, POST only, stateless JSON): `list_plans`, `plan_overview`, `entry_kinds`,
   `list_entries`, `get_entry`, and with write `add_entries` and `change_entry`. Writes are saved as

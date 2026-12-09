@@ -334,7 +334,12 @@ export async function add_entries(c: Caller, a: Args<"add_entries">) {
 export async function change_entry(c: Caller, a: Args<"change_entry">) {
   const p = await open(c, a.plan_id);
   knownFields((await getItem(p, a.entry_id)).kind, a.values);
-  const item = await updateItem(p, a.entry_id, { values: a.values, rev: a.rev, status: "draft" });
+  const item = await updateItem(p, a.entry_id, {
+    values: a.values,
+    rev: a.rev,
+    status: "draft",
+    refuseSecrets: true,
+  });
   return {
     ...(await entryFull(p, item)),
     say: "The change waits as 'needs checking' until the person looks at it in Afterword.",

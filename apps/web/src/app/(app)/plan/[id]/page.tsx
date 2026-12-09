@@ -2,6 +2,8 @@ import { essentials, progress, progressWords, SECTIONS, sections } from "@afterw
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Page";
+import { Problem } from "@/components/Problem";
+import { Submit } from "@/components/Submit";
 import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { countKinds, listItems, skippedKinds } from "@/server/plan/items";
@@ -9,13 +11,21 @@ import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { waitingReport } from "@/server/plan/release";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
+import { takeBack } from "./release-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contents" };
 
 /** The plan's front page: a book's contents, with each chapter's state in words. */
-export default async function Contents({ params }: { params: Promise<{ id: string }> }) {
+export default async function Contents({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ joined?: string; takenback?: string; problem?: string }>;
+}) {
   const { id } = await params;
+  const sp = await searchParams;
   const { p } = await pagePlan(id);
   const [counts, skipped, members, waiting, toCheck, drafts] = await Promise.all([
     countKinds(p),
@@ -60,6 +70,32 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
               : "Confirm it, or say it's a mistake"}
           </Link>
         </div>
+      ) : null}
+      {sp.joined && !p.isPlanner ? (
+        <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
+          Welcome. You're in {owner}'s circle now, as a {ROLE_NAME[p.role].toLowerCase()}
+          {p.member.executor ? " and executor" : ""}. Below is what {owner} has shared with you so
+          far; it grows as they add to it.
+        </p>
+      ) : null}
+      {sp.takenback ? (
+        <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
+          Your plan is yours again, private as it was, and we've told your circle.
+        </p>
+      ) : null}
+      {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
+      {p.state === "death" && p.isPlanner ? (
+        <form action={takeBack} className="inset mb-10">
+          <input type="hidden" name="plan" value={id} />
+          <h2 className="text-h3 mb-2 font-serif">Afterword was told that you had died</h2>
+          <p className="mb-4 font-sans text-[1.1875rem]">
+            Your plan was passed to the people you chose
+            {p.plan.released_at ? <> on {dateWords(p.plan.released_at)}</> : null}. If you're
+            reading this, it was a mistake. You can take your plan back: it becomes private to you
+            again, and we tell your circle.
+          </p>
+          <Submit busy="Taking it back…">It's me: take my plan back</Submit>
+        </form>
       ) : null}
       {p.state === "death" && !p.isPlanner ? (
         <p className="text-lead mb-8 font-serif">
@@ -227,6 +263,13 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
           {p.isPlanner ? (
             <li>
               <Link href={`/plan/${id}/release`}>When and how your plan is passed on</Link>
+            </li>
+          ) : null}
+          {p.isPlanner && p.state !== "death" ? (
+            <li>
+              <Link href={`/plan/${id}/delete`} className="text-oxblood">
+                Delete this plan
+              </Link>
             </li>
           ) : null}
           {!p.isPlanner && p.state !== "death" && !waiting ? (

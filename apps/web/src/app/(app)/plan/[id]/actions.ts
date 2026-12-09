@@ -14,6 +14,7 @@ import {
   removeMember,
   resendInvite,
 } from "@/server/plan/circle";
+import { erasePlan } from "@/server/plan/erase";
 import {
   addItem,
   checkItem,
@@ -252,4 +253,22 @@ export async function changePerson(prev: FormState, form: FormData): Promise<For
   }
   revalidatePath(`/plan/${planId}/circle`);
   redirect(`/plan/${planId}/circle?changed=1`);
+}
+
+/** The planner deletes their plan for good (plan/[id]/delete). */
+export async function deletePlan(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}/delete`;
+  try {
+    const { p, viewer } = await pagePlan(planId, back);
+    if (str(form, "understood") !== "yes") {
+      redirect(`${back}?problem=${encodeURIComponent("Please tick the box first.")}`);
+    }
+    await erasePlan(p, viewer.fresh);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath("/plans");
+  redirect("/plans?deleted=1");
 }

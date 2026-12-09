@@ -22,7 +22,7 @@ import {
   knownDevice,
 } from "./browser";
 import { checkCode, dropCode, issueCode, newCode } from "./codes";
-import { type Rule, room, take } from "./limits";
+import { type Rule, take } from "./limits";
 import { browserName, clientIp, ipPrefix, maskEmail, parseCode, parseEmail } from "./people";
 import { cookieFor, createSession } from "./sessions";
 import { ensureUser, userByEmail } from "./users";
@@ -34,9 +34,12 @@ const strangerCodes = (email: string): Rule[] => [
   { name: "code-email-h", who: email, limit: 6, windowSec: H },
   { name: "code-email-d", who: email, limit: 12, windowSec: 24 * H },
 ];
+// A stranger (not on a device that signed in to this address before) gets 10 guesses a day at
+// one address, two codes' worth: with six digits, about a 1 in 100,000 chance a day of guessing a
+// live code, and every code they ask for is mailed to the address's owner.
 const strangerGuesses = (email: string): Rule[] => [
   { name: "guess-email-h", who: email, limit: 10, windowSec: H },
-  { name: "guess-email-d", who: email, limit: 20, windowSec: 24 * H },
+  { name: "guess-email-d", who: email, limit: 10, windowSec: 24 * H },
 ];
 
 export async function requestCode(req: Request): Promise<Response> {
@@ -96,10 +99,13 @@ export async function verifyCode(req: Request): Promise<Response> {
   const now = new Date();
   const device = knownDevice(req, email, now);
   if (!device) {
-    const taken = await take([{ name: "guess-ip-h", who: ip, limit: 60, windowSec: H }]);
+    // Every guess is counted before it's checked, in one atomic step each, so guesses sent at once
+    // can't slip past the limit together.
+    const taken = await take([
+      { name: "guess-ip-h", who: ip, limit: 60, windowSec: H },
+      ...strangerGuesses(email),
+    ]);
     if (!taken.ok) return slowDown(taken.retryAfterSec);
-    const left = await room(strangerGuesses(email));
-    if (!left.ok) return slowDown(left.retryAfterSec);
   }
 
   const asker = askerOf(req);
@@ -112,7 +118,6 @@ export async function verifyCode(req: Request): Promise<Response> {
     );
   }
   if (checked.kind === "wrong") {
-    if (!device) await take(strangerGuesses(email));
     await logEvent(SIGNIN, {
       action: "auth.wrong_code",
       detail: { email: maskEmail(email), ip, left: checked.triesLeft },

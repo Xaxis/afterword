@@ -16,6 +16,7 @@ import {
   findSecretsIn,
   type Kind,
   kindOf,
+  neverKept,
   Sharing,
   type Sharing as SharingT,
   type Values,
@@ -132,6 +133,11 @@ export async function skippedKinds(p: OpenPlan): Promise<Set<string>> {
   return new Set(rows.map((r) => r.kind));
 }
 
+/** A full SSN, card number or recovery phrase is never saved, by anyone, on any path. */
+function refuse(found: Finding[]): void {
+  if (found.length) throw new AppError(400, "secret", found.map((w) => w.message).join(" "));
+}
+
 export interface Saved {
   item: Item;
   warnings: Finding[];
@@ -167,9 +173,7 @@ export async function addItem(
     throw new AppError(400, "bad_value", `${f?.label ?? firstError[0]}: ${firstError[1]}`);
   }
   const warnings = findSecretsIn(values);
-  if (warnings.length && input.refuseSecrets) {
-    throw new AppError(400, "secret", warnings.map((w) => w.message).join(" "));
-  }
+  refuse(input.refuseSecrets ? warnings : neverKept(warnings));
   if (!kind.many) {
     const [had] = await pg()<{ id: string }[]>`
       select id from afterword.items
@@ -224,6 +228,8 @@ export async function updateItem(
     rev?: number;
     replace?: boolean;
     status?: "done" | "draft";
+    /** Refuse every kind of secret, not only what is never kept (the connector). */
+    refuseSecrets?: boolean;
   },
 ): Promise<Item> {
   requireNotReleased(p);
@@ -246,6 +252,8 @@ export async function updateItem(
       const f = item.kind.fields.find((x) => x.key === firstError[0]);
       throw new AppError(400, "bad_value", `${f?.label ?? firstError[0]}: ${firstError[1]}`);
     }
+    const found = findSecretsIn(clean);
+    refuse(input.refuseSecrets ? found : neverKept(found));
     if (input.replace) values = clean;
     else {
       values = { ...item.values };

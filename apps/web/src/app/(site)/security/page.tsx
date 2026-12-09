@@ -23,8 +23,9 @@ export default function Security() {
         <p>
           Every plan is encrypted with a key of its own, and the names, titles and everything you
           write are stored only in that locked form. Files you add are encrypted the same way. If
-          you delete your plan, its key is destroyed, so nothing readable is left behind, even in
-          backups.
+          you delete your plan, its key is destroyed, so nothing readable is left behind. Our daily
+          backups of the database keep a copy until they are replaced, and we never bring a deleted
+          plan back from them.
         </p>
         <p>
           We should be honest about one thing: Afterword's own systems hold the keys, because they

@@ -14,10 +14,19 @@ and after a wait the planner can stop with one press, each part goes to the peop
   preview of who receives what). The planner is mailed on days 0, 2, 4 and 6 with a
   `/here/<token>` link.
 - here (`/here/[token]`): "I'm here" stops the report without signing in (a press, because mail
-  scanners follow links). The planner opening their plan on the site stops it too; an
+  scanners follow links). The link is the same in every email about one report (`hereToken`, an
+  HMAC of its id), so the first email's link works after reminders. A used or ended link never
+  says all is well: it says to sign in, which stops anything still waiting.
+- confirmation: the planner is mailed at once ("passed on unless you stop it"), and the
+  reminders on days 2, 4 and 6 count again from the confirmation. The planner opening their plan on the site stops it too; an
   assistant's call does not.
 - release: incapacity opens only what the planner marked for it, and closes when they sign in; a
-  death release passes each entry to its receivers and makes the plan read-only.
+  death release passes each entry to its receivers (unchecked ones too, named "not yet checked"
+  in the preview) and makes the plan read-only.
+- take back: a living planner, after a death release, sees "Afterword was told that you had
+  died" on their contents page and presses "It's me: take my plan back" (fresh sign-in needed,
+  never just a visit: someone may be using their tablet after a real death). The plan is theirs
+  again, the circle is mailed, and the reporter can't report again for 30 days.
 - cron (`/api/cron/release`, every 15 minutes): lapses unconfirmed reports, sends reminders,
   releases what's due, then takes waiting email and reads waiting notes; pings Overlook's
   "Release cron" heartbeat.
@@ -32,19 +41,22 @@ and after a wait the planner can stop with one press, each part goes to the peop
 
 ## How to check it
 
-Static: `test/release.test.ts` (reports, confirmation, waits, stops, lapse, release, read-only).
+Static: `test/release.test.ts` (reports, confirmation, waits, stops, lapse, release, read-only,
+the first link still working after reminders, the planner told of a confirmation, taking back).
 
 Runtime (from `apps/web`):
 
 ```sh
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/release-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/takeback-check.ts $PORT
 curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-secret-0123456789'
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 ```
 
 Proves it when: release-check prints its pass line (Tom reports, Sarah confirms, Margaret stops it
 from the link in her mail without signing in; Sarah reports again and Margaret opening her plan
-stops that too); the cron answers `{"ok":true,"lapsed":…,"reminded":…,"released":…,"emails":…,"notes":…}`
+stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
+is taken back with one press); the cron answers `{"ok":true,"lapsed":…,"reminded":…,"released":…,"emails":…,"notes":…}`
 with the secret and 401 without it.
 
 ## Gotchas
