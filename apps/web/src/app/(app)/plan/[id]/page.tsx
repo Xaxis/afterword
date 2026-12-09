@@ -6,6 +6,7 @@ import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { countKinds, skippedKinds } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
+import { waitingReport } from "@/server/plan/release";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 
 export const dynamic = "force-dynamic";
@@ -15,18 +16,20 @@ export const metadata: Metadata = { title: "Contents" };
 export default async function Contents({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { p } = await pagePlan(id);
-  const [counts, skipped, members] = await Promise.all([
+  const [counts, skipped, members, waiting] = await Promise.all([
     countKinds(p),
     skippedKinds(p),
     listMembers(p),
+    p.isPlanner ? null : waitingReport(p),
   ]);
   const tally = { counts, skipped };
   const prog = progress(tally);
   const rows = sections(tally);
   const ess = essentials(tally);
   const owner = firstName(p.name);
-  const canWrite = p.role !== "trusted" && p.state === "none";
-  const visibleRows = p.role === "trusted" ? rows.filter((r) => r.entries > 0) : rows;
+  const canWrite = p.role !== "trusted" && p.state !== "death";
+  const visibleRows =
+    p.role === "trusted" || p.state === "death" ? rows.filter((r) => r.entries > 0) : rows;
 
   return (
     <Page>
@@ -34,7 +37,38 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
         {p.isPlanner ? "Your plan" : `${owner}'s plan, shared with you`}
       </p>
       <h1 className="text-h1 mb-4">{planTitle(p.name)}</h1>
-      {p.role !== "trusted" ? (
+      {p.stopped ? (
+        <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
+          {p.stopped === "report"
+            ? "Someone told Afterword that something had happened to you. Because you're here, we've stopped it, and told your circle. Nothing was passed on."
+            : "Welcome back. What was opened while you couldn't manage is private to you again, and we've told your circle."}
+        </p>
+      ) : null}
+      {waiting ? (
+        <div role="status" className="inset mb-10">
+          <p className="mb-3 font-sans text-[1.1875rem]">
+            {waiting.reporter.name === "you" ? "You" : waiting.reporter.name} told Afterword that{" "}
+            {owner}{" "}
+            {waiting.kind === "death" ? "has died" : "can no longer manage their own affairs"}.
+          </p>
+          <Link href={`/plan/${id}/report`} className="font-sans font-semibold">
+            {waiting.confirmer || waiting.reporter.name === "you"
+              ? "See what happens next"
+              : "Confirm it, or say it's a mistake"}
+          </Link>
+        </div>
+      ) : null}
+      {p.state === "death" && !p.isPlanner ? (
+        <p className="text-lead mb-8 font-serif">
+          {owner} wrote these down for the people close to them, and chose these for you. Take your
+          time: nothing in it will change.
+        </p>
+      ) : p.state === "incapacity" && !p.isPlanner ? (
+        <p className="text-lead mb-8 font-serif">
+          {owner} chose to open these to you while they can't manage their own affairs. When {owner}{" "}
+          signs in again, they become private again.
+        </p>
+      ) : p.role !== "trusted" ? (
         <p className="text-lead mb-8 font-serif">{progressWords(prog)}</p>
       ) : (
         <p className="text-lead mb-8 font-serif">
@@ -153,7 +187,7 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
               <Link href={`/plan/${id}/release`}>When and how your plan is passed on</Link>
             </li>
           ) : null}
-          {p.role === "trusted" ? (
+          {!p.isPlanner && p.state !== "death" && !waiting ? (
             <li>
               <Link href={`/plan/${id}/report`}>
                 Let Afterword know something has happened to {owner}

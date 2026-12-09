@@ -17,6 +17,7 @@ const PUBLIC: RegExp[] = [
   /^\/$/,
   /^\/(signin|privacy|security|terms|how-it-works|for-families|assistants)$/,
   /^\/invite\/[A-Za-z0-9_-]{20,80}$/,
+  /^\/here\/[A-Za-z0-9_-]{20,80}$/,
   /^\/api\/auth\/(code|verify|signout)$/,
   /^\/api\/auth\/passkey\/(options|verify)$/,
   /^\/api\/cron\/[a-z-]+$/,

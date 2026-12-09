@@ -13,7 +13,7 @@ export default async function Edit({ params }: { params: Promise<{ id: string; i
   const { id, item: itemId } = await params;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}/edit`);
   const item = await getItem(p, itemId);
-  if (!item.canEdit || p.state !== "none") redirect(`/plan/${id}/e/${itemId}`);
+  if (!item.canEdit || p.state === "death") redirect(`/plan/${id}/e/${itemId}`);
   return (
     <Page>
       <BackLink href={`/plan/${id}/e/${itemId}`}>{item.title}</BackLink>

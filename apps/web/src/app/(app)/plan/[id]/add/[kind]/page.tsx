@@ -31,7 +31,7 @@ export default async function Add({
   const kind = kindOf(kindKey);
   if (!kind) notFound();
   const { p } = await pagePlan(id, `/plan/${id}/add/${kindKey}`);
-  if (p.role === "trusted" || p.state !== "none") redirect(`/plan/${id}`);
+  if (p.role === "trusted" || p.state === "death") redirect(`/plan/${id}`);
   const section = SECTIONS.find((s) => s.key === kind.section)!;
   const guided = sp.then === "next";
   return (

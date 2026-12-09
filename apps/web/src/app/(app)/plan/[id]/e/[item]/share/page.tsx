@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Who sees this" };
 export default async function Share({ params }: { params: Promise<{ id: string; item: string }> }) {
   const { id, item: itemId } = await params;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}/share`);
-  if (!p.isPlanner || p.state !== "none") redirect(`/plan/${id}/e/${itemId}`);
+  if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}/e/${itemId}`);
   const item = await getItem(p, itemId);
   const people = (await listMembers(p)).filter((m) => !m.isYou && m.status !== "waiting");
   return (

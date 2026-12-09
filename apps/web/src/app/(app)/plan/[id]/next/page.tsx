@@ -26,7 +26,7 @@ export default async function Next({
   const { id } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/next`);
-  if (p.role === "trusted" || p.state !== "none") redirect(`/plan/${id}`);
+  if (p.role === "trusted" || p.state === "death") redirect(`/plan/${id}`);
   const tally = { counts: await countKinds(p), skipped: await skippedKinds(p) };
   const missing = essentials(tally)
     .filter((e) => e.state === "missing")

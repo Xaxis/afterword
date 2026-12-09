@@ -39,7 +39,7 @@ export default async function Chapter({
     listItems(p, { section, includeDrafts: true }),
     skippedKinds(p),
   ]);
-  const canWrite = p.role !== "trusted" && p.state === "none";
+  const canWrite = p.role !== "trusted" && p.state !== "death";
   const owner = firstName(p.name);
   const kinds = kindsIn(sec.key as SectionKey).filter(
     (k) => canWrite || items.some((i) => i.kind.key === k.key),

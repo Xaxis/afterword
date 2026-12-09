@@ -1,0 +1,58 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { isNextSignal, messageFor, pagePlan } from "@/server/plan/page";
+import { confirmReport, makeReport, setWait, stopReport } from "@/server/plan/release";
+
+const str = (f: FormData, k: string) => {
+  const v = f.get(k);
+  return typeof v === "string" ? v : "";
+};
+
+export async function tellAfterword(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}/report`;
+  try {
+    const { p } = await pagePlan(planId, back);
+    if (str(form, "understood") !== "yes") {
+      redirect(
+        `${back}?problem=${encodeURIComponent("Please tick the box to say you understand what happens next.")}`,
+      );
+    }
+    await makeReport(p, { kind: str(form, "kind"), note: str(form, "note") });
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`${back}?told=1`);
+}
+
+export async function reportAnswer(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}/report`;
+  try {
+    const { p } = await pagePlan(planId, back);
+    if (str(form, "what") === "confirm") await confirmReport(p, str(form, "report"));
+    else await stopReport(p, str(form, "report"), str(form, "why"));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`${back}?${str(form, "what") === "confirm" ? "confirmed" : "stopped"}=1`);
+}
+
+export async function saveWait(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}/release`;
+  try {
+    const { p, viewer } = await pagePlan(planId, back);
+    await setWait(p, viewer.fresh, Number(str(form, "wait")));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  redirect(`${back}?saved=1`);
+}

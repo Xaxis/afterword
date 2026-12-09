@@ -10,7 +10,7 @@
     "dev": "pnpm --filter @afterword/web dev",
     "build": "pnpm --filter @afterword/web build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "biome check . && node tools/no-em-dash.mjs",
+    "lint": "biome check apps packages tools && node tools/no-em-dash.mjs",
     "format": "biome check --write .",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @afterword/web db:migrate"

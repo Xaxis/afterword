@@ -1,0 +1,530 @@
+/**
+ * Passing a plan on (docs/product/security-model.md, "Passing a plan on"; the evidence is
+ * docs/research/03-trust-release-security.md):
+ *
+ * - Anyone in the circle but the planner can tell Afterword that the planner has died, or can no
+ *   longer manage their affairs. One report waits at a time.
+ * - A second person in the circle confirms it within 14 days, or it lapses. When the reporter is the
+ *   only one who could, the wait is doubled instead (at least 14 days).
+ * - Once confirmed, the plan's wait (7 days unless the planner chose 3 to 30) runs. The planner is
+ *   emailed at once with a link that stops it without signing in, and again on days 2, 4 and 6.
+ *   Any sign of life from the planner stops it (life.ts). Anyone in the circle can say it's a
+ *   mistake, which stops it too, and everyone is told who did.
+ * - When the wait is over, each person can open what the planner chose for them. After a death
+ *   the plan is kept read-only; an incapacity release ends when the planner signs in.
+ * - Someone whose report the planner stopped can't report again for 30 days.
+ */
+import { canSee, kindOf, type ReleaseState, receives, type Sharing } from "@afterword/core";
+import { newId, randomToken, seal, sha256, unseal } from "../crypto";
+import { pg } from "../db";
+import { env } from "../env";
+import { type Actor, logEvent, systemActor } from "../events";
+import { AppError } from "../http";
+import { letter, sendQuietly } from "../mail";
+import { firstName, type MemberRow, memberName, type OpenPlan, planTitle } from "./access";
+
+export const CONFIRM_DAYS = 14;
+export const WAITS = [3, 7, 14, 30] as const;
+const DAY = 86_400_000;
+
+export interface ReportRow {
+  id: string;
+  plan_id: string;
+  kind: "death" | "incapacity";
+  reported_by: string;
+  note_sealed: string | null;
+  status: "waiting" | "released" | "cancelled";
+  confirmed_by: string | null;
+  confirmed_at: Date | null;
+  release_at: Date | null;
+  confirm_by: Date | null;
+  created_at: Date;
+  cancelled_at: Date | null;
+  cancelled_by: string | null;
+  cancel_reason: "planner" | "objected" | "withdrawn" | "expired" | null;
+  released_at: Date | null;
+  reminders: number;
+}
+
+export interface Report {
+  id: string;
+  kind: "death" | "incapacity";
+  reporter: { id: string; name: string };
+  confirmer: { id: string; name: string } | null;
+  note: string | null;
+  status: ReportRow["status"];
+  createdAt: Date;
+  confirmBy: Date | null;
+  releaseAt: Date | null;
+  cancelReason: ReportRow["cancel_reason"];
+  cancelledAt: Date | null;
+}
+
+const noteAad = (id: string) => `report:${id}:note`;
+
+async function names(p: OpenPlan): Promise<Map<string, MemberRow>> {
+  const rows = await pg()<
+    MemberRow[]
+  >`select * from afterword.members where plan_id = ${p.plan.id}`;
+  return new Map(rows.map((m) => [m.id, m]));
+}
+
+function shape(p: OpenPlan, r: ReportRow, members: Map<string, MemberRow>): Report {
+  const who = (id: string | null) => {
+    const m = id ? members.get(id) : undefined;
+    return m ? { id: m.id, name: m.id === p.member.id ? "you" : memberName(p.key, m) } : null;
+  };
+  return {
+    id: r.id,
+    kind: r.kind,
+    reporter: who(r.reported_by) ?? { id: r.reported_by, name: "someone" },
+    confirmer: who(r.confirmed_by),
+    note: r.note_sealed ? unseal(p.key, r.note_sealed, noteAad(r.id)) : null,
+    status: r.status,
+    createdAt: r.created_at,
+    confirmBy: r.confirm_by,
+    releaseAt: r.release_at,
+    cancelReason: r.cancel_reason,
+    cancelledAt: r.cancelled_at,
+  };
+}
+
+export async function waitingReport(p: OpenPlan): Promise<Report | null> {
+  const [r] = await pg()<ReportRow[]>`
+    select * from afterword.reports where plan_id = ${p.plan.id} and status = 'waiting'`;
+  return r ? shape(p, r, await names(p)) : null;
+}
+
+/** The last report to end, within the last two weeks: so the circle sees what happened. */
+export async function lastEnded(p: OpenPlan): Promise<Report | null> {
+  const [r] = await pg()<ReportRow[]>`
+    select * from afterword.reports where plan_id = ${p.plan.id} and status = 'cancelled'
+      and cancelled_at > now() - interval '14 days'
+    order by cancelled_at desc limit 1`;
+  return r ? shape(p, r, await names(p)) : null;
+}
+
+/** The others in the circle who could confirm a report from this member. */
+async function confirmers(
+  planId: string,
+  except: string,
+): Promise<{ id: string; email: string }[]> {
+  return pg()<{ id: string; email: string }[]>`
+    select id, email from afterword.members
+    where plan_id = ${planId} and role <> 'planner' and removed_at is null
+      and accepted_at is not null and approved_at is not null and id <> ${except}`;
+}
+
+async function plannerEmail(planId: string): Promise<string | null> {
+  const [r] = await pg()<{ email: string }[]>`
+    select u.email from afterword.plans p join afterword.users u on u.id = p.planner_user_id
+    where p.id = ${planId}`;
+  return r?.email ?? null;
+}
+
+function plannerLetter(
+  p: OpenPlan,
+  kind: "death" | "incapacity",
+  reporter: string,
+  token: string,
+  again: boolean,
+) {
+  const planner = firstName(p.name);
+  return letter({
+    to: "",
+    subject: again
+      ? "Reminder: are you all right?"
+      : "Are you all right? Someone has contacted Afterword about you",
+    heading: `${planner}, are you all right?`,
+    body: [
+      kind === "death"
+        ? `${reporter} told Afterword that you have died. If you're reading this, it's a mistake, and you can stop it with one click.`
+        : `${reporter} told Afterword that you can no longer manage your own affairs. If that's not so, you can stop it with one click.`,
+      `If nobody stops it, your plan will be passed to the people you chose once the wait you set is over. Signing in to Afterword stops it too.`,
+    ],
+    action: { label: "I'm here: stop this", url: `${env().PUBLIC_ORIGIN}/here/${token}` },
+    footnote:
+      "This link only stops the report. It doesn't sign you in or show your plan to anyone.",
+    key: `planner-alert:${sha256(token).slice(0, 16)}:${again ? Date.now() : 0}`,
+  });
+}
+
+/** Someone in the circle tells Afterword. */
+export async function makeReport(
+  p: OpenPlan,
+  input: { kind: string; note?: string },
+): Promise<Report> {
+  if (p.isPlanner)
+    throw new AppError(400, "planner", "This is for the people around a plan, not its planner.");
+  const kind = input.kind === "death" || input.kind === "incapacity" ? input.kind : null;
+  if (!kind) throw new AppError(400, "bad_kind", "Please choose what has happened.");
+  if (p.state === "death") throw new AppError(409, "kept", "This plan has already been passed on.");
+  if (p.state === "incapacity" && kind === "incapacity") {
+    throw new AppError(
+      409,
+      "already",
+      "This plan is already open to the people who look after things.",
+    );
+  }
+  const [recent] = await pg()<{ id: string }[]>`
+    select id from afterword.reports
+    where plan_id = ${p.plan.id} and reported_by = ${p.member.id} and cancel_reason = 'planner'
+      and cancelled_at > now() - interval '30 days'`;
+  if (recent) {
+    throw new AppError(
+      429,
+      "too_soon",
+      `${firstName(p.name)} signed in after your last report, so you can't make another for 30 days. If you're worried, please contact them, or someone close to them.`,
+    );
+  }
+  const others = await confirmers(p.plan.id, p.member.id);
+  const sole = others.length === 0;
+  const id = newId("r");
+  const token = randomToken(32);
+  const note = input.note?.trim().slice(0, 2000) || null;
+  const now = Date.now();
+  const releaseAt = sole
+    ? new Date(now + Math.max(CONFIRM_DAYS, p.plan.wait_days * 2) * DAY)
+    : null;
+  try {
+    await pg().begin(async (tx) => {
+      await tx`
+        insert into afterword.reports
+          (id, plan_id, kind, reported_by, note_sealed, confirm_by, release_at, cancel_hash)
+        values (${id}, ${p.plan.id}, ${kind}, ${p.member.id}, ${note ? seal(p.key, note, noteAad(id)) : null},
+                ${sole ? null : new Date(now + CONFIRM_DAYS * DAY)}, ${releaseAt}, ${sha256(token)})`;
+      await logEvent(
+        p.actor,
+        { planId: p.plan.id, action: "release.reported", target: id, detail: { kind, sole } },
+        tx,
+      );
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") {
+      throw new AppError(
+        409,
+        "waiting",
+        "Someone has already told Afterword. You can confirm it, or say it's a mistake.",
+      );
+    }
+    throw e;
+  }
+  const reporter = memberName(p.key, p.member);
+  const planner = firstName(p.name);
+  const to = await plannerEmail(p.plan.id);
+  if (to) await sendQuietly({ ...plannerLetter(p, kind, reporter, token, false), to });
+  const what = kind === "death" ? "has died" : "can no longer manage their own affairs";
+  for (const o of others) {
+    await sendQuietly(
+      letter({
+        to: o.email,
+        subject: `${reporter} has told Afterword that ${planner} ${what}`,
+        heading: `${reporter} has told Afterword that ${planner} ${what}`,
+        body: [
+          `Before anything in ${planTitle(p.name)} is passed on, a second person needs to confirm it. If you can, please open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`,
+          `We have emailed ${planner}. If ${planner} signs in, it stops at once.`,
+        ],
+        action: {
+          label: "Confirm, or say it's a mistake",
+          url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/report`,
+        },
+        key: `reported:${id}:${o.id}`,
+      }),
+    );
+  }
+  return (await waitingReport(p))!;
+}
+
+export async function confirmReport(p: OpenPlan, reportId: string): Promise<void> {
+  const [r] = await pg()<ReportRow[]>`
+    select * from afterword.reports where id = ${reportId} and plan_id = ${p.plan.id} and status = 'waiting'`;
+  if (!r) throw new AppError(404, "not_found", "That report has ended.");
+  if (p.isPlanner || r.reported_by === p.member.id) {
+    throw new AppError(403, "not_you", "Someone else in the circle needs to confirm this.");
+  }
+  if (r.confirmed_at) throw new AppError(409, "confirmed", "This has already been confirmed.");
+  const releaseAt = new Date(Date.now() + p.plan.wait_days * DAY);
+  const rows = await pg()`
+    update afterword.reports set confirmed_by = ${p.member.id}, confirmed_at = now(), release_at = ${releaseAt}
+    where id = ${reportId} and status = 'waiting' and confirmed_at is null`;
+  if (!rows.count) throw new AppError(409, "confirmed", "This has already been confirmed.");
+  await logEvent(p.actor, { planId: p.plan.id, action: "release.confirmed", target: reportId });
+  const who = memberName(p.key, p.member);
+  const planner = firstName(p.name);
+  const all = await confirmers(p.plan.id, p.member.id);
+  for (const o of all) {
+    await sendQuietly(
+      letter({
+        to: o.email,
+        subject: `${who} has confirmed it. ${planTitle(p.name)} will be passed on in ${p.plan.wait_days} days`,
+        heading: `${who} has confirmed it`,
+        body: [
+          `${planTitle(p.name)} will be passed on in ${p.plan.wait_days} days, unless ${planner} signs in or someone in the circle says it's a mistake.`,
+          "When it is, we'll email you, and you'll be able to read what was left for you.",
+        ],
+        action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/report` },
+        key: `confirmed:${reportId}:${o.id}`,
+      }),
+    );
+  }
+}
+
+/** "This is a mistake" from anyone in the circle, or the reporter taking it back. */
+export async function stopReport(p: OpenPlan, reportId: string, why?: string): Promise<void> {
+  if (p.isPlanner) throw new AppError(400, "planner", "Opening your plan already stopped it.");
+  const [r] = await pg()<ReportRow[]>`
+    select * from afterword.reports where id = ${reportId} and plan_id = ${p.plan.id} and status = 'waiting'`;
+  if (!r) throw new AppError(404, "not_found", "That report has already ended.");
+  const reason = r.reported_by === p.member.id ? "withdrawn" : "objected";
+  await pg()`
+    update afterword.reports set status = 'cancelled', cancelled_at = now(), cancelled_by = ${p.actor.id},
+      cancel_reason = ${reason}, cancel_hash = null
+    where id = ${reportId} and status = 'waiting'`;
+  await logEvent(p.actor, {
+    planId: p.plan.id,
+    action: "release.stopped",
+    target: reportId,
+    detail: { reason },
+  });
+  const who = memberName(p.key, p.member);
+  const planner = firstName(p.name);
+  const said = why?.trim().slice(0, 500);
+  const everyone = await confirmers(p.plan.id, p.member.id);
+  const plannerTo = await plannerEmail(p.plan.id);
+  for (const o of [...everyone, ...(plannerTo ? [{ id: "planner", email: plannerTo }] : [])]) {
+    await sendQuietly(
+      letter({
+        to: o.email,
+        subject: `${who} stopped the report about ${planner}`,
+        heading: `${who} stopped the report about ${planner}`,
+        body: [
+          reason === "withdrawn"
+            ? `${who} took back what they told Afterword. Nothing has been passed on.`
+            : `${who} said the report about ${planner} is a mistake, so we've stopped it. Nothing has been passed on.`,
+          ...(said ? [`${who} wrote: "${said}"`] : []),
+          "If it is true after all, anyone in the circle can tell Afterword again.",
+        ],
+        key: `stopped:${reportId}:${o.id}`,
+      }),
+    );
+  }
+}
+
+/** The planner's "I'm here" link from the email: stops a waiting report without signing in. */
+export async function stopByLink(token: string): Promise<{ planName: string } | null> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const [r] = await pg()<
+    (ReportRow & { data_key: string; name_sealed: string; planner_user_id: string })[]
+  >`
+    select r.*, p.data_key, p.name_sealed, p.planner_user_id
+    from afterword.reports r join afterword.plans p on p.id = r.plan_id
+    where r.cancel_hash = ${sha256(token)} and r.status = 'waiting'`;
+  if (!r) return null;
+  const { openPlanKey } = await import("../crypto");
+  const key = openPlanKey(r.plan_id, r.data_key);
+  const planName = unseal(key, r.name_sealed, `plan:${r.plan_id}:name`);
+  const actor: Actor = {
+    id: `user:${r.planner_user_id}`,
+    label: planName,
+    via: "site",
+    userId: r.planner_user_id,
+  };
+  const { signOfLife } = await import("./life");
+  await signOfLife(actor, { id: r.plan_id, release_state: "none" }, planName);
+  await pg()`update afterword.plans set planner_seen_at = now() where id = ${r.plan_id}`;
+  return { planName };
+}
+
+/** The planner's choice of how long a confirmed report waits. */
+export async function setWait(p: OpenPlan, fresh: boolean, days: number): Promise<void> {
+  if (!p.isPlanner) throw new AppError(403, "planner_only", "Only the planner decides this.");
+  if (!fresh)
+    throw new AppError(
+      403,
+      "not_fresh",
+      "To change this, please sign in again first. It keeps your plan safe.",
+    );
+  if (!WAITS.includes(days as (typeof WAITS)[number]))
+    throw new AppError(400, "bad_wait", "Please choose one of the waits shown.");
+  await pg()`update afterword.plans set wait_days = ${days} where id = ${p.plan.id}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "release.wait_changed", detail: { days } });
+}
+
+export interface Received {
+  /** What everyone in the circle would see. */
+  everyone: PreviewItem[];
+  /** What only some would see, person by person, beyond what everyone does. */
+  only: { id: string; name: string; items: PreviewItem[] }[];
+  /** What nobody would ever see. */
+  nobody: PreviewItem[];
+}
+export interface PreviewItem {
+  id: string;
+  label: string;
+}
+
+/**
+ * What each person would see once the plan is passed on, for the planner to check while it's easy
+ * to change: once for what everyone gets, then what's only for one person, then what reaches nobody
+ * (a letter to someone outside the circle, say).
+ */
+export async function preview(
+  p: OpenPlan,
+): Promise<{ people: number; death: Received; incapacity: Received }> {
+  const members = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and role <> 'planner'
+      and removed_at is null and approved_at is not null order by created_at`;
+  const rows = await pg()<{ id: string; kind: string; sharing: Sharing; title_sealed: string }[]>`
+    select id, kind, sharing, title_sealed from afterword.items
+    where plan_id = ${p.plan.id} and deleted_at is null and status = 'done'
+    order by section, created_at`;
+  const items = rows.map((i) => ({
+    id: i.id,
+    sharing: i.sharing,
+    label: `${kindOf(i.kind)?.label ?? i.kind}: ${unseal(p.key, i.title_sealed, `item:${i.id}:title`)}`,
+  }));
+  const strip = ({ id, label }: PreviewItem) => ({ id, label });
+  const group = (state: ReleaseState): Received => {
+    const sees = members.map((m) => {
+      const v = { memberId: m.id, role: m.role, executor: m.executor };
+      return { m, ids: new Set(items.filter((i) => canSee(v, i.sharing, state)).map((i) => i.id)) };
+    });
+    const everyone = members.length ? items.filter((i) => sees.every((x) => x.ids.has(i.id))) : [];
+    const common = new Set(everyone.map((i) => i.id));
+    return {
+      everyone: everyone.map(strip),
+      only: sees
+        .map(({ m, ids }) => ({
+          id: m.id,
+          name: memberName(p.key, m),
+          items: items.filter((i) => ids.has(i.id) && !common.has(i.id)).map(strip),
+        }))
+        .filter((x) => x.items.length),
+      nobody: items.filter((i) => !sees.some((x) => x.ids.has(i.id))).map(strip),
+    };
+  };
+  return { people: members.length, death: group("death"), incapacity: group("incapacity") };
+}
+
+/** Every 15 minutes: lapse, remind, and release. Returns counts only. */
+export async function runRelease(
+  now = new Date(),
+): Promise<{ lapsed: number; reminded: number; released: number }> {
+  const sys = systemActor("release");
+  // Unconfirmed reports past their deadline lapse.
+  const lapsed = await pg()<{ id: string; plan_id: string; reported_by: string }[]>`
+    update afterword.reports set status = 'cancelled', cancelled_at = ${now}, cancel_reason = 'expired', cancel_hash = null
+    where status = 'waiting' and confirmed_at is null and confirm_by is not null and confirm_by < ${now}
+    returning id, plan_id, reported_by`;
+  for (const r of lapsed) {
+    await logEvent(sys, { planId: r.plan_id, action: "release.lapsed", target: r.id });
+    const [m] = await pg()<
+      { email: string }[]
+    >`select email from afterword.members where id = ${r.reported_by}`;
+    if (m) {
+      await sendQuietly(
+        letter({
+          to: m.email,
+          subject: "Your report to Afterword has lapsed",
+          heading: "Your report has lapsed",
+          body: [
+            `Nobody else in the circle confirmed it within ${CONFIRM_DAYS} days, so nothing has been passed on.`,
+            "If it's true, you can tell Afterword again, and ask someone else in the circle to confirm it.",
+          ],
+          key: `lapsed:${r.id}`,
+        }),
+      );
+    }
+  }
+  // Reminders to the planner on days 2, 4 and 6 of a waiting report: a new link each time.
+  const due = await pg()<(ReportRow & { data_key: string; name_sealed: string })[]>`
+    select r.*, p.data_key, p.name_sealed from afterword.reports r join afterword.plans p on p.id = r.plan_id
+    where r.status = 'waiting' and r.reminders < 3
+      and r.created_at <= ${now}::timestamptz - make_interval(days => 2 * (r.reminders + 1))`;
+  let reminded = 0;
+  for (const r of due) {
+    const token = randomToken(32);
+    const claimed = await pg()`
+      update afterword.reports set reminders = reminders + 1, reminded_at = ${now}, cancel_hash = ${sha256(token)}
+      where id = ${r.id} and reminders = ${r.reminders} and status = 'waiting'`;
+    if (!claimed.count) continue;
+    const { openPlanKey } = await import("../crypto");
+    const key = openPlanKey(r.plan_id, r.data_key);
+    const name = unseal(key, r.name_sealed, `plan:${r.plan_id}:name`);
+    const [rep] = await pg()<
+      MemberRow[]
+    >`select * from afterword.members where id = ${r.reported_by}`;
+    const to = await plannerEmail(r.plan_id);
+    if (!to || !rep) continue;
+    const fake = { key, name, plan: { id: r.plan_id } } as unknown as OpenPlan;
+    await sendQuietly({ ...plannerLetter(fake, r.kind, memberName(key, rep), token, true), to });
+    reminded++;
+  }
+  // Release what's due.
+  const ready = await pg()<ReportRow[]>`
+    select * from afterword.reports where status = 'waiting' and release_at is not null and release_at <= ${now}`;
+  let released = 0;
+  for (const r of ready) {
+    const done = await pg().begin(async (tx) => {
+      const u = await tx`update afterword.reports set status = 'released', released_at = ${now}
+                         where id = ${r.id} and status = 'waiting'`;
+      if (!u.count) return false;
+      await tx`update afterword.plans set release_state = ${r.kind}, released_at = ${now} where id = ${r.plan_id}`;
+      await logEvent(
+        sys,
+        { planId: r.plan_id, action: "release.released", target: r.id, detail: { kind: r.kind } },
+        tx,
+      );
+      return true;
+    });
+    if (!done) continue;
+    released++;
+    await tellRecipients(r.plan_id, r.kind, r.id);
+  }
+  return { lapsed: lapsed.length, reminded, released };
+}
+
+async function tellRecipients(planId: string, kind: "death" | "incapacity", reportId: string) {
+  const [plan] = await pg()<{ data_key: string; name_sealed: string }[]>`
+    select data_key, name_sealed from afterword.plans where id = ${planId}`;
+  if (!plan) return;
+  const { openPlanKey } = await import("../crypto");
+  const key = openPlanKey(planId, plan.data_key);
+  const name = unseal(key, plan.name_sealed, `plan:${planId}:name`);
+  const planner = firstName(name);
+  const members = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${planId} and role <> 'planner' and removed_at is null
+      and accepted_at is not null and approved_at is not null`;
+  const items = await pg()<{ sharing: Sharing }[]>`
+    select sharing from afterword.items where plan_id = ${planId} and deleted_at is null and status = 'done'`;
+  for (const m of members) {
+    const v = { memberId: m.id, role: m.role, executor: m.executor };
+    const n = items.filter((i) => receives(v, i.sharing, kind)).length;
+    if (n === 0 && !m.executor) continue;
+    await sendQuietly(
+      letter({
+        to: m.email,
+        subject:
+          kind === "death"
+            ? `${planner} left some things for you in Afterword`
+            : `${planTitle(name)} is open to you while ${planner} can't manage`,
+        heading:
+          kind === "death"
+            ? `${planner} left some things for you`
+            : `${planTitle(name)} is open to you for now`,
+        body:
+          kind === "death"
+            ? [
+                `${name} used Afterword to write down what the people close to them would need, and chose some of it for you.`,
+                "You can read it whenever you're ready. There's no rush, and nothing in it will change.",
+              ]
+            : [
+                `${planner} chose to open some of their plan to you if they couldn't manage their own affairs, so you can look after things for them.`,
+                `When ${planner} signs in again, it becomes private to them again.`,
+              ],
+        action: { label: `Open ${planTitle(name)}`, url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
+        key: `released:${reportId}:${m.id}`,
+      }),
+    );
+  }
+}

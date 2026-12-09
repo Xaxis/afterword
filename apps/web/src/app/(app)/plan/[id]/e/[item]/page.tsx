@@ -95,7 +95,7 @@ export default async function Entry({
               <dd className={f.type === "long" ? "writing" : f.type === "last4" ? "code" : ""}>
                 {f.type === "last4" ? `ending ${item.values[f.key]}` : item.values[f.key]}
               </dd>
-              {item.canEdit && p.state === "none" ? (
+              {item.canEdit && p.state !== "death" ? (
                 <dd className="no-print sm:text-right">
                   <Link
                     href={`/plan/${id}/e/${item.id}/edit#f-${f.key}`}
@@ -113,7 +113,7 @@ export default async function Entry({
         </dl>
       )}
 
-      {item.canEdit && p.state === "none" ? (
+      {item.canEdit && p.state !== "death" ? (
         <p className="mb-12">
           <Link href={`/plan/${id}/e/${item.id}/edit`} className="button button-secondary">
             {empty.length && !writing ? "Add more details" : "Change this"}
@@ -128,7 +128,7 @@ export default async function Entry({
         <p className="mb-1">{sharing.now}</p>
         <p className="mb-1">{sharing.after}</p>
         {sharing.incapacity ? <p className="mb-1">{sharing.incapacity}</p> : null}
-        {p.isPlanner && p.state === "none" ? (
+        {p.isPlanner && p.state !== "death" ? (
           <p className="mt-3">
             <Link
               href={`/plan/${id}/e/${item.id}/share`}
@@ -148,7 +148,7 @@ export default async function Entry({
           {updatedBy ? ` by ${updatedBy}` : ""}
           {addedBy ? `, first added by ${addedBy}` : ""}.
         </p>
-        {item.canEdit && p.state === "none" ? (
+        {item.canEdit && p.state !== "death" ? (
           <form action={removeEntry} className="no-print">
             <input type="hidden" name="plan" value={id} />
             <input type="hidden" name="item" value={item.id} />

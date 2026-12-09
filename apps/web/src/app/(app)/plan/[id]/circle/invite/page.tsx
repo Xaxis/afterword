@@ -13,7 +13,7 @@ export default async function Invite({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const here = `/plan/${id}/circle/invite`;
   const { p, viewer } = await pagePlan(id, here);
-  if (p.role === "trusted" || p.state !== "none") redirect(`/plan/${id}/circle`);
+  if (p.role === "trusted" || p.state === "death") redirect(`/plan/${id}/circle`);
   if (!viewer.fresh) redirect(`/signin?again=1&next=${encodeURIComponent(here)}`);
   return (
     <Page>

@@ -17,7 +17,7 @@ export default async function ChangePerson({
   const { id, member } = await params;
   const here = `/plan/${id}/circle/${member}`;
   const { p, viewer } = await pagePlan(id, here);
-  if (!p.isPlanner || p.state !== "none") redirect(`/plan/${id}/circle`);
+  if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}/circle`);
   if (!viewer.fresh) redirect(`/signin?again=1&next=${encodeURIComponent(here)}`);
   const m = (await listMembers(p)).find((x) => x.id === member && !x.isYou);
   if (!m) notFound();

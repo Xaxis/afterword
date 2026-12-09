@@ -9,6 +9,7 @@ import { newId, newPlanKey, openPlanKey, seal, unseal } from "../crypto";
 import { pg } from "../db";
 import { type Actor, logEvent } from "../events";
 import { AppError } from "../http";
+import { signOfLife } from "./life";
 
 export interface PlanRow {
   id: string;
@@ -56,6 +57,8 @@ export interface OpenPlan {
   state: ReleaseState;
   isPlanner: boolean;
   actor: Actor;
+  /** What the planner's arrival just stopped: a waiting report, or an incapacity release. */
+  stopped: "report" | "incapacity" | null;
 }
 
 export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
@@ -100,21 +103,28 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
   }
   const key = openPlanKey(plan.id, plan.data_key);
   const isPlanner = member.role === "planner";
+  const name = unseal(key, plan.name_sealed, planNameAad(plan.id));
+  let stopped: "report" | "incapacity" | null = null;
   if (isPlanner) {
     // The planner being here is what "they're still with us" looks like to the release rules.
     await pg()`update afterword.plans set planner_seen_at = now() where id = ${plan.id}
                and (planner_seen_at is null or planner_seen_at < now() - interval '10 minutes')`;
+    if (plan.release_state !== "death") {
+      stopped = (await signOfLife(actor, plan, name)).stopped;
+      if (stopped === "incapacity") plan.release_state = "none";
+    }
   }
   return {
     plan,
     key,
-    name: unseal(key, plan.name_sealed, planNameAad(plan.id)),
+    name,
     member,
     role: member.role,
     viewer: { memberId: member.id, role: member.role, executor: member.executor },
     state: plan.release_state,
     isPlanner,
     actor,
+    stopped,
   };
 }
 

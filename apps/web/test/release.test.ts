@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { acceptInvitation, invite } from "../src/server/plan/circle";
+import { addItem, listItems } from "../src/server/plan/items";
+import {
+  confirmReport,
+  makeReport,
+  preview,
+  runRelease,
+  stopByLink,
+  stopReport,
+  waitingReport,
+} from "../src/server/plan/release";
+import { inviteToken, mailTo, open, person, planFor } from "./world";
+
+const DAY = 86_400_000;
+const later = (days: number) => new Date(Date.now() + days * DAY);
+
+async function family() {
+  const mom = await person("Margaret");
+  const p = await planFor(mom);
+  await addItem(p, { kind: "bank_account", values: { bank: "First Federal" } });
+  await addItem(p, { kind: "funeral", values: { body: "Burial" } });
+  await addItem(p, { kind: "doctor", values: { name: "Dr. Lee" } });
+  const tom = await person("Tom");
+  await invite(p, true, { name: "Tom", email: tom.email, role: "trusted", executor: true });
+  await acceptInvitation(await inviteToken(tom.email), tom);
+  const sarah = await person("Sarah");
+  await invite(p, true, { name: "Sarah", email: sarah.email, role: "helper" });
+  await acceptInvitation(await inviteToken(sarah.email), sarah);
+  return { mom, tom, sarah, planId: p.plan.id };
+}
+
+function linkIn(text: string): string {
+  return text.match(/\/here\/([A-Za-z0-9_-]{43})/)![1]!;
+}
+
+describe("passing a plan on", () => {
+  it("needs a second person, then the wait, then gives each person what was chosen", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    expect(r.releaseAt).toBeNull();
+    expect((await mailTo(mom.email)).at(-1)?.subject).toContain("Are you all right");
+    // Nothing happens without a confirmation, however long it waits... until it lapses.
+    expect((await runRelease(later(8))).released).toBe(0);
+    await confirmReport(await open(sarah, planId), r.id);
+    expect((await runRelease(later(6))).released).toBe(0);
+    expect((await runRelease(later(8))).released).toBeGreaterThanOrEqual(1);
+    const tp = await open(tom, planId);
+    expect(tp.state).toBe("death");
+    // The executor receives the bank account (money goes to the executor by default).
+    expect((await listItems(tp)).map((i) => i.kind.key).sort()).toEqual([
+      "bank_account",
+      "doctor",
+      "funeral",
+    ]);
+    expect((await mailTo(tom.email)).at(-1)?.subject).toContain("left some things for you");
+    // And the plan is kept as it was.
+    await expect(
+      addItem(await open(sarah, planId), { kind: "pet", values: { name: "Rex" } }),
+    ).rejects.toMatchObject({ code: "kept" });
+  });
+
+  it("stops the moment the planner opens their plan", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    await confirmReport(await open(sarah, planId), r.id);
+    const mp = await open(mom, planId);
+    expect(mp.stopped).toBe("report");
+    expect(await waitingReport(mp)).toBeNull();
+    expect((await runRelease(later(30))).released).toBe(0);
+    expect((await open(tom, planId)).state).toBe("none");
+    expect((await mailTo(sarah.email)).at(-1)?.subject).toContain("is here");
+    // And Tom can't report again for 30 days.
+    await expect(makeReport(await open(tom, planId), { kind: "death" })).rejects.toMatchObject({
+      code: "too_soon",
+    });
+  });
+
+  it("stops from the emailed link without signing in", async () => {
+    const { mom, tom, planId } = await family();
+    await makeReport(await open(tom, planId), { kind: "death" });
+    const token = linkIn((await mailTo(mom.email)).at(-1)!.text);
+    expect(await stopByLink(token)).toMatchObject({ planName: "Margaret Ellis" });
+    expect(await stopByLink(token)).toBeNull();
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
+  });
+
+  it("stops when anyone in the circle says it's a mistake", async () => {
+    const { tom, sarah, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    await stopReport(await open(sarah, planId), r.id, "Mom is at the lake");
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
+    expect((await mailTo(tom.email)).at(-1)?.text).toContain("Mom is at the lake");
+  });
+
+  it("doesn't let the reporter confirm their own report", async () => {
+    const { tom, planId } = await family();
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    await expect(confirmReport(await open(tom, planId), r.id)).rejects.toMatchObject({
+      code: "not_you",
+    });
+  });
+
+  it("lets an unconfirmed report lapse after 14 days", async () => {
+    const { tom, planId } = await family();
+    await makeReport(await open(tom, planId), { kind: "death" });
+    const out = await runRelease(later(15));
+    expect(out.lapsed).toBeGreaterThanOrEqual(1);
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
+  });
+
+  it("opens only what's marked for incapacity, and closes it when the planner returns", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    await confirmReport(await open(tom, planId), r.id);
+    await runRelease(later(8));
+    const tp = await open(tom, planId);
+    expect(tp.state).toBe("incapacity");
+    // The executor sees the doctor and the bank account (both open if the planner can't manage).
+    expect((await listItems(tp)).map((i) => i.kind.key).sort()).toEqual([
+      "bank_account",
+      "doctor",
+      "funeral",
+    ]);
+    const mp = await open(mom, planId);
+    expect(mp.stopped).toBe("incapacity");
+    expect((await open(tom, planId)).state).toBe("none");
+  });
+
+  it("shows the planner what each person would receive, and what reaches nobody", async () => {
+    const { mom, planId } = await family();
+    const p = await open(mom, planId);
+    await addItem(p, { kind: "letter", values: { to: "Jamie, my grandson", body: "Dear Jamie" } });
+    const { death } = await preview(p);
+    expect(death.everyone.some((i) => i.label.includes("Burial"))).toBe(true);
+    // Money goes to the executor only, so it shows under Tom alone.
+    expect(death.only).toHaveLength(1);
+    expect(death.only[0]!.name).toBe("Tom");
+    expect(death.only[0]!.items.map((i) => i.label)).toEqual(["Bank account: First Federal"]);
+    // A letter to someone outside the circle would reach nobody: the planner needs to see that.
+    expect(death.nobody.map((i) => i.label)).toEqual(["Letter: Jamie, my grandson"]);
+  });
+});

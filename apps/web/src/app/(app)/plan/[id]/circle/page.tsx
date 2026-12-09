@@ -62,7 +62,7 @@ export default async function Circle({
   const waiting = members.filter((m) => m.status === "waiting");
   const others = members.filter((m) => m.status !== "waiting");
   const note = Object.keys(NOTES).find((k) => sp[k]);
-  const canInvite = p.role !== "trusted" && p.state === "none";
+  const canInvite = p.role !== "trusted" && p.state !== "death";
   const here = `/plan/${id}/circle`;
 
   return (
@@ -161,7 +161,7 @@ export default async function Circle({
                     ? "Invited. They haven't accepted yet."
                     : "The invitation ran out before they accepted."}
               </p>
-              {p.isPlanner && !m.isYou && p.state === "none" ? (
+              {p.isPlanner && !m.isYou && p.state !== "death" ? (
                 <div className="mt-2 flex flex-wrap gap-x-5">
                   <Link href={`/plan/${id}/circle/${m.id}`} className="link-button">
                     Change<span className="sr-only"> {m.name}</span>
