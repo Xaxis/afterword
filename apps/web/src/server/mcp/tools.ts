@@ -24,6 +24,7 @@ import type { Actor } from "../events";
 import { AppError } from "../http";
 import { firstName, listPlans, type OpenPlan, openPlan } from "../plan/access";
 import { listMembers, memberNames } from "../plan/circle";
+import { listEntryFiles } from "../plan/entry-files";
 import {
   addItem,
   countKinds,
@@ -286,7 +287,13 @@ export async function list_entries(c: Caller, a: Args<"list_entries">) {
 
 export async function get_entry(c: Caller, a: Args<"get_entry">) {
   const p = await open(c, a.plan_id);
-  return entryFull(p, await getItem(p, a.entry_id));
+  const item = await getItem(p, a.entry_id);
+  const files = await listEntryFiles(p, item.id);
+  return {
+    ...(await entryFull(p, item)),
+    // Names only: the files themselves open on Afterword's site, for whoever may see the entry.
+    ...(files.length ? { papers_kept_with_it: files.map((f) => f.name) } : {}),
+  };
 }
 
 export async function add_entries(c: Caller, a: Args<"add_entries">) {

@@ -4,7 +4,7 @@ import { BackLink } from "@/components/BackLink";
 import { EntryForm } from "@/components/EntryForm";
 import { Page } from "@/components/Page";
 import { getItem } from "@/server/plan/items";
-import { pagePlan } from "@/server/plan/page";
+import { orNotFound, pagePlan } from "@/server/plan/page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Change" };
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Change" };
 export default async function Edit({ params }: { params: Promise<{ id: string; item: string }> }) {
   const { id, item: itemId } = await params;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}/edit`);
-  const item = await getItem(p, itemId);
+  const item = await orNotFound(getItem(p, itemId));
   if (!item.canEdit || p.state === "death") redirect(`/plan/${id}/e/${itemId}`);
   return (
     <Page>

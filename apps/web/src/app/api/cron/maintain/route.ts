@@ -6,14 +6,15 @@ import { sweepSessions } from "@/server/auth/sessions";
 import { pg } from "@/server/db";
 import { cronAllowed, failure, json } from "@/server/http";
 import { beat } from "@/server/overlook";
+import { sweepEntryFiles } from "@/server/plan/entry-files";
 import { sweepRemoved } from "@/server/plan/items";
 import { sweepNotes } from "@/server/plan/notes";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Daily: drops spent codes, sessions, limits and challenges, entries removed 30 days ago, and
- * notes (with their photos) older than 30 days.
+ * Daily: drops spent codes, sessions, limits and challenges, entries and papers removed 30 days
+ * ago (with their stored bytes), and notes (with their photos) older than 30 days.
  */
 export async function GET(req: Request) {
   if (!cronAllowed(req)) return new Response("Not allowed", { status: 401 });
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
       limits: await sweepLimits(),
       challenges: await sweepChallenges(),
       oauth: await sweepOAuth(),
+      // Files first: once their entry is swept, they'd have nothing left to find them by.
+      files: await sweepEntryFiles(),
       removed: await sweepRemoved(),
       notes: await sweepNotes(),
       inbound: (

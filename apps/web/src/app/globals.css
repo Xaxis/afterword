@@ -432,6 +432,16 @@
   }
 
   /* A photo of a note, shown beside what was read from it. */
+  /* A paper or photo kept with an entry: big enough to recognise, never the whole page. */
+  .entry-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 20rem;
+    width: auto;
+    height: auto;
+    border: 1px solid var(--rule);
+    background: var(--field);
+  }
   .note-photo {
     display: block;
     width: 100%;

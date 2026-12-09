@@ -21,6 +21,19 @@ export async function pagePlan(
   }
 }
 
+/**
+ * Something a page looks up in an opened plan (an entry, a note): if this person may not see it,
+ * or it's gone, the page is simply not found, never an error page.
+ */
+export async function orNotFound<T>(lookup: Promise<T>): Promise<T> {
+  try {
+    return await lookup;
+  } catch (e) {
+    if (e instanceof AppError && e.status === 404) notFound();
+    throw e;
+  }
+}
+
 /** The message to show a person for an error an action caught; anything unexpected is logged. */
 export function messageFor(e: unknown): string {
   if (e instanceof AppError) return e.message;

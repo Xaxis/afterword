@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Leaf } from "@/components/Wordmark";
 import { firstName } from "@/server/plan/access";
 import { memberNames } from "@/server/plan/circle";
+import { entryFileNames } from "@/server/plan/entry-files";
 import { listItems } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { dateWords } from "@/server/plan/words";
@@ -24,6 +25,10 @@ export default async function PrintPlan({
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/print`);
   const items = await listItems(p, { includeDrafts: true });
+  const papers = await entryFileNames(
+    p,
+    items.map((i) => i.id),
+  );
   const names = await memberNames(p);
   const owner = p.isPlanner ? undefined : firstName(p.name);
   const today = dateWords(new Date());
@@ -105,6 +110,11 @@ export default async function PrintPlan({
                             </div>
                           ))}
                       </dl>
+                      {papers.get(i.id)?.length ? (
+                        <p className="mt-2 font-sans text-[0.95em]">
+                          Kept with it in Afterword: {papers.get(i.id)!.join(", ")}
+                        </p>
+                      ) : null}
                       <p className="mt-2 font-sans text-[0.95em] italic">{shared.after}</p>
                     </div>
                   );

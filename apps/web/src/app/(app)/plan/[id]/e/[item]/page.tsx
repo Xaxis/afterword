@@ -9,9 +9,12 @@ import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { firstName } from "@/server/plan/access";
 import { actorNames, memberNames } from "@/server/plan/circle";
+import { listEntryFiles } from "@/server/plan/entry-files";
 import { getItem } from "@/server/plan/items";
-import { pagePlan } from "@/server/plan/page";
+import { orNotFound, pagePlan } from "@/server/plan/page";
 import { checkEntry, removeEntry } from "../../actions";
+import { AddPapers } from "./AddPapers";
+import { bringBackEntryFile, dropEntryFile } from "./file-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Entry" };
@@ -20,6 +23,13 @@ function listNames(ids: string[], names: Map<string, string>): string {
   const n = ids.map((i) => names.get(i)).filter((x): x is string => !!x);
   if (n.length <= 1) return n[0] ?? "nobody yet";
   return `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+}
+
+/** "240 KB", "1.8 MB". */
+function sizeWords(bytes: number): string {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 /** One entry, read like a ledger: each question on the left, the answer on the right. */
@@ -34,13 +44,22 @@ export default async function Entry({
     restored?: string;
     checked?: string;
     problem?: string;
+    filed?: string;
+    fileRemoved?: string;
+    fileBack?: string;
   }>;
 }) {
   const { id, item: itemId } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}`);
-  const item = await getItem(p, itemId);
-  const [names, actors] = await Promise.all([memberNames(p), actorNames(p)]);
+  const item = await orNotFound(getItem(p, itemId));
+  const [names, actors, files] = await Promise.all([
+    memberNames(p),
+    actorNames(p),
+    listEntryFiles(p, itemId),
+  ]);
+  const canChange = item.canEdit && p.state !== "death";
+  const fileUrl = (f: { id: string }) => `/plan/${id}/e/${item.id}/file/${f.id}`;
   const section = SECTIONS.find((s) => s.key === item.kind.section)!;
   const sharing = describeSharing(
     item.sharing,
@@ -151,6 +170,79 @@ export default async function Entry({
           </Link>
         </p>
       ) : null}
+
+      <section id="papers" aria-labelledby="h-papers" className="mb-12 scroll-mt-8">
+        <h2 id="h-papers" className="text-h3 mb-3">
+          Papers and photos
+        </h2>
+        {sp.filed || sp.fileBack ? (
+          <p role="status" className="inset mb-6 font-sans">
+            {sp.fileBack ? "It's back." : Number(sp.filed) > 1 ? "Kept, all of them." : "Kept."}
+          </p>
+        ) : null}
+        {sp.fileRemoved && canChange ? (
+          <form
+            action={bringBackEntryFile}
+            className="inset mb-6 flex flex-wrap items-center gap-4 font-sans"
+          >
+            <input type="hidden" name="plan" value={id} />
+            <input type="hidden" name="item" value={item.id} />
+            <input type="hidden" name="file" value={sp.fileRemoved} />
+            <span role="status">Removed. You can bring it back for 30 days.</span>
+            <Submit kind="link" busy="Bringing it back…">
+              Bring it back
+            </Submit>
+          </form>
+        ) : null}
+        {files.length ? (
+          <ul className="mb-6 list-none border-t border-rule p-0">
+            {files.map((f) => (
+              <li key={f.id} className="border-b border-rule py-4">
+                {f.mime.startsWith("image/") ? (
+                  <a href={fileUrl(f)} className="mb-3 block">
+                    {/* biome-ignore lint/performance/noImgElement: a private, decrypted photo; next/image would cache it */}
+                    <img src={fileUrl(f)} alt={f.name} className="entry-photo" />
+                  </a>
+                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <span className="font-sans text-[1.125rem]">
+                    <strong className="[overflow-wrap:anywhere]">{f.name}</strong>
+                    <span className="block text-ink-soft">
+                      {f.mime === "application/pdf" ? "PDF" : "Photo"}, {sizeWords(f.size)}, added{" "}
+                      <LocalTime iso={f.createdAt.toISOString()} />
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-6 font-sans font-semibold">
+                    <a href={fileUrl(f)}>
+                      Open<span className="sr-only"> {f.name}</span>
+                    </a>
+                    <a href={`${fileUrl(f)}?download=1`}>
+                      Save a copy<span className="sr-only"> of {f.name}</span>
+                    </a>
+                    {canChange ? (
+                      <form action={dropEntryFile}>
+                        <input type="hidden" name="plan" value={id} />
+                        <input type="hidden" name="item" value={item.id} />
+                        <input type="hidden" name="file" value={f.id} />
+                        <Submit kind="link-warning" busy="Removing…">
+                          Remove<span className="sr-only"> {f.name}</span>
+                        </Submit>
+                      </form>
+                    ) : null}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mb-6 text-ink-soft">
+            {canChange
+              ? "Nothing is kept with this yet. A photo or scan of the real thing helps your family find it and trust it."
+              : "Nothing is kept with this."}
+          </p>
+        )}
+        {canChange ? <AddPapers planId={id} itemId={item.id} /> : null}
+      </section>
 
       <section aria-labelledby="who" className="mb-12">
         <h2 id="who" className="text-h3 mb-3">

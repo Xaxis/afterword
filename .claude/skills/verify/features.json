@@ -113,6 +113,14 @@
       ]
     },
     {
+      "id": "api:GET /plan/[id]/e/[item]/file/[file]",
+      "kind": "api",
+      "entry": "apps/web/src/app/(app)/plan/[id]/e/[item]/file/[file]/route.ts",
+      "reach": "GET http://localhost:$PORT/plan/[id]/e/[item]/file/[file]",
+      "area": "plan",
+      "tests": []
+    },
+    {
       "id": "api:GET /plan/[id]/notes/[note]/file/[file]",
       "kind": "api",
       "entry": "apps/web/src/app/(app)/plan/[id]/notes/[note]/file/[file]/route.ts",
@@ -375,6 +383,7 @@
       "area": "plan",
       "tests": [
         "apps/web/test/plan.test.ts",
+        "apps/web/test/entry-files.test.ts",
         "apps/web/test/mcp.test.ts",
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
@@ -398,6 +407,7 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle",
       "area": "plan",
       "tests": [
+        "apps/web/test/entry-files.test.ts",
         "apps/web/test/mcp.test.ts",
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
@@ -412,6 +422,7 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle/[member]",
       "area": "plan",
       "tests": [
+        "apps/web/test/entry-files.test.ts",
         "apps/web/test/mcp.test.ts",
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
@@ -504,7 +515,8 @@
       "reach": "http://localhost:$PORT/plan/[id]/release",
       "area": "plan",
       "tests": [
-        "apps/web/test/release.test.ts"
+        "apps/web/test/release.test.ts",
+        "apps/web/test/entry-files.test.ts"
       ]
     },
     {

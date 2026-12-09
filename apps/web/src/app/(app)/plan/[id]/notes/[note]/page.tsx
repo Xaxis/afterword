@@ -9,7 +9,7 @@ import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { memberNames } from "@/server/plan/circle";
 import { getNote, type Note } from "@/server/plan/notes";
-import { pagePlan } from "@/server/plan/page";
+import { orNotFound, pagePlan } from "@/server/plan/page";
 import { noteAnswer } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -129,7 +129,7 @@ export default async function NotePage({
   const { id, note: noteId } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/notes/${noteId}`);
-  const note = await getNote(p, noteId, await memberNames(p));
+  const note = await orNotFound(getNote(p, noteId, await memberNames(p)));
   const reading = note.reading;
   const waiting = reading?.suggestions.filter((s) => s.state === "waiting") ?? [];
   const busy = note.status === "reading" || note.status === "open";

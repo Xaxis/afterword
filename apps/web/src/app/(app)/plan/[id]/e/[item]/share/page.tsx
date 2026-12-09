@@ -5,7 +5,7 @@ import { Page } from "@/components/Page";
 import { SharingForm } from "@/components/SharingForm";
 import { listMembers } from "@/server/plan/circle";
 import { getItem } from "@/server/plan/items";
-import { pagePlan } from "@/server/plan/page";
+import { orNotFound, pagePlan } from "@/server/plan/page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Who sees this" };
@@ -14,7 +14,7 @@ export default async function Share({ params }: { params: Promise<{ id: string; 
   const { id, item: itemId } = await params;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}/share`);
   if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}/e/${itemId}`);
-  const item = await getItem(p, itemId);
+  const item = await orNotFound(getItem(p, itemId));
   const people = (await listMembers(p)).filter((m) => !m.isYou && m.status !== "waiting");
   return (
     <Page>
