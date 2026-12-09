@@ -1,0 +1,58 @@
+# Sign-in and Settings
+
+A person signs in with a six-number code emailed to them, or a passkey, and manages their account.
+
+<!-- covers: page:/signin, api:POST /api/auth/code, api:POST /api/auth/verify, api:POST /api/auth/signout, api:POST /api/auth/passkey/*, page:/settings -->
+
+## Sub-features
+
+- code: `POST /api/auth/code` mails a code (sets an asker cookie); `POST /api/auth/verify` with
+  the code signs in (session cookie). Rate limits per address, device, network and overall.
+- passkeys: `/api/auth/passkey/options` + `/verify` sign in; `/new` + `/add` add one (Settings,
+  "Set up this device"). A passkey added in a code sign-in from a new place waits before working,
+  and the person is mailed.
+- signout: `POST /api/auth/signout`; Settings also signs out one device or everywhere else.
+- settings: name, how pages look (light/dark/device), devices (this one plus the 5 latest, then
+  "And N more"), connected assistants with Disconnect, and the optional own AI key (Anthropic or
+  OpenAI), checked with one request before it's sealed.
+- fresh sign-in: guarded actions (own key, circle changes, notes by email, connecting an assistant)
+  need a sign-in from the last 15 minutes, else they send the person to `/signin?again=1`.
+
+## How to reach it
+
+- `/signin` (every private page redirects there with `?next=`); header "Settings" for `/settings`.
+
+## How to check it
+
+Static: covered indirectly by `test/plan.test.ts` and the rest (they sign people in through
+`ensureUser`); no unit test drives the HTTP routes.
+
+Runtime (from `apps/web`):
+
+```sh
+A=check.$(date +%s)@example.com; J=$(mktemp)
+curl -s -c $J -X POST localhost:$PORT/api/auth/code -H "origin: http://localhost:$PORT" \
+  -H 'content-type: application/json' -d "{\"email\":\"$A\"}"
+CODE=$(grep -l "\"$A\"" ../../.local/mail-$PORT/*.json | tail -1 | xargs python3 -c \
+  'import json,re,sys; print(re.search(r"\b\d{6}\b", json.load(open(sys.argv[1]))["text"]).group())')
+curl -s -b $J -c $J -X POST localhost:$PORT/api/auth/verify -H "origin: http://localhost:$PORT" \
+  -H 'content-type: application/json' -d "{\"email\":\"$A\",\"code\":\"$CODE\"}"
+curl -s -b $J -o /dev/null -w '%{http_code}\n' localhost:$PORT/settings
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/flow-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/notes-check.ts $PORT
+```
+
+Proves it when: the code call answers `{"sent":true}`; verify answers 200 and sets the session
+cookie; `/settings` then answers 200 with the jar (307 to `/signin` without it); flow-check signs
+a new person up through the real form; notes-check's last step opens Settings' own-key section and
+sees a short key refused inside it ("That doesn't look like a whole key.").
+
+## Gotchas
+
+- `code-gap` allows one code per address and device every 20 seconds: wait before asking again.
+- POSTs from another origin are refused by the proxy; send `origin` as above.
+- Passkeys are not driven by any script yet. To check them, use Playwright with a CDP virtual
+  authenticator (`WebAuthn.enable`, `WebAuthn.addVirtualAuthenticator`, ctap2, internal, resident
+  keys, user verification) on `/settings` then `/signin`; report them unverified otherwise.
+- A real own AI key costs nothing to check (one `models` request), but never paste one into a
+  test: notes-check only proves the refusal of a malformed key.

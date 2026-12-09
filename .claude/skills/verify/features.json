@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "generated_by": "featuremap (claude-core) - regenerate with `featuremap generate --write`; do not edit by hand",
+  "checks": [
+    {
+      "id": "check:typecheck",
+      "kind": "typecheck",
+      "run": "pnpm typecheck",
+      "script": "pnpm -r typecheck"
+    },
+    {
+      "id": "check:lint",
+      "kind": "lint",
+      "run": "pnpm lint",
+      "script": "biome check apps packages tools && node tools/no-em-dash.mjs"
+    },
+    {
+      "id": "check:test",
+      "kind": "test",
+      "run": "pnpm test",
+      "script": "pnpm -r test"
+    },
+    {
+      "id": "check:build",
+      "kind": "build",
+      "run": "pnpm build",
+      "script": "pnpm --filter @afterword/web build"
+    }
+  ],
+  "launch": [
+    {
+      "id": "launch:dev",
+      "run": "pnpm dev",
+      "script": "pnpm --filter @afterword/web dev"
+    },
+    {
+      "id": "launch:dev:apps/web",
+      "run": "cd apps/web && pnpm dev",
+      "script": "tsx --env-file=../../.env scripts/dev.ts"
+    }
+  ],
+  "features": [
+    {
+      "id": "api:DELETE /mcp",
+      "kind": "api",
+      "entry": "apps/web/src/app/mcp/route.ts",
+      "reach": "DELETE http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /.well-known/oauth-authorization-server/[[...path]]",
+      "kind": "api",
+      "entry": "apps/web/src/app/.well-known/oauth-authorization-server/[[...path]]/route.ts",
+      "reach": "GET http://localhost:$PORT/.well-known/oauth-authorization-server/[[...path]]",
+      "area": "root",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /.well-known/oauth-protected-resource/[[...path]]",
+      "kind": "api",
+      "entry": "apps/web/src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts",
+      "reach": "GET http://localhost:$PORT/.well-known/oauth-protected-resource/[[...path]]",
+      "area": "root",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /api/cron/maintain",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/cron/maintain/route.ts",
+      "reach": "GET http://localhost:$PORT/api/cron/maintain",
+      "area": "cron",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /api/cron/release",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/cron/release/route.ts",
+      "reach": "GET http://localhost:$PORT/api/cron/release",
+      "area": "cron",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /api/health",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/health/route.ts",
+      "reach": "GET http://localhost:$PORT/api/health",
+      "area": "health",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /mcp",
+      "kind": "api",
+      "entry": "apps/web/src/app/mcp/route.ts",
+      "reach": "GET http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /plan/[id]/notes/[note]/file/[file]",
+      "kind": "api",
+      "entry": "apps/web/src/app/(app)/plan/[id]/notes/[note]/file/[file]/route.ts",
+      "reach": "GET http://localhost:$PORT/plan/[id]/notes/[note]/file/[file]",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "api:GET /plan/[id]/notes/contact",
+      "kind": "api",
+      "entry": "apps/web/src/app/(app)/plan/[id]/notes/contact/route.ts",
+      "reach": "GET http://localhost:$PORT/plan/[id]/notes/contact",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "api:GET /robots.txt",
+      "kind": "api",
+      "entry": "apps/web/src/app/robots.ts",
+      "reach": "GET http://localhost:$PORT/robots.txt",
+      "area": "robots",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /.well-known/oauth-authorization-server/[[...path]]",
+      "kind": "api",
+      "entry": "apps/web/src/app/.well-known/oauth-authorization-server/[[...path]]/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-authorization-server/[[...path]]",
+      "area": "root",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:OPTIONS /.well-known/oauth-protected-resource/[[...path]]",
+      "kind": "api",
+      "entry": "apps/web/src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-protected-resource/[[...path]]",
+      "area": "root",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:OPTIONS /oauth/register",
+      "kind": "api",
+      "entry": "apps/web/src/app/oauth/register/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/oauth/register",
+      "area": "oauth",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:OPTIONS /oauth/token",
+      "kind": "api",
+      "entry": "apps/web/src/app/oauth/token/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/oauth/token",
+      "area": "oauth",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /api/auth/code",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/code/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/code",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/passkey/add",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/passkey/add/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/passkey/add",
+      "area": "auth",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /api/auth/passkey/new",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/passkey/new/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/passkey/new",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/passkey/options",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/passkey/options/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/passkey/options",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/passkey/verify",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/passkey/verify/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/passkey/verify",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/signout",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/signout/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/signout",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/verify",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/verify/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/verify",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/inbound/resend",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/inbound/resend/route.ts",
+      "reach": "POST http://localhost:$PORT/api/inbound/resend",
+      "area": "inbound",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /mcp",
+      "kind": "api",
+      "entry": "apps/web/src/app/mcp/route.ts",
+      "reach": "POST http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /oauth/approve",
+      "kind": "api",
+      "entry": "apps/web/src/app/oauth/approve/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/approve",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /oauth/register",
+      "kind": "api",
+      "entry": "apps/web/src/app/oauth/register/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/register",
+      "area": "oauth",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /oauth/token",
+      "kind": "api",
+      "entry": "apps/web/src/app/oauth/token/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/token",
+      "area": "oauth",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "export:@afterword/core",
+      "kind": "export",
+      "entry": "packages/core/src/index.ts",
+      "reach": "import from '@afterword/core'",
+      "area": "exports",
+      "tests": []
+    },
+    {
+      "id": "export:@afterword/core/*",
+      "kind": "export",
+      "entry": "packages/core/src/*.ts",
+      "reach": "import from '@afterword/core/*'",
+      "area": "exports",
+      "tests": []
+    },
+    {
+      "id": "page:/",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/page.tsx",
+      "reach": "http://localhost:$PORT/",
+      "area": "home",
+      "tests": []
+    },
+    {
+      "id": "page:/assistants",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/assistants/page.tsx",
+      "reach": "http://localhost:$PORT/assistants",
+      "area": "assistants",
+      "tests": []
+    },
+    {
+      "id": "page:/for-families",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/for-families/page.tsx",
+      "reach": "http://localhost:$PORT/for-families",
+      "area": "for-families",
+      "tests": []
+    },
+    {
+      "id": "page:/help",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/help/page.tsx",
+      "reach": "http://localhost:$PORT/help",
+      "area": "help",
+      "tests": []
+    },
+    {
+      "id": "page:/here/[token]",
+      "kind": "page",
+      "entry": "apps/web/src/app/here/[token]/page.tsx",
+      "reach": "http://localhost:$PORT/here/[token]",
+      "area": "here",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "page:/how-it-works",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/how-it-works/page.tsx",
+      "reach": "http://localhost:$PORT/how-it-works",
+      "area": "how-it-works",
+      "tests": []
+    },
+    {
+      "id": "page:/invite/[token]",
+      "kind": "page",
+      "entry": "apps/web/src/app/invite/[token]/page.tsx",
+      "reach": "http://localhost:$PORT/invite/[token]",
+      "area": "invite",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "page:/oauth/authorize",
+      "kind": "page",
+      "entry": "apps/web/src/app/oauth/authorize/page.tsx",
+      "reach": "http://localhost:$PORT/oauth/authorize",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/plan.test.ts",
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/notes-email.test.ts",
+        "apps/web/test/notes.test.ts",
+        "apps/web/test/proxy.test.ts",
+        "apps/web/test/release.test.ts",
+        "apps/web/test/world.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/add/[kind]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/add/[kind]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/add/[kind]",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/circle",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/circle/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/circle",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/notes-email.test.ts",
+        "apps/web/test/notes.test.ts",
+        "apps/web/test/plan.test.ts",
+        "apps/web/test/release.test.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/circle/[member]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/circle/[member]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/circle/[member]",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/mcp.test.ts",
+        "apps/web/test/notes-email.test.ts",
+        "apps/web/test/notes.test.ts",
+        "apps/web/test/plan.test.ts",
+        "apps/web/test/release.test.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/circle/invite",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/circle/invite/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/circle/invite",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/e/[item]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/e/[item]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/e/[item]",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/e/[item]/edit",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/e/[item]/edit/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/e/[item]/edit",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/e/[item]/share",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/e/[item]/share/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/e/[item]/share",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/next",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/next/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/next",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/notes",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/notes/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/notes",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/notes-email.test.ts",
+        "apps/web/test/notes.test.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/notes/[note]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/notes/[note]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/notes/[note]",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/notes-email.test.ts",
+        "apps/web/test/notes.test.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/notes/email",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/notes/email/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/notes/email",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/print",
+      "kind": "page",
+      "entry": "apps/web/src/app/(print)/plan/[id]/print/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/print",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/release",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/release/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/release",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/release.test.ts"
+      ]
+    },
+    {
+      "id": "page:/plan/[id]/removed",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/removed/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/removed",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/report",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/report/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/report",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/s/[section]",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/s/[section]/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/s/[section]",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/welcome",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/welcome/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/welcome",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plans",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plans/page.tsx",
+      "reach": "http://localhost:$PORT/plans",
+      "area": "plans",
+      "tests": []
+    },
+    {
+      "id": "page:/plans/new",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plans/new/page.tsx",
+      "reach": "http://localhost:$PORT/plans/new",
+      "area": "plans",
+      "tests": []
+    },
+    {
+      "id": "page:/privacy",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/privacy/page.tsx",
+      "reach": "http://localhost:$PORT/privacy",
+      "area": "privacy",
+      "tests": []
+    },
+    {
+      "id": "page:/security",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/security/page.tsx",
+      "reach": "http://localhost:$PORT/security",
+      "area": "security",
+      "tests": []
+    },
+    {
+      "id": "page:/settings",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/settings/page.tsx",
+      "reach": "http://localhost:$PORT/settings",
+      "area": "settings",
+      "tests": []
+    },
+    {
+      "id": "page:/signin",
+      "kind": "page",
+      "entry": "apps/web/src/app/signin/page.tsx",
+      "reach": "http://localhost:$PORT/signin",
+      "area": "signin",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "page:/terms",
+      "kind": "page",
+      "entry": "apps/web/src/app/(site)/terms/page.tsx",
+      "reach": "http://localhost:$PORT/terms",
+      "area": "terms",
+      "tests": []
+    }
+  ]
+}
