@@ -121,8 +121,15 @@ try {
     await expectText(page, "Who may email notes to your plan?");
     await shot(page, `email-${label}`);
     await page.goto(`${base}/settings#own-key`);
-    await expectText(page, "Your own AI key");
+    await page.getByText("Your own AI key").click();
+    await page.getByLabel("The key").fill("too-short");
+    await page.getByRole("button", { name: "Check and save" }).click();
+    await expectText(page, "That doesn't look like a whole key.");
+    if (!(await page.locator("#own-key details").evaluate((d: HTMLDetailsElement) => d.open))) {
+      throw new Error("a problem with the key left its section closed");
+    }
     await shot(page, `settings-${label}`);
+    step(`${label}: a key that isn't whole is refused in its own section, before any request`);
     await ctx.close();
   }
   if (problems.length) throw new Error(`the pages logged problems:\n${problems.join("\n")}`);

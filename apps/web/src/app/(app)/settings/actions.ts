@@ -83,7 +83,7 @@ export async function saveOwnKey(form: FormData): Promise<void> {
     });
   } catch (e) {
     if (isNextSignal(e)) throw e;
-    redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#own-key`);
+    redirect(`/settings?keyproblem=${encodeURIComponent(messageFor(e))}#own-key`);
   }
   redirect("/settings?ownkey=1#own-key");
 }

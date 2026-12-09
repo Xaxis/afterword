@@ -39,6 +39,11 @@ export default async function Settings({
     listConnections(v.user.id),
     ownKeyShown(v.user.id),
   ]);
+  // This device first, then the five seen most recently; the rest are summed up.
+  const shownSessions = [
+    ...sessions.filter((s) => s.id === v.session.id),
+    ...sessions.filter((s) => s.id !== v.session.id).sort((a, b) => +b.seen_at - +a.seen_at),
+  ].slice(0, 6);
   const pages = (await cookies()).get("aw_pages")?.value ?? "device";
   const now = new Date();
 
@@ -169,7 +174,7 @@ export default async function Settings({
           </p>
         ) : null}
         <ul className="mb-6 list-none border-t border-rule p-0">
-          {sessions.map((s) => (
+          {shownSessions.map((s) => (
             <li
               key={s.id}
               className="flex flex-wrap items-center justify-between gap-4 border-b border-rule py-4"
@@ -192,6 +197,11 @@ export default async function Settings({
             </li>
           ))}
         </ul>
+        {sessions.length > shownSessions.length ? (
+          <p className="mb-6 font-sans text-ink-soft">
+            And {sessions.length - shownSessions.length} more, seen earlier.
+          </p>
+        ) : null}
         {sessions.length > 1 ? (
           <form action={signOutOthers}>
             <Submit kind="secondary" busy="Signing out…">
@@ -249,7 +259,7 @@ export default async function Settings({
       </section>
 
       <section id="own-key" aria-labelledby="h-key" className="mb-14 scroll-mt-8">
-        <details open={!!ownKey || !!sp.ownkey}>
+        <details open={!!ownKey || !!sp.ownkey || !!sp.keyproblem}>
           <summary className="cursor-pointer">
             <h2 id="h-key" className="text-h3 inline">
               Your own AI key (optional)
@@ -261,6 +271,7 @@ export default async function Settings({
               it used your own Anthropic or OpenAI account, add a key here. It's used only for the
               plans you plan.
             </p>
+            {sp.keyproblem ? <Problem items={[{ message: sp.keyproblem }]} /> : null}
             {sp.ownkey ? (
               <p role="status" className="inset mb-6 font-sans">
                 {sp.ownkey === "1"
