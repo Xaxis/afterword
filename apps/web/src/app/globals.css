@@ -407,6 +407,43 @@
     white-space: pre-wrap;
   }
 
+  /* The file picker: its button looks like our secondary button, its words stay readable. */
+  .file-input {
+    display: block;
+    width: 100%;
+    font: 400 1.125rem / 1.5 var(--font-sans);
+    color: var(--ink-soft);
+  }
+  .file-input::file-selector-button {
+    min-height: 3.25rem;
+    margin-right: 1rem;
+    padding: 0 1.25rem;
+    font: 700 1.125rem / 1 var(--font-sans);
+    color: var(--ink);
+    background: var(--paper-deep);
+    border: 2px solid var(--line);
+    border-radius: 3px;
+    box-shadow: 0 2px 0 var(--line);
+    cursor: pointer;
+  }
+  .file-input:focus-visible {
+    outline: 3px solid var(--blue-black);
+    outline-offset: 3px;
+  }
+
+  /* A photo of a note, shown beside what was read from it. */
+  .note-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+    object-position: left top;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--field);
+  }
+
   /* Codes, keys and account endings. */
   .code {
     font-family: var(--font-mono);

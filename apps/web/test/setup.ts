@@ -12,6 +12,10 @@ process.env.MAIL_FROM = "Afterword <hello@example.com>";
 process.env.MAIL_DIR = inject("mailDir");
 process.env.STORAGE_DIR = inject("storageDir");
 delete process.env.VERCEL;
+process.env.AFTERWORD_READER = "standin";
+process.env.RESEND_INBOUND_KEY = "re_inbound_test";
+process.env.RESEND_WEBHOOK_SECRET = `whsec_${Buffer.alloc(24, 3).toString("base64")}`;
+delete process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.OVERLOOK_INGEST_URL;
 

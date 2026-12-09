@@ -24,6 +24,10 @@ const env = Object.fromEntries(
 // What the running app reads (apps/web/src/server/env.ts). Optional ones go only when set:
 // production can't send mail until RESEND_API_KEY (a sending key for afterword.diy only) exists.
 const OPTIONAL = ["RESEND_API_KEY", "OVERLOOK_INGEST_URL", "OVERLOOK_KEY", "STATS_TOKEN"];
+// Notes by email: the inbound key and the webhook's secret, both or neither.
+const inbound = ["RESEND_INBOUND_KEY", "RESEND_WEBHOOK_SECRET"].filter((k) => env[k]);
+if (inbound.length === 1)
+  throw new Error(`.env has ${inbound[0]} but not the other inbound setting`);
 const SECRETS = [
   "CODE_SECRET",
   "AFTERWORD_MASTER_KEY",
@@ -32,6 +36,7 @@ const SECRETS = [
   "SUPABASE_SECRET_KEY",
   "ANTHROPIC_API_KEY",
   ...OPTIONAL.filter((k) => env[k]),
+  ...inbound,
 ];
 const PLAIN = {
   PUBLIC_ORIGIN: "https://afterword.diy",

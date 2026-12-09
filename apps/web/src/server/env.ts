@@ -29,6 +29,13 @@ const schema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   /** How many pages one plan may have read in a day. */
   READS_PER_DAY: z.coerce.number().int().min(0).default(60),
+  /**
+   * Notes by email (Resend Inbound): a full-access key from Afterword's Resend team, to read what
+   * arrives, and the webhook's signing secret. Both or neither; until then the webhook answers 404.
+   */
+  RESEND_INBOUND_KEY: z.string().startsWith("re_").optional(),
+  RESEND_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+  INBOUND_DOMAIN: z.string().default("in.afterword.diy"),
   /** Overlook (overlook.technology): where failures are reported, and the stats token. */
   OVERLOOK_INGEST_URL: z.url().optional(),
   OVERLOOK_KEY: z.string().optional(),

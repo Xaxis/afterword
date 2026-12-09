@@ -52,7 +52,7 @@ async function as(who: string | null, width = 390): Promise<{ ctx: BrowserContex
 }
 
 async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `${out}/release-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${out}/release-${name}.png`, fullPage: true, caret: "initial" });
 }
 
 async function expectText(page: Page, text: string) {

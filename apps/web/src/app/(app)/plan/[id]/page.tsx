@@ -5,6 +5,7 @@ import { Page } from "@/components/Page";
 import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { countKinds, skippedKinds } from "@/server/plan/items";
+import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { waitingReport } from "@/server/plan/release";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
@@ -16,11 +17,12 @@ export const metadata: Metadata = { title: "Contents" };
 export default async function Contents({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { p } = await pagePlan(id);
-  const [counts, skipped, members, waiting] = await Promise.all([
+  const [counts, skipped, members, waiting, toCheck] = await Promise.all([
     countKinds(p),
     skippedKinds(p),
     listMembers(p),
     p.isPlanner ? null : waitingReport(p),
+    notesWaiting(p),
   ]);
   const tally = { counts, skipped };
   const prog = progress(tally);
@@ -83,6 +85,23 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
             {prog.done === 0 ? "Start with the first question" : "Carry on where you left off"}
           </Link>
           <p className="note mt-3">Next: {prog.next.plural.toLowerCase()}.</p>
+        </div>
+      ) : null}
+
+      {canWrite ? (
+        <div className="mb-12">
+          {toCheck ? (
+            <p className="inset mb-4 font-sans text-[1.1875rem]">
+              <Link href={`/plan/${id}/notes`}>
+                {toCheck === 1 ? "A note is" : `${toCheck} notes are`} waiting for you to check
+              </Link>
+            </p>
+          ) : null}
+          <p className="font-sans text-[1.125rem] font-semibold">
+            <Link href={`/plan/${id}/notes`}>
+              Have notes already? Add them from a photo or an email
+            </Link>
+          </p>
         </div>
       ) : null}
 

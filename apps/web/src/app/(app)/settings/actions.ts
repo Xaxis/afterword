@@ -8,6 +8,9 @@ import { endSession, endSessionsExcept, listSessions } from "@/server/auth/sessi
 import { setName } from "@/server/auth/users";
 import { requireViewer } from "@/server/auth/viewer";
 import { logEvent } from "@/server/events";
+import { AppError } from "@/server/http";
+import { removeOwnKey, setOwnKey } from "@/server/plan/own-key";
+import { isNextSignal, messageFor } from "@/server/plan/page";
 
 const back = (note: string) => redirect(`/settings?${note}#${note.split("=")[0]}`);
 
@@ -66,4 +69,27 @@ export async function disconnect(form: FormData): Promise<void> {
   const v = await requireViewer("/settings");
   await revokeGrant(v.actor, v.user.id, String(form.get("grant") ?? ""));
   back("assistant=1");
+}
+
+export async function saveOwnKey(form: FormData): Promise<void> {
+  const v = await requireViewer("/settings");
+  try {
+    if (!v.fresh)
+      throw new AppError(403, "not_fresh", "To change this, please sign in again first.");
+    await setOwnKey(v.actor, v.user.id, {
+      provider: String(form.get("provider") ?? ""),
+      apiKey: String(form.get("key") ?? ""),
+      model: String(form.get("model") ?? "") || undefined,
+    });
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#own-key`);
+  }
+  redirect("/settings?ownkey=1#own-key");
+}
+
+export async function dropOwnKey(): Promise<void> {
+  const v = await requireViewer("/settings");
+  await removeOwnKey(v.actor, v.user.id);
+  redirect("/settings?ownkey=0#own-key");
 }

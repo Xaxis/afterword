@@ -81,7 +81,16 @@ export function findSecrets(text: string): Finding[] {
     }
   }
   if (looksLikeSeed(text)) found.add("seed");
-  if (/\b(password|passcode|passwd|pwd)\s*(is|:|=)\s*\S{4,}/i.test(text)) found.add("password");
+  // "password: tulips", "pw = x9!k", "password Tulip1948", "my password is tulips": but not
+  // "my password is kept in the safe" or "Password manager: 1Password".
+  const word = String.raw`\b(?:password|passcode|passwd|pwd|pw)`;
+  if (
+    new RegExp(`${word}\\s*[:=]\\s*\\S{4,}`, "i").test(text) ||
+    new RegExp(`${word}\\s+is\\s+(?:\\S*[\\d!@#$%^&*]\\S*|\\S{4,}[.!]?\\s*$)`, "im").test(text) ||
+    new RegExp(`${word}\\s+(?=\\S*\\d)(?=\\S*[A-Za-z])\\S{6,}`, "i").test(text)
+  ) {
+    found.add("password");
+  }
   if (/\b(pin|alarm code|door code|combination)\s*(is|:|=)\s*\d{4,}/i.test(text)) found.add("pin");
   if (/\bsecurity (question|answer)s?\b[^\n]{0,40}(is|:|=)\s*\S{2,}/i.test(text))
     found.add("answer");
@@ -93,4 +102,23 @@ export function findSecrets(text: string): Finding[] {
 /** Every value of an entry, checked together. */
 export function findSecretsIn(values: Record<string, string>): Finding[] {
   return findSecrets(Object.values(values).join("\n"));
+}
+
+/** What a line left out of a note says in its place. */
+export const LEFT_OUT = "(A line that looked like a password, PIN or full number was left out.)";
+
+/**
+ * A note's text with every line that looks like a secret left out, before it's kept or read. When a
+ * secret spans lines (a numbered recovery phrase), the whole text is left out.
+ */
+export function leaveOutSecrets(text: string): { text: string; left: number } {
+  let left = 0;
+  const lines = text.split("\n").map((line) => {
+    if (!findSecrets(line).length) return line;
+    left++;
+    return LEFT_OUT;
+  });
+  const kept = lines.join("\n");
+  if (findSecrets(kept).length) return { text: LEFT_OUT, left: left + 1 };
+  return { text: kept, left };
 }

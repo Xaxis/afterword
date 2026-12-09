@@ -78,7 +78,11 @@ for (const pg of pages.filter((x) => !filter || x.name.includes(filter))) {
       ]);
     const page = await ctx.newPage();
     const res = await page.goto(base + pg.path, { waitUntil: "networkidle" });
-    await page.screenshot({ path: `${out}/${pg.name}-${label}.png`, fullPage: true });
+    await page.screenshot({
+      path: `${out}/${pg.name}-${label}.png`,
+      fullPage: true,
+      caret: "initial",
+    });
     console.log(`${pg.name}-${label}: ${res?.status()} ${page.url().replace(base, "")}`);
     await ctx.close();
   }

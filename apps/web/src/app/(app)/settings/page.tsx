@@ -11,7 +11,17 @@ import { listPasskeys } from "@/server/auth/passkeys";
 import { browserName } from "@/server/auth/people";
 import { listSessions } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
-import { disconnect, dropPasskey, saveName, savePages, signOutOne, signOutOthers } from "./actions";
+import { ownKeyShown } from "@/server/plan/own-key";
+import {
+  disconnect,
+  dropOwnKey,
+  dropPasskey,
+  saveName,
+  saveOwnKey,
+  savePages,
+  signOutOne,
+  signOutOthers,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Settings" };
@@ -23,10 +33,11 @@ export default async function Settings({
 }) {
   const sp = await searchParams;
   const v = await requireViewer("/settings");
-  const [passkeys, sessions, connections] = await Promise.all([
+  const [passkeys, sessions, connections, ownKey] = await Promise.all([
     listPasskeys(v.user.id),
     listSessions(v.user.id),
     listConnections(v.user.id),
+    ownKeyShown(v.user.id),
   ]);
   const pages = (await cookies()).get("aw_pages")?.value ?? "device";
   const now = new Date();
@@ -235,6 +246,104 @@ export default async function Settings({
         ) : (
           <p className="note">No assistants are connected.</p>
         )}
+      </section>
+
+      <section id="own-key" aria-labelledby="h-key" className="mb-14 scroll-mt-8">
+        <details open={!!ownKey || !!sp.ownkey}>
+          <summary className="cursor-pointer">
+            <h2 id="h-key" className="text-h3 inline">
+              Your own AI key (optional)
+            </h2>
+          </summary>
+          <div className="mt-4">
+            <p className="mb-4">
+              Afterword reads your notes and photos with Claude, on its own account. If you'd rather
+              it used your own Anthropic or OpenAI account, add a key here. It's used only for the
+              plans you plan.
+            </p>
+            {sp.ownkey ? (
+              <p role="status" className="inset mb-6 font-sans">
+                {sp.ownkey === "1"
+                  ? "Saved. We checked it works."
+                  : "Removed. Afterword's own account reads your notes again."}
+              </p>
+            ) : null}
+            {ownKey ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 border-y border-rule py-4">
+                <span className="font-sans text-[1.125rem]">
+                  <strong>{ownKey.provider === "anthropic" ? "Anthropic" : "OpenAI"}</strong> key
+                  ending in <span className="code">{ownKey.hint}</span>
+                  <span className="block text-ink-soft">Model: {ownKey.model}</span>
+                </span>
+                <form action={dropOwnKey}>
+                  <Submit kind="link-warning" busy="Removing…">
+                    Remove it
+                  </Submit>
+                </form>
+              </div>
+            ) : v.fresh ? (
+              <form action={saveOwnKey}>
+                <fieldset className="mb-6">
+                  <legend className="label">Whose key</legend>
+                  <label className="choice">
+                    <input type="radio" name="provider" value="anthropic" defaultChecked />
+                    <span>Anthropic (Claude)</span>
+                  </label>
+                  <label className="choice">
+                    <input type="radio" name="provider" value="openai" />
+                    <span>OpenAI</span>
+                  </label>
+                </fieldset>
+                <div className="mb-6">
+                  <label htmlFor="f-key" className="label">
+                    The key
+                  </label>
+                  <span id="f-key-hint" className="hint">
+                    It's kept sealed and never shown again. We check it with one small request
+                    before saving.
+                  </span>
+                  <input
+                    id="f-key"
+                    name="key"
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="input code"
+                    aria-describedby="f-key-hint"
+                  />
+                </div>
+                <div className="mb-8">
+                  <label htmlFor="f-model" className="label">
+                    Model (optional)
+                  </label>
+                  <span id="f-model-hint" className="hint">
+                    Leave empty for the one we recommend: claude-opus-5-5 for Anthropic, gpt-5 for
+                    OpenAI.
+                  </span>
+                  <input
+                    id="f-model"
+                    name="model"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="input code max-w-[24rem]"
+                    aria-describedby="f-model-hint"
+                  />
+                </div>
+                <Submit kind="secondary" busy="Checking the key…">
+                  Check and save
+                </Submit>
+              </form>
+            ) : (
+              <Link
+                href="/signin?again=1&next=%2Fsettings%23own-key"
+                className="button button-secondary"
+              >
+                Confirm it's me to add a key
+              </Link>
+            )}
+          </div>
+        </details>
       </section>
 
       <section aria-labelledby="h-out" className="mb-8">

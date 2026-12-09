@@ -18,13 +18,16 @@ export function FieldInput({
   value,
   error,
   letter = false,
+  prefix = "f",
 }: {
   field: Field;
   value?: string;
   error?: string;
   letter?: boolean;
+  /** Keeps ids apart when one page holds several forms. */
+  prefix?: string;
 }) {
-  const id = `f-${f.key}`;
+  const id = `${prefix}-${f.key}`;
   const hintId = `${id}-hint`;
   const errId = `${id}-error`;
   const hint = f.hint ?? (f.type === "date" ? DATE_HINT : undefined);

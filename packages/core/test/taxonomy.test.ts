@@ -84,7 +84,30 @@ describe("secrets", () => {
     );
     expect(findSecrets("Backup codes are in the fireproof box")).toEqual([]);
   });
-  it("spots a written password", () => {
+  it("spots a written password, however it's written, and not a note about where they are", () => {
+    for (const t of [
+      "gmail password: Tulips1948!",
+      "gmail password Tulip1948!",
+      "pw = x9!kq",
+      "My password is tulips",
+      "the bank password is Rex2010",
+    ]) {
+      expect(
+        findSecrets(t).map((f) => f.kind),
+        t,
+      ).toContain("password");
+    }
+    for (const t of [
+      "My password is kept in the blue notebook in my desk.",
+      "Password manager: 1Password",
+      "All my passwords are in the safe.",
+      "Sarah knows where the passwords are",
+    ]) {
+      expect(
+        findSecrets(t).map((f) => f.kind),
+        t,
+      ).not.toContain("password");
+    }
     expect(findSecrets("gmail password: Tulips1948!").map((f) => f.kind)).toContain("password");
     expect(findSecrets("Passwords are in the red notebook")).toEqual([]);
   });

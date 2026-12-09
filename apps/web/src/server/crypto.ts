@@ -48,6 +48,14 @@ function openWith(key: Buffer, sealed: string, aad: string): Buffer {
   return Buffer.concat([decipher.update(unb64(data)), decipher.final()]);
 }
 
+/** Seals a server-held secret (a person's own AI key) with the master key, bound to its owner. */
+export function sealSecret(value: string, aad: string): string {
+  return sealWith(masterKey(), value, aad);
+}
+export function openSecret(sealed: string, aad: string): string {
+  return openWith(masterKey(), sealed, aad).toString("utf8");
+}
+
 /** A new plan key, and its wrapped form for `plans.data_key`. */
 export function newPlanKey(planId: string): { key: Buffer; wrapped: string } {
   const key = randomBytes(32);
