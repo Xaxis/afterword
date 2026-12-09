@@ -71,8 +71,12 @@ mint a session: the check scripts fail fast with a clear error if the database i
   local-cron-secret-0123456789` locally.
 - **Core:** `cd packages/core && npx vitest run`.
 - **Production:** `tools/deploy.sh` checks `/api/health` on the new deployment through the
-  protection bypass. Never drive a check script against production: they refuse a non-local
-  database on purpose.
+  protection bypass. Then `cd apps/web && heavy pnpm exec tsx --env-file=../../.env
+  scripts/live-check.ts` proves https://afterword.diy end to end as a new person: sign-up with an
+  emailed code (a Resend test address, the code read back through Resend's API), a plan, the first
+  question, a will with a photo in live storage, the download, and deleting the plan; it then
+  removes its own account, so it leaves nothing. It prints `live check passed`. The other check
+  scripts refuse a non-local database on purpose; never point them at production.
 
 ## Evidence
 
