@@ -3,7 +3,7 @@
 A planner writes down what their family will need, chapter by chapter, and decides who sees each
 entry now and who receives it later.
 
-<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file] -->
+<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file], api:GET /plan/[id]/download -->
 
 ## Sub-features
 
@@ -28,6 +28,11 @@ entry now and who receives it later.
   `server/plan/page.ts`), never an error page.
 - removed: entries removed in the last 30 days, with "Bring it back".
 - print: the whole plan as a book, for paper.
+- download (`/plan/[id]/download`, contents "Also" -> "Download everything" or "Download what you
+  can see"): fresh sign-in; one ZIP, streamed (`server/zip.ts`, store-only), with `plan.html` (opens
+  offline in any browser), `README.txt` and `papers/` holding each entry's files; only what this
+  person may see; logged as `plan.downloaded`. File names keep apostrophes (`disposition` in
+  `server/http.ts`).
 - delete (`/plan/[id]/delete`, contents "Also" -> "Delete this plan", planner only, never after a
   death release): fresh sign-in, a tick, "Delete my plan for good". Deletes stored files, then
   `afterword.erase_plan` (rows, history and the plan's key); the circle is mailed; lands on
@@ -44,7 +49,8 @@ entry now and who receives it later.
 ## How to check it
 
 Static: `test/plan.test.ts` (adding, sharing, secrets, removing), `test/mcp.test.ts` (drafts,
-`checkItem` refuses an assistant, `change_entry` refuses secrets), `test/erase.test.ts` (nothing
+`checkItem` refuses an assistant, `change_entry` refuses secrets), `test/export.test.ts` (a real ZIP, papers byte for byte, escaped
+text, a helper's archive without what isn't shared), `test/erase.test.ts` (nothing
 left: rows, history, stored bytes; planner and fresh only), `test/entry-files.test.ts` (sealed at rest, photos and PDFs
 only, who may see and change, removal and the sweep, passed on at a death), `pnpm typecheck`.
 
@@ -55,6 +61,7 @@ Runtime (from `apps/web`):
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/connector-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/files-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/delete-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/export-check.ts $PORT
 for f in contents chapter entry next print; do
   ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/shots.ts $PORT $f; done
 ```
@@ -63,7 +70,9 @@ Proves it when: flow-check prints `flow check passed` (a new person signs up, st
 answers the first question and finds the entry on the contents page, and a typed password is
 caught before saving); connector-check's last two steps show Claude's entry listed under "needs
 checking" on Margaret's contents page, "It's right" marking it checked, and the list empty after;
-delete-check prints `delete check passed` (a throwaway planner deletes their plan; its address
+export-check prints `export check passed` (the browser saves "Margaret's plan, <date>.zip",
+Python's zipfile reads it whole, and plan.html opens offline from the disk); delete-check prints
+`delete check passed` (a throwaway planner deletes their plan; its address
 then answers 404); files-check prints `files check passed` (at both widths a photo is shrunk to 2000px, kept, shown,
 saved as an attachment, removed and brought back; Tom gets 404 for the entry and its file);
 the screenshots of contents, a chapter and an entry read well at 390 and 1280 wide.

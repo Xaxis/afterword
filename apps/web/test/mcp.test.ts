@@ -165,6 +165,10 @@ describe("the connector", () => {
       { name: "Sarah Ellis", role: "helper", relationship: "daughter" },
     ]);
     expect(JSON.stringify(overview.json)).not.toContain("@example.com");
+    // A helper isn't shown the planner's progress, only what is shared with them.
+    const hers = await call(await client(await connect(sarah, ["read"])), "plan_overview");
+    expect(hers.json.missing).toBeUndefined();
+    expect(hers.json.essentials).toBeUndefined();
 
     const added = await call(c, "add_entries", {
       entries: [

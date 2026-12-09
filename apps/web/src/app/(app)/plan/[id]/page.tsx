@@ -245,7 +245,7 @@ export default async function Contents({
           {p.isPlanner ? "Your circle" : `${owner}'s circle`}
         </h2>
         <p className="note mb-4">
-          The people who help now, and who receive things when the time comes.
+          The people who help now, and who receive what was chosen for them after a death.
         </p>
         <ul className="mb-4 list-none p-0">
           {members.map((m) => (
@@ -276,6 +276,14 @@ export default async function Contents({
         <ul className="taps list-none space-y-1 p-0 font-sans text-[1.125rem] font-semibold">
           <li>
             <Link href={`/plan/${id}/print`}>Print the plan, or save it as a PDF</Link>
+          </li>
+          <li>
+            {/* A plain link: the browser saves the file, no page in between. */}
+            <a href={`/plan/${id}/download`}>
+              {p.isPlanner
+                ? "Download everything: the plan and its papers, in one file"
+                : "Download what you can see, in one file"}
+            </a>
           </li>
           {canWrite ? (
             <li>

@@ -1535,7 +1535,6 @@ export function kindsIn(section: SectionKey): Kind[] {
   return KINDS.filter((kind) => kind.section === section);
 }
 
-/** What to call an entry in a list: its naming field, or the kind's label. */
 /** How a button asks to add one of a kind: the label alone often reads wrongly after "a" or "your". */
 const ADD: Record<string, [first: string, more?: string]> = {
   me: ["Add your details"],

@@ -87,8 +87,8 @@ export default async function Circle({
       <hr className="chapter-rule mb-6" />
       <p className="text-lead mb-10 font-serif">
         {p.isPlanner
-          ? "The people who help you now, and who receive what you've chosen for them when the time comes. Only you decide who is here and what they see."
-          : `The people ${owner} has asked to help now, and to receive things when the time comes. ${owner} decides who is here and what they see.`}
+          ? "The people who help you now, and who receive what you've chosen for them after you die. Only you decide who is here and what they see."
+          : `The people ${owner} has asked to help now, and to receive what ${owner} chose for them after ${owner} dies. ${owner} decides who is here and what they see.`}
       </p>
 
       {p.isPlanner && !viewer.fresh && canInvite ? (

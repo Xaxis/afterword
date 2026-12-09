@@ -16,8 +16,8 @@ export default async function Home() {
         </h1>
         <p className="text-lead mb-10 font-serif">
           Afterword helps you set down your wishes, where your papers are, your accounts and the
-          people to call, a little at a time. When the time comes, each part goes to the person you
-          chose.
+          people to call, a little at a time. After you die, each part goes to the person you chose,
+          and not before.
         </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           <Link href="/signin" className="button">

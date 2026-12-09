@@ -45,7 +45,7 @@ export default function HowItWorks() {
           </li>
           <li>
             <strong>Trusted contacts</strong> see nothing now, unless you share something with
-            everyone. When the time comes, they can let Afterword know, and they receive what you
+            everyone. When you die, they can let Afterword know, and then they receive what you
             chose for them.
           </li>
           <li>

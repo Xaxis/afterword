@@ -34,7 +34,7 @@ export default async function Welcome({ params }: { params: Promise<{ id: string
         </p>
         <p>
           For now, only you can see your plan. When you're ready, you can invite a son, a daughter
-          or a friend to help, and choose who receives what when the time comes.
+          or a friend to help, and choose who receives what after you die.
         </p>
       </div>
       <div className="mb-16 flex flex-wrap items-center gap-x-8 gap-y-4">

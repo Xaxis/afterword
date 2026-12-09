@@ -35,7 +35,7 @@ const TOOLS: Record<Name, { title: string; description: string; write: boolean; 
     plan_overview: {
       title: "Plan overview",
       description:
-        "Use this first, and whenever the person asks how their plan is going or what's still missing. Returns whose plan it is, the person's role, each section with how many entries it has, the essentials still missing with why each matters and a question to ask about it, entries waiting to be checked, and the circle by name and role (no addresses). It changes nothing.",
+        "Use this first, and whenever the person asks how their plan is going or what's still missing. Returns whose plan it is, the person's role, each section with how many entries it has, for the planner the essentials still missing with why each matters and a question to ask about it, entries waiting to be checked, and the circle by name and role (no addresses). It changes nothing.",
       write: false,
       reads: true,
     },
@@ -68,7 +68,7 @@ const TOOLS: Record<Name, { title: string; description: string; write: boolean; 
     change_entry: {
       title: "Change an entry",
       description:
-        "Use this when the person corrects or updates something already in their plan (a new phone number, a different bank). Give only the fields to change, by key; an empty string clears one. Pass rev from get_entry so a change someone made meanwhile isn't overwritten. The entry is marked needs checking again. It can't change who sees the entry, and can't delete it.",
+        "Use this when the person corrects or updates something already in their plan (a new phone number, a different bank). Give only the fields to change, by key; an empty string clears one. Pass rev from get_entry so a change someone made meanwhile isn't overwritten. Anything that looks like a password, PIN or full number is refused, with the reason. The entry is marked needs checking again. It can't change who sees the entry, and can't delete it.",
       write: true,
     },
   };

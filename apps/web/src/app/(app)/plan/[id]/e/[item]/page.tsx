@@ -255,7 +255,7 @@ export default async function Entry({
           <p className="mt-3">
             <Link
               href={`/plan/${id}/e/${item.id}/share`}
-              className="font-sans text-[1.125rem] font-semibold"
+              className="tap font-sans text-[1.125rem] font-semibold"
             >
               Change who sees this
             </Link>

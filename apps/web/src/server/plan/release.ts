@@ -6,12 +6,15 @@
  *   longer manage their affairs. One report waits at a time.
  * - A second person in the circle confirms it within 14 days, or it lapses. When the reporter is the
  *   only one who could, the wait is doubled instead (at least 14 days).
- * - Once confirmed, the plan's wait (7 days unless the planner chose 3 to 30) runs. The planner is
- *   emailed at once with a link that stops it without signing in, and again on days 2, 4 and 6.
- *   Any sign of life from the planner stops it (life.ts). Anyone in the circle can say it's a
- *   mistake, which stops it too, and everyone is told who did.
- * - When the wait is over, each person can open what the planner chose for them. After a death
- *   the plan is kept read-only; an incapacity release ends when the planner signs in.
+ * - The planner is emailed at once with a link that stops it without signing in (the same link in
+ *   every email about the report), again on days 2, 4 and 6, and when it is confirmed, after which
+ *   the reminders count again from the confirmation. The planner opening their plan on the site
+ *   stops it too (life.ts). Anyone in the circle can say it's a mistake, which stops it, and
+ *   everyone is told who did.
+ * - Once confirmed, the plan's wait (7 days unless the planner chose 3 to 30) runs. When it is
+ *   over, each person can open what the planner chose for them. After a death the plan is kept
+ *   read-only unless the living planner takes it back (takeBackPlan); an incapacity release ends
+ *   when the planner signs in.
  * - Someone whose report the planner stopped can't report again for 30 days.
  */
 import { createHmac } from "node:crypto";

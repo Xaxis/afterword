@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { NO_STORE } from "@/server/http";
+import { disposition, NO_STORE } from "@/server/http";
 import { entryFile } from "@/server/plan/entry-files";
 import { pagePlan } from "@/server/plan/page";
 
@@ -18,12 +18,11 @@ export async function GET(
   try {
     const f = await entryFile(p, item, file);
     const download = new URL(req.url).searchParams.get("download") === "1";
-    const name = encodeURIComponent(f.name.replace(/[\r\n"]/g, ""));
     return new Response(new Uint8Array(f.bytes), {
       headers: {
         ...NO_STORE,
         "content-type": f.mime,
-        "content-disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${name}`,
+        "content-disposition": disposition(download ? "attachment" : "inline", f.name),
         "x-content-type-options": "nosniff",
         "x-robots-tag": "noindex",
       },

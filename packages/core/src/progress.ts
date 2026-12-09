@@ -34,7 +34,7 @@ export interface Progress {
   done: number;
   of: number;
   missing: Kind[];
-  /** The first missing essential, in the order of the contents: where "Carry on" goes. */
+  /** The first missing essential, in the order of the contents: where "Pick up where you left off" goes. */
   next: Kind | null;
 }
 

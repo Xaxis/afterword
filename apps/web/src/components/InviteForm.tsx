@@ -94,7 +94,7 @@ export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: b
           <input type="radio" name="role" value="trusted" defaultChecked={v.role === "trusted"} />
           <span>
             <strong>Trusted contact.</strong> Sees nothing now unless it's shared with everyone.
-            Receives what's meant for them when the time comes, and can let Afterword know.
+            Receives what's meant for them after you die, and can let Afterword know you have.
           </span>
         </label>
       </fieldset>

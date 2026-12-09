@@ -60,7 +60,8 @@ export async function saveEntry(prev: EntryState, form: FormData): Promise<Entry
   let savedId: string;
   try {
     const { p } = await pagePlan(planId);
-    // Secrets are named before anything is saved; "Save it anyway" sends secret_ok.
+    // Secrets are named before anything is saved; "Save it as it is" sends secret_ok, which items.ts
+    // still refuses for what is never kept (a full SSN, card number or recovery phrase).
     if (str(form, "secret_ok") !== "1") {
       const secrets = findSecretsIn(values);
       if (secrets.length) return { secrets, values, turn };

@@ -219,18 +219,24 @@ export async function plan_overview(c: Caller, a: Args<"plan_overview">) {
     planner: p.name,
     you_are: ROLE_WORDS[p.role],
     state: STATE_WORDS[p.state],
-    essentials: `${prog.done} of ${prog.of} essentials done`,
+    // Progress and what's missing are the planner's: someone who sees part of the plan would be
+    // asked about things the planner already wrote down, as on the site.
+    ...(p.isPlanner
+      ? {
+          essentials: `${prog.done} of ${prog.of} essentials done`,
+          missing: prog.missing.map((k) => ({
+            kind: k.key,
+            label: k.label,
+            why: k.why,
+            ask: k.prompt,
+          })),
+        }
+      : {}),
     sections: sectionStates(tally).map((s) => ({
       section: s.key,
       title: s.title,
       entries: s.entries,
-      essentials: `${s.essentialsDone} of ${s.essentialsOf}`,
-    })),
-    missing: prog.missing.map((k) => ({
-      kind: k.key,
-      label: k.label,
-      why: k.why,
-      ask: k.prompt,
+      ...(p.isPlanner ? { essentials: `${s.essentialsDone} of ${s.essentialsOf}` } : {}),
     })),
     needs_checking: waiting.map(entryShort),
     circle: members
