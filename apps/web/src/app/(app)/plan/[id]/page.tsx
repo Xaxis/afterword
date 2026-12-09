@@ -1,0 +1,169 @@
+import { essentials, progress, progressWords, SECTIONS, sections } from "@afterword/core";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Page } from "@/components/Page";
+import { firstName, planTitle } from "@/server/plan/access";
+import { listMembers } from "@/server/plan/circle";
+import { countKinds, skippedKinds } from "@/server/plan/items";
+import { pagePlan } from "@/server/plan/page";
+import { dateWords, ROLE_NAME } from "@/server/plan/words";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Contents" };
+
+/** The plan's front page: a book's contents, with each chapter's state in words. */
+export default async function Contents({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { p } = await pagePlan(id);
+  const [counts, skipped, members] = await Promise.all([
+    countKinds(p),
+    skippedKinds(p),
+    listMembers(p),
+  ]);
+  const tally = { counts, skipped };
+  const prog = progress(tally);
+  const rows = sections(tally);
+  const ess = essentials(tally);
+  const owner = firstName(p.name);
+  const canWrite = p.role !== "trusted" && p.state === "none";
+  const visibleRows = p.role === "trusted" ? rows.filter((r) => r.entries > 0) : rows;
+
+  return (
+    <Page>
+      <p className="running mb-2">
+        {p.isPlanner ? "Your plan" : `${owner}'s plan, shared with you`}
+      </p>
+      <h1 className="text-h1 mb-4">{planTitle(p.name)}</h1>
+      {p.role !== "trusted" ? (
+        <p className="text-lead mb-8 font-serif">{progressWords(prog)}</p>
+      ) : (
+        <p className="text-lead mb-8 font-serif">
+          {owner} has shared these with everyone in the circle. The rest of the plan stays private
+          for now.
+        </p>
+      )}
+
+      {canWrite && prog.next ? (
+        <div className="mb-12">
+          <Link href={`/plan/${id}/next`} className="button">
+            {prog.done === 0 ? "Start with the first question" : "Carry on where you left off"}
+          </Link>
+          <p className="note mt-3">Next: {prog.next.plural.toLowerCase()}.</p>
+        </div>
+      ) : null}
+
+      <h2 className="text-h2 mb-3">Contents</h2>
+      <hr className="chapter-rule mb-2" />
+      <ol className="mb-12 list-none p-0">
+        {visibleRows.map((r) => {
+          const n = SECTIONS.findIndex((s) => s.key === r.key) + 1;
+          const status =
+            p.role === "trusted"
+              ? `${r.entries} ${r.entries === 1 ? "entry" : "entries"}`
+              : r.essentialsDone === r.essentialsOf && r.essentialsOf > 0
+                ? "Written ✓"
+                : r.entries > 0 || r.essentialsDone > 0
+                  ? "Started"
+                  : "Not started";
+          return (
+            <li key={r.key} className="border-b border-rule">
+              <Link
+                href={`/plan/${id}/s/${r.key}`}
+                className="flex min-h-[3.5rem] items-baseline gap-3 py-3 text-ink no-underline hover:underline"
+              >
+                <span className="w-7 shrink-0 font-serif text-ink-soft">{n}</span>
+                <span className="font-serif text-[1.3125rem]">{r.title}</span>
+                <span className="leader" aria-hidden="true" />
+                <span className="shrink-0 font-sans text-[1.0625rem] font-semibold text-ink-soft">
+                  {status}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
+      {p.role !== "trusted" ? (
+        <section aria-labelledby="essentials" className="mb-12">
+          <h2 id="essentials" className="text-h2 mb-2">
+            The essentials
+          </h2>
+          <p className="note mb-4">
+            If someone only does a little, these are what families say they needed most.
+          </p>
+          <ul className="list-none columns-1 gap-8 p-0 sm:columns-2">
+            {ess.map((e) => (
+              <li key={e.kind.key} className="mb-2 break-inside-avoid font-sans text-[1.125rem]">
+                <Link href={`/plan/${id}/s/${e.kind.section}#k-${e.kind.key}`} className="text-ink">
+                  {e.kind.plural}
+                </Link>
+                <span className="text-ink-soft">
+                  {e.state === "done" ? " ✓" : e.state === "skipped" ? ", doesn't apply" : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="circle" className="mb-12">
+        <h2 id="circle" className="text-h2 mb-2">
+          {p.isPlanner ? "Your circle" : `${owner}'s circle`}
+        </h2>
+        <p className="note mb-4">
+          The people who help now, and who receive things when the time comes.
+        </p>
+        <ul className="mb-4 list-none p-0">
+          {members.map((m) => (
+            <li key={m.id} className="font-sans text-[1.125rem]">
+              {m.name}
+              {m.isYou ? " (you)" : ""}
+              <span className="text-ink-soft">
+                , {ROLE_NAME[m.role].toLowerCase()}
+                {m.executor ? " and executor" : ""}
+                {m.status === "invited"
+                  ? ", invited"
+                  : m.status === "waiting"
+                    ? ", waiting for a yes"
+                    : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Link href={`/plan/${id}/circle`} className="font-sans text-[1.125rem] font-semibold">
+          {p.isPlanner ? "See or change your circle" : "See the circle"}
+        </Link>
+      </section>
+
+      <section aria-labelledby="more" className="mb-8">
+        <h2 id="more" className="text-h2 mb-3">
+          Also
+        </h2>
+        <ul className="list-none space-y-3 p-0 font-sans text-[1.125rem] font-semibold">
+          <li>
+            <Link href={`/plan/${id}/print`}>Print the plan, or save it as a PDF</Link>
+          </li>
+          {canWrite ? (
+            <li>
+              <Link href={`/plan/${id}/removed`}>Things removed in the last 30 days</Link>
+            </li>
+          ) : null}
+          {p.isPlanner ? (
+            <li>
+              <Link href={`/plan/${id}/release`}>When and how your plan is passed on</Link>
+            </li>
+          ) : null}
+          {p.role === "trusted" ? (
+            <li>
+              <Link href={`/plan/${id}/report`}>
+                Let Afterword know something has happened to {owner}
+              </Link>
+            </li>
+          ) : null}
+        </ul>
+      </section>
+
+      <p className="note">Last changed on {dateWords(p.plan.updated_at)}.</p>
+    </Page>
+  );
+}

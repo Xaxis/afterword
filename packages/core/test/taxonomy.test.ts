@@ -77,6 +77,13 @@ describe("secrets", () => {
       ),
     ).toEqual([]);
   });
+  it("spots security answers and backup codes, not a note about where they are", () => {
+    expect(findSecrets("Security question answer: Fluffy").map((f) => f.kind)).toContain("answer");
+    expect(findSecrets("Google backup codes 4821 9930 1123").map((f) => f.kind)).toContain(
+      "backup",
+    );
+    expect(findSecrets("Backup codes are in the fireproof box")).toEqual([]);
+  });
   it("spots a written password", () => {
     expect(findSecrets("gmail password: Tulips1948!").map((f) => f.kind)).toContain("password");
     expect(findSecrets("Passwords are in the red notebook")).toEqual([]);

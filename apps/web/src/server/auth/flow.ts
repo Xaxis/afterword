@@ -108,7 +108,7 @@ export async function verifyCode(req: Request): Promise<Response> {
     return refuse(
       410,
       "no_code",
-      "That code has run out or was already used. Codes last 15 minutes. Please ask for a new one.",
+      "That code has run out or was already used. Codes last 30 minutes. Please ask for a new one.",
     );
   }
   if (checked.kind === "wrong") {

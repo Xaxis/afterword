@@ -1,0 +1,494 @@
+@import "tailwindcss";
+
+/*
+ * Afterword's look (docs/product/design-direction.md, from docs/research/07-craft-and-identity.md):
+ * paper and ink like a well-made book, one blue-black for what you can press, oxblood only for
+ * problems and what can't be undone. Every text pairing is at least 7:1, every control edge 3:1.
+ * Light by default; dark pages follow the device, or the person's own choice.
+ */
+:root {
+  --paper: #faf6ee;
+  --paper-deep: #f1eadc;
+  --field: #fffdf8;
+  --ink: #221e19;
+  --ink-soft: #4e463b;
+  --blue-black: #234a78;
+  --blue-black-deep: #183659;
+  --oxblood: #7e2a22;
+  --oxblood-wash: #f7e8e2;
+  --line: #7a6f60;
+  --rule: #d8cdba;
+  --on-press: #faf6ee;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-pages="light"]) {
+    --paper: #1c1a17;
+    --paper-deep: #26231f;
+    --field: #14130f;
+    --ink: #ece5d8;
+    --ink-soft: #c4baa8;
+    --blue-black: #a8c2e3;
+    --blue-black-deep: #c3d5ec;
+    --oxblood: #eda79c;
+    --oxblood-wash: #3a2622;
+    --line: #8e8474;
+    --rule: #3f3a33;
+    --on-press: #1c1a17;
+    color-scheme: dark;
+  }
+}
+:root[data-pages="dark"] {
+  --paper: #1c1a17;
+  --paper-deep: #26231f;
+  --field: #14130f;
+  --ink: #ece5d8;
+  --ink-soft: #c4baa8;
+  --blue-black: #a8c2e3;
+  --blue-black-deep: #c3d5ec;
+  --oxblood: #eda79c;
+  --oxblood-wash: #3a2622;
+  --line: #8e8474;
+  --rule: #3f3a33;
+  --on-press: #1c1a17;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-press: var(--blue-black);
+  --color-press-deep: var(--blue-black-deep);
+  --color-oxblood: var(--oxblood);
+  --color-oxblood-wash: var(--oxblood-wash);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+}
+
+@theme {
+  /* Sizes in rem, so they follow the person's own browser setting. Nothing is under 17px. */
+  --text-meta: 1.0625rem;
+  --text-meta--line-height: 1.4;
+  --text-note: 1.125rem;
+  --text-note--line-height: 1.55;
+  --text-body: 1.25rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.5rem;
+  --text-lead--line-height: 1.5;
+  --text-h3: 1.375rem;
+  --text-h3--line-height: 1.35;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.25;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.15;
+  --text-title: 3rem;
+  --text-title--line-height: 1.1;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    min-height: 100dvh;
+    font-optical-sizing: auto;
+  }
+  @media (max-width: 40rem) {
+    body {
+      font-size: 1.1875rem;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+  h1 {
+    font-weight: 500;
+  }
+  h2 {
+    font-weight: 600;
+  }
+  h3 {
+    font-weight: 700;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--blue-black);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  nav {
+    font-family: var(--font-sans);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .measure {
+    max-width: 32em;
+  }
+
+  /* Running heads and labels over lists: Literata small capitals, never shouty capitals. */
+  .running {
+    font-family: var(--font-serif);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .meta {
+    font-family: var(--font-sans);
+    font-size: var(--text-meta);
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .note {
+    font-size: var(--text-note);
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* Buttons look like buttons: a solid fill and a darker bottom edge, at least 48px tall. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.75rem 1.75rem;
+    border: 0;
+    border-radius: 3px;
+    background: var(--blue-black);
+    color: var(--on-press);
+    box-shadow: 0 2px 0 var(--blue-black-deep);
+    font: 700 1.1875rem / 1.2 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+  }
+  .button:hover {
+    background: var(--blue-black-deep);
+    text-decoration: none;
+  }
+  .button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .button-secondary {
+    min-height: 3.25rem;
+    background: var(--paper-deep);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .button-secondary:hover {
+    background: var(--field);
+  }
+  .button-warning {
+    background: var(--oxblood);
+    color: var(--on-press);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .button-warning:hover {
+    background: var(--oxblood);
+    filter: brightness(0.9);
+  }
+  .button[disabled],
+  .button[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  /* A link that does something small, like "Change": a link, with room around it to tap. */
+  .link-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    background: none;
+    border: 0;
+    color: var(--blue-black);
+    font: 600 1.125rem / 1.3 var(--font-sans);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .link-button:hover {
+    text-decoration-thickness: 2px;
+  }
+  .link-button-warning {
+    color: var(--oxblood);
+  }
+
+  /* Fields: the label always shows, above the box. */
+  .label {
+    display: block;
+    font: 700 1.25rem / 1.4 var(--font-sans);
+    margin-bottom: 0.5rem;
+  }
+  .hint {
+    display: block;
+    font: 400 1.125rem / 1.5 var(--font-sans);
+    color: var(--ink-soft);
+    margin: -0.25rem 0 0.5rem;
+  }
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--field);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    border-radius: 2px;
+    font: 400 1.25rem / 1.4 var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .input:focus-visible {
+    border: 3px solid var(--ink);
+    padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+    outline-offset: 2px;
+  }
+  .input[aria-invalid="true"] {
+    border: 3px solid var(--oxblood);
+  }
+  textarea.input {
+    min-height: 9rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  textarea.input-letter {
+    min-height: 18rem;
+    font: 400 1.25rem / 1.7 var(--font-serif);
+  }
+  .field-error {
+    display: block;
+    font: 700 1.125rem / 1.4 var(--font-sans);
+    color: var(--oxblood);
+    margin-bottom: 0.5rem;
+  }
+
+  /* Radios and checkboxes, 32px, the whole label pressable. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.375rem 0;
+    font: 400 1.25rem / 1.4 var(--font-sans);
+    cursor: pointer;
+  }
+  .choice input {
+    appearance: none;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    background: var(--field);
+    border: 2px solid var(--line);
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+  }
+  .choice input[type="radio"] {
+    border-radius: 50%;
+  }
+  .choice input[type="radio"]:checked::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .choice input[type="checkbox"] {
+    border-radius: 2px;
+  }
+  .choice input[type="checkbox"]:checked::before {
+    content: "";
+    width: 1.125rem;
+    height: 0.625rem;
+    border-left: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    transform: translateY(-0.15rem) rotate(-45deg);
+  }
+  .choice input:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .choice > span {
+    padding-top: 0.25rem;
+  }
+
+  /* Rules, the way a book separates things, instead of boxes. */
+  .hairline {
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .chapter-rule {
+    border: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  /* The contents page: title, dotted leader, status in words. */
+  .leader {
+    flex: 1;
+    min-width: 1.5rem;
+    align-self: flex-end;
+    margin-bottom: 0.45em;
+    border-bottom: 2px dotted var(--line);
+  }
+
+  /* One of only two boxes: an inset for notes, "Why we ask", what a professional does. */
+  .inset {
+    background: var(--paper-deep);
+    padding: 1.25rem 1.5rem;
+  }
+  /* The other: a problem, framed on all four sides. */
+  .problem {
+    border: 3px solid var(--oxblood);
+    padding: 1.25rem 1.5rem;
+  }
+  .problem :where(h2) {
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Letters, stories and wishes read as writing. */
+  .writing {
+    font: 400 1.25rem / 1.7 var(--font-serif);
+    white-space: pre-wrap;
+  }
+
+  /* Codes, keys and account endings. */
+  .code {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+}
+
+@page {
+  margin: 18mm 16mm 20mm;
+}
+
+@media print {
+  :root,
+  :root[data-pages="dark"] {
+    --paper: #fff;
+    --paper-deep: #fff;
+    --field: #fff;
+    --ink: #000;
+    --ink-soft: #222;
+    --blue-black: #000;
+    --oxblood: #000;
+    --line: #444;
+    --rule: #999;
+    color-scheme: light;
+  }
+  html,
+  body {
+    font-size: 14pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .keep {
+    break-inside: avoid;
+  }
+  p {
+    orphans: 2;
+    widows: 2;
+  }
+  .inset {
+    border: 1px solid #999;
+  }
+}
+
+/* Long-form pages (how it works, privacy): a book's running text. */
+@layer components {
+  .book h2 {
+    font-size: var(--text-h2);
+    line-height: 1.25;
+    margin: 3.5rem 0 1rem;
+  }
+  .book h3 {
+    font-size: var(--text-h3);
+    margin: 2.25rem 0 0.75rem;
+  }
+  .book p,
+  .book ul,
+  .book ol {
+    margin-bottom: 1.25rem;
+  }
+  .book ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .book ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .book li {
+    margin-bottom: 0.5rem;
+  }
+  .book .runin {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+}

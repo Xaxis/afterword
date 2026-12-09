@@ -6,7 +6,7 @@
  * (docs/product/security-model.md, "Never stored").
  */
 
-export type Secret = "ssn" | "card" | "seed" | "password" | "pin";
+export type Secret = "ssn" | "card" | "seed" | "password" | "pin" | "answer" | "backup";
 
 export interface Finding {
   kind: Secret;
@@ -21,6 +21,10 @@ const MESSAGES: Record<Secret, string> = {
   password:
     "This looks like a password. Afterword isn't the place for passwords. Please say where they are kept instead.",
   pin: "This looks like a PIN or a code. Please say where it is kept instead.",
+  answer:
+    "This looks like the answer to a security question. Anyone who knows it can get into your accounts. Please leave it out.",
+  backup:
+    "These look like backup codes for signing in. Please keep them on paper somewhere safe, and say here where they are.",
 };
 
 /** Luhn check, for card numbers. */
@@ -79,6 +83,10 @@ export function findSecrets(text: string): Finding[] {
   if (looksLikeSeed(text)) found.add("seed");
   if (/\b(password|passcode|passwd|pwd)\s*(is|:|=)\s*\S{4,}/i.test(text)) found.add("password");
   if (/\b(pin|alarm code|door code|combination)\s*(is|:|=)\s*\d{4,}/i.test(text)) found.add("pin");
+  if (/\bsecurity (question|answer)s?\b[^\n]{0,40}(is|:|=)\s*\S{2,}/i.test(text))
+    found.add("answer");
+  if (/\b(backup|recovery) codes?\b[^\n]{0,20}[:=]?\s*(\d{4,}[ -]?){2,}/i.test(text))
+    found.add("backup");
   return [...found].map((kind) => ({ kind, message: MESSAGES[kind] }));
 }
 

@@ -83,9 +83,7 @@ export function planTitle(name: string): string {
 
 /** Whether a membership lets its person in now. */
 function live(m: MemberRow): boolean {
-  if (m.removed_at || !m.accepted_at) return false;
-  if (m.role === "helper" && !m.approved_at) return false;
-  return true;
+  return !m.removed_at && !!m.accepted_at && !!m.approved_at;
 }
 
 export async function openPlan(actor: Actor, userId: string, planId: string): Promise<OpenPlan> {
@@ -130,7 +128,7 @@ export async function listPlans(
     select p.*, m.role, m.executor
     from afterword.members m join afterword.plans p on p.id = m.plan_id
     where m.user_id = ${userId} and m.removed_at is null and m.accepted_at is not null
-      and (m.role <> 'helper' or m.approved_at is not null)
+      and m.approved_at is not null
     order by (m.role = 'planner') desc, p.created_at desc`;
   return rows.map((r) => {
     const key = openPlanKey(r.id, r.data_key);
@@ -152,6 +150,7 @@ export async function waitingInvitations(userId: string) {
     select m.*, p.data_key, p.name_sealed as plan_name
     from afterword.members m join afterword.plans p on p.id = m.plan_id
     where m.user_id = ${userId} and m.removed_at is null and m.accepted_at is null
+      and m.approved_at is not null and m.invite_hash is not null
       and (m.invite_expires_at is null or m.invite_expires_at > now())`;
   return rows.map((r) => {
     const key = openPlanKey(r.plan_id, r.data_key);

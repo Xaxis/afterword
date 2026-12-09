@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Page } from "@/components/Page";
+import { Problem } from "@/components/Problem";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Submit } from "@/components/Submit";
+import { getViewer } from "@/server/auth/viewer";
+import { firstName, planTitle } from "@/server/plan/access";
+import { readInvitation } from "@/server/plan/circle";
+import { ROLE_MEANS, ROLE_NAME } from "@/server/plan/words";
+import { accept } from "./actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Invitation", robots: { index: false } };
+
+export default async function InvitePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ problem?: string }>;
+}) {
+  const { token } = await params;
+  const sp = await searchParams;
+  const [inv, viewer] = await Promise.all([readInvitation(token), getViewer()]);
+  const here = `/invite/${token}`;
+
+  let body: React.ReactNode;
+  if (!inv) {
+    body = (
+      <>
+        <h1 className="text-h1 mb-6">This invitation can't be used</h1>
+        <p className="mb-8">
+          It may have been accepted already, or taken back, or a newer invitation was sent. If
+          you've already accepted, sign in to see the plan. Otherwise, ask the person who invited
+          you to send it again.
+        </p>
+        <Link href="/signin" className="button">
+          Sign in
+        </Link>
+      </>
+    );
+  } else {
+    const owner = firstName(inv.planName);
+    const right = viewer && viewer.user.email === inv.email;
+    body = (
+      <>
+        <p className="running mb-2">An invitation</p>
+        <h1 className="text-h1 mb-6">
+          {inv.inviter} has asked you to help with {planTitle(inv.planName)}
+        </h1>
+        <hr className="chapter-rule mb-8" />
+        <p className="text-lead mb-6 font-serif">
+          Afterword is where {owner} is gathering what family will need one day: wishes, documents,
+          accounts and letters.
+        </p>
+        <dl className="mb-10">
+          <dt className="font-sans font-bold">
+            You'd be {inv.role === "helper" ? "a helper" : "a trusted contact"}
+            {inv.executor ? ", and the executor" : ""}
+          </dt>
+          <dd>{ROLE_MEANS[inv.role]}</dd>
+        </dl>
+        {inv.expired ? (
+          <div className="problem">
+            <h2>This invitation has run out</h2>
+            <p>Invitations last 14 days. Please ask {owner} to send a new one.</p>
+          </div>
+        ) : right ? (
+          <form action={accept}>
+            <input type="hidden" name="token" value={token} />
+            <Submit busy="Joining…">Accept and open the plan</Submit>
+          </form>
+        ) : viewer ? (
+          <div className="inset">
+            <p className="mb-4">
+              This invitation was sent to <strong>{inv.email}</strong>, but you're signed in as{" "}
+              <strong>{viewer.user.email}</strong>. Please sign out, then sign in with {inv.email}.
+            </p>
+            <form action="/api/auth/signout" method="post">
+              <button type="submit" className="button button-secondary">
+                Sign out
+              </button>
+            </form>
+          </div>
+        ) : (
+          <>
+            <p className="mb-6">
+              To accept, sign in with <strong className="break-all">{inv.email}</strong>. If you're
+              new to Afterword, that makes your account. There's no password: we email you a code.
+            </p>
+            <Link
+              href={`/signin?next=${encodeURIComponent(here)}&email=${encodeURIComponent(inv.email)}`}
+              className="button"
+            >
+              Continue with {inv.email}
+            </Link>
+          </>
+        )}
+        <p className="note mt-12">
+          If you weren't expecting this, you can ignore it, or check with {owner} first. Nothing
+          happens unless you accept. You'd be {ROLE_NAME[inv.role].toLowerCase()} only on{" "}
+          {planTitle(inv.planName)}.
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <SiteHeader signedIn={!!viewer} />
+      <Page>
+        {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
+        {body}
+      </Page>
+      <SiteFooter />
+    </>
+  );
+}

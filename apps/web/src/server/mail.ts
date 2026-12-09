@@ -30,15 +30,20 @@ function maskTo(email: string): string {
   return `${user[0] ?? ""}…@${domain}`;
 }
 
+let written = 0;
+
 export async function sendMail(mail: Mail): Promise<void> {
   const dir = env().MAIL_DIR;
   if (dir && !process.env.VERCEL) {
     const { mkdir, writeFile } = await import("node:fs/promises");
     await mkdir(dir, { recursive: true });
+    // One JSON file per mail (read by tests and the dev mailbox), and the HTML beside it to look at.
+    const base = `${dir}/${Date.now()}-${String(++written).padStart(6, "0")}-${mail.to}`;
     await writeFile(
-      `${dir}/${Date.now()}-${mail.to}.txt`,
-      `To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}`,
+      `${base}.json`,
+      JSON.stringify({ to: mail.to, subject: mail.subject, text: mail.text }),
     );
+    await writeFile(`${base}.html`, mail.html);
     return;
   }
   const key = env().RESEND_API_KEY;
@@ -91,14 +96,15 @@ export async function sendQuietly(mail: Mail): Promise<boolean> {
 // ---------------------------------------------------------------------------------------------
 // The letter every message is written as.
 
-const SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif";
+const SERIF = "Literata,'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif";
 const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const PAPER = "#f7f2e8";
+const PAPER = "#faf6ee";
 const SHEET = "#fffdf8";
-const INK = "#1f1a14";
-const QUIET = "#5a5146";
-const ACCENT = "#7a2e22";
-const RULE = "#e4dccd";
+const INK = "#221e19";
+const QUIET = "#4e463b";
+const ACCENT = "#234a78";
+const LEAF = "#7e2a22";
+const RULE = "#d8cdba";
 
 export interface Letter {
   to: string;
@@ -116,6 +122,13 @@ export interface Letter {
   replyTo?: string;
 }
 
+/**
+ * Afterword asks for exactly what scammers ask for, so every mail says what it never does
+ * (docs/research/02-users-and-emotional-design.md, 1.6).
+ */
+export const NEVER =
+  "Afterword will never phone you, never ask you for a sign-in code or a password, and never ask you to install anything. If someone does, it isn't us.";
+
 export function letter(l: Letter): Mail {
   const origin = env().PUBLIC_ORIGIN;
   const host = new URL(origin).host;
@@ -126,6 +139,8 @@ export function letter(l: Letter): Mail {
     ...l.body.flatMap((p) => [p, ""]),
     ...(l.action ? [`${l.action.label}: ${l.action.url}`, ""] : []),
     ...(l.footnote ? ["--", l.footnote, ""] : []),
+    NEVER,
+    "",
     `Afterword · ${origin}`,
   ].join("\n");
   const para = (p: string) =>
@@ -136,15 +151,16 @@ export function letter(l: Letter): Mail {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER};padding:36px 14px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${SHEET};border:1px solid ${RULE};">
-<tr><td style="padding:30px 36px 6px;font-family:${SERIF};font-size:20px;letter-spacing:0.02em;color:${ACCENT};">Afterword</td></tr>
+<tr><td style="padding:30px 36px 6px;font-family:${SERIF};font-size:20px;letter-spacing:0.01em;color:${INK};"><span style="color:${LEAF};">&#10087;</span>&nbsp;Afterword</td></tr>
 <tr><td style="padding:14px 36px 8px;">
 <h1 style="margin:0 0 20px;font-family:${SERIF};font-weight:normal;font-size:28px;line-height:1.25;color:${INK};">${esc(l.heading)}</h1>
 ${l.code ? `<p style="margin:0 0 22px;"><span style="display:inline-block;padding:14px 22px;border:1px solid ${RULE};background:${PAPER};font-family:ui-monospace,Menlo,Consolas,monospace;font-size:36px;letter-spacing:0.25em;color:${INK};">${esc(l.code)}</span></p>` : ""}
 ${l.body.map(para).join("\n")}
-${l.action ? `<p style="margin:8px 0 22px;"><a href="${esc(l.action.url)}" style="display:inline-block;padding:15px 26px;background:${ACCENT};color:#ffffff;font-family:${SANS};font-size:18px;text-decoration:none;border-radius:6px;">${esc(l.action.label)}</a></p>` : ""}
+${l.action ? `<p style="margin:8px 0 22px;"><a href="${esc(l.action.url)}" style="display:inline-block;padding:15px 26px;background:${ACCENT};color:#ffffff;font-family:${SANS};font-size:18px;text-decoration:none;border-radius:3px;border-bottom:2px solid #183659;font-weight:bold;">${esc(l.action.label)}</a></p>` : ""}
 </td></tr>
 ${l.footnote ? `<tr><td style="padding:4px 36px 0;"><p style="margin:0;padding-top:16px;border-top:1px solid ${RULE};font-family:${SANS};font-size:15px;line-height:1.55;color:${QUIET};">${esc(l.footnote)}</p></td></tr>` : ""}
-<tr><td style="padding:18px 36px 28px;font-family:${SANS};font-size:14px;color:${QUIET};"><a href="${esc(origin)}" style="color:${QUIET};">${esc(host)}</a></td></tr>
+<tr><td style="padding:18px 36px 6px;font-family:${SANS};font-size:15px;line-height:1.55;color:${QUIET};">${esc(NEVER)}</td></tr>
+<tr><td style="padding:8px 36px 28px;font-family:${SANS};font-size:15px;color:${QUIET};"><a href="${esc(origin)}" style="color:${QUIET};">${esc(host)}</a></td></tr>
 </table>
 </td></tr>
 </table>
@@ -167,7 +183,7 @@ export function codeMail(to: string, code: string, key: string): Mail {
     heading: "Your sign-in code",
     code,
     body: [
-      "Type these six numbers into Afterword to sign in. The code works once, for the next 15 minutes.",
+      "Type these six numbers into Afterword to sign in. The code works once, for the next 30 minutes.",
     ],
     footnote:
       "If you didn't ask for this, you can ignore it. Nobody can sign in without the code, and nothing has changed.",

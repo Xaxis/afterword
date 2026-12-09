@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { SiteHeader } from "@/components/SiteHeader";
+import { getViewer } from "@/server/auth/viewer";
+import { SignInForm } from "./SignInForm";
+
+export const metadata: Metadata = { title: "Sign in" };
+export const dynamic = "force-dynamic";
+
+function safeNext(next: string | string[] | undefined): string {
+  const n = Array.isArray(next) ? next[0] : next;
+  // Only same-origin paths: never "//evil.com" or "https://...".
+  return n?.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : "/plans";
+}
+
+/** `again=1` asks for a fresh sign-in even with a live session: changing the circle needs one. */
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[]; again?: string; email?: string }>;
+}) {
+  const sp = await searchParams;
+  const next = safeNext(sp.next);
+  const viewer = await getViewer();
+  if (viewer && sp.again !== "1") redirect(next);
+  return (
+    <>
+      <SiteHeader signedIn={!!viewer} />
+      <main id="main" className="mx-auto max-w-[64rem] px-6 pt-12 pb-24 sm:px-12 sm:pt-20">
+        <div className="max-w-[30rem]">
+          <SignInForm next={next} again={!!viewer} email={viewer?.user.email ?? sp.email ?? ""} />
+        </div>
+      </main>
+    </>
+  );
+}

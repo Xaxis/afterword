@@ -81,25 +81,32 @@ export function canShare(v: Viewer, state: ReleaseState): boolean {
 export function describeSharing(
   s: Sharing,
   names: (memberIds: string[]) => string,
+  /** The planner's first name, when someone else is reading; otherwise it speaks to the planner. */
+  owner?: string,
 ): { now: string; after: string; incapacity: string | null } {
+  const you = owner ?? "you";
+  const your = owner ? `${owner}'s` : "your";
+  const You = owner ?? "You";
   const now =
     s.now === "me"
-      ? "Only you can see this now."
+      ? owner
+        ? `Only ${owner} can see this now.`
+        : "Only you can see this now."
       : s.now === "helpers"
-        ? "You and your helpers can see this now."
-        : "Everyone in your circle can see this now.";
+        ? `${You} and ${your} helpers can see this now.`
+        : `Everyone in ${your} circle can see this now.`;
   const after =
     s.after === "circle"
-      ? "After you die, everyone in your circle receives it."
+      ? `After ${you} ${owner ? "dies" : "die"}, everyone in ${your} circle receives it.`
       : s.after === "executor"
-        ? "After you die, your executor receives it."
+        ? `After ${you} ${owner ? "dies" : "die"}, ${your} executor receives it.`
         : s.after === "people"
           ? s.people.length
-            ? `After you die, it goes to ${names(s.people)}.`
-            : "After you die, it goes to the people you choose. You haven't chosen anyone yet."
+            ? `After ${you} ${owner ? "dies" : "die"}, it goes to ${names(s.people)}.`
+            : `After ${you} ${owner ? "dies" : "die"}, it goes to the people ${you} ${owner ? "chooses" : "choose"}. Nobody is chosen yet.`
           : "It stays private. Nobody receives it.";
   const incapacity = s.incapacity
-    ? "If you can't speak for yourself, your helpers and executor can see it."
+    ? `If ${you} can't speak for ${owner ? "themselves" : "yourself"}, ${your} helpers and executor can see it.`
     : null;
   return { now, after, incapacity };
 }

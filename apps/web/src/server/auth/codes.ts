@@ -13,7 +13,7 @@ import { hmac, safeEqual } from "../crypto";
 import { pg } from "../db";
 import { env } from "../env";
 
-export const CODE_LIFE_SEC = 15 * 60;
+export const CODE_LIFE_SEC = 30 * 60;
 export const CODE_TRIES = 5;
 export const CODE_DIGITS = 6;
 

@@ -117,8 +117,12 @@ export const SECTIONS: readonly Section[] = [
 
 /** Practical facts the family needs once you're gone: helpers see them now. */
 const PRACTICAL: Sharing = { now: "helpers", after: "circle", people: [], incapacity: false };
-/** Money: helpers now, the executor after. */
-const MONEY: Sharing = { now: "helpers", after: "executor", people: [], incapacity: true };
+/**
+ * Money: only the planner now (money details are what people who exploit older adults look for,
+ * docs/research/03-trust-release-security.md), the executor after, and helpers and executor if the
+ * planner can't manage.
+ */
+const MONEY: Sharing = { now: "me", after: "executor", people: [], incapacity: true };
 /** Health: helpers now, and open to helpers and executor if you can't speak for yourself. */
 const HEALTH: Sharing = { now: "helpers", after: "circle", people: [], incapacity: true };
 /** Wishes everyone may know now. */
@@ -172,34 +176,53 @@ export const KINDS: readonly Kind[] = [
         type: "choice",
         options: ["Married", "Partnered", "Single", "Divorced", "Widowed"],
       },
+      NOTES,
+    ],
+  }),
+  k({
+    key: "certificate",
+    section: "about",
+    label: "Facts for the death certificate",
+    plural: "Facts for the death certificate",
+    prompt: "Shall we note the facts a death certificate asks for, like your parents' names?",
+    why: "The funeral home asks for these within a day or two, and families often don't know them. Some are also security questions, so they stay private until they're needed.",
+    titleField: "father",
+    many: false,
+    essential: true,
+    sharing: { now: "me", after: "circle", people: [], incapacity: false },
+    fields: [
+      { key: "father", label: "Father's full name", type: "text" },
+      {
+        key: "mother",
+        label: "Mother's full name, including her name before marriage",
+        type: "text",
+      },
       {
         key: "ssn_last4",
         label: "Social Security number, last four digits",
         type: "last4",
-        hint: "Only the last four. Your family can get the rest from your card or tax papers.",
-        more: true,
-      },
-      {
-        key: "father",
-        label: "Father's full name",
-        type: "text",
-        hint: "Death certificates ask for it.",
-        more: true,
-      },
-      {
-        key: "mother",
-        label: "Mother's full name, including maiden name",
-        type: "text",
-        more: true,
+        hint: "Only the last four. Your family can find the rest on your card or tax papers.",
       },
       {
         key: "education",
         label: "Highest schooling",
         type: "text",
-        hint: "Death certificates ask for it too.",
+        hint: 'Like "high school" or "two years of college".',
+      },
+      {
+        key: "occupation",
+        label: "Usual work over your life",
+        type: "text",
+        hint: 'Like "teacher" or "homemaker".',
+      },
+      { key: "industry", label: "What kind of business or field", type: "text", more: true },
+      {
+        key: "spouse",
+        label: "Husband's or wife's full name",
+        type: "text",
+        hint: "For a spouse who died first, or a former spouse, the name they had then.",
         more: true,
       },
-      { key: "occupation", label: "Usual work over your life", type: "text", more: true },
       NOTES,
     ],
   }),
@@ -1169,7 +1192,8 @@ export const KINDS: readonly Kind[] = [
     steps: [
       { label: "iPhone: add a Legacy Contact", url: "https://support.apple.com/en-us/102631" },
       {
-        label: "Android and Google: set up Inactive Account Manager",
+        label:
+          "Android and Google: set up Inactive Account Manager (choose 12 or 18 months, so a long hospital stay doesn't set it off)",
         url: "https://myaccount.google.com/inactive",
       },
     ],
@@ -1264,6 +1288,7 @@ export const KINDS: readonly Kind[] = [
         label: "Facebook: choose a legacy contact",
         url: "https://www.facebook.com/help/1568013990080948",
       },
+      { label: "Instagram: choose a legacy contact", url: "https://help.instagram.com/" },
       { label: "Google: Inactive Account Manager", url: "https://myaccount.google.com/inactive" },
     ],
     fields: [
@@ -1437,7 +1462,7 @@ export const KINDS: readonly Kind[] = [
     essential: false,
     sharing: { now: "me", after: "circle", people: [], incapacity: false },
     professional:
-      "A list here tells your family your wishes. In many states a will can refer to a signed list of personal items to make it binding; ask your lawyer.",
+      "This list tells your family your wishes, but on its own it isn't legally binding. In many states a will can point to a signed list of personal items, which can make it binding, so if you have a will, tell your lawyer about it.",
     fields: [
       { key: "what", label: "What it is", type: "text" },
       { key: "to", label: "Who should have it", type: "text" },

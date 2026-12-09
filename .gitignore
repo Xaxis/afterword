@@ -9,3 +9,5 @@ node_modules/
 *.tsbuildinfo
 .claude/worktrees/
 coverage/
+# Written by next dev itself (node_modules/next/dist/server/lib/generate-agent-files.js)
+apps/web/AGENTS.md

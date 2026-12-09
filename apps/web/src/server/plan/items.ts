@@ -1,0 +1,377 @@
+/**
+ * Entries in a plan: adding, reading, changing and removing them, each through an opened plan
+ * (access.ts), so who may do what is decided in one place (@afterword/core/sharing). Titles and
+ * fields are sealed with the plan's key, bound to the entry they belong to.
+ *
+ * Removing is gentle: an entry is marked removed and can be brought back for 30 days, then the
+ * daily sweep deletes it for good. Nothing a person typed is ever lost to a mistaken tap.
+ */
+import {
+  canEdit,
+  canSee,
+  canShare,
+  cleanValues,
+  entryTitle,
+  type Finding,
+  findSecretsIn,
+  type Kind,
+  kindOf,
+  Sharing,
+  type Sharing as SharingT,
+  type Values,
+} from "@afterword/core";
+import { newId, seal, unseal } from "../crypto";
+import { pg } from "../db";
+import { logEvent } from "../events";
+import { AppError } from "../http";
+import { type OpenPlan, requireNotReleased, touchPlan } from "./access";
+
+export interface ItemRow {
+  id: string;
+  plan_id: string;
+  section: string;
+  kind: string;
+  title_sealed: string;
+  data_sealed: string;
+  sharing: SharingT;
+  status: "done" | "draft";
+  source: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: Date;
+  updated_at: Date;
+  rev: number;
+  deleted_at: Date | null;
+  deleted_by: string | null;
+}
+
+export interface Item {
+  id: string;
+  kind: Kind;
+  title: string;
+  values: Values;
+  sharing: SharingT;
+  status: "done" | "draft";
+  source: string | null;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  rev: number;
+  canEdit: boolean;
+}
+
+const titleAad = (id: string) => `item:${id}:title`;
+const dataAad = (id: string) => `item:${id}:data`;
+
+function open(p: OpenPlan, row: ItemRow): Item | null {
+  const kind = kindOf(row.kind);
+  if (!kind) return null;
+  return {
+    id: row.id,
+    kind,
+    title: unseal(p.key, row.title_sealed, titleAad(row.id)),
+    values: JSON.parse(unseal(p.key, row.data_sealed, dataAad(row.id))) as Values,
+    sharing: row.sharing,
+    status: row.status,
+    source: row.source,
+    createdBy: row.created_by,
+    updatedBy: row.updated_by,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    rev: row.rev,
+    canEdit: canEdit(p.viewer, row.sharing, p.state),
+  };
+}
+
+/** Every entry this person may see in the plan, optionally of one section or kind. */
+export async function listItems(
+  p: OpenPlan,
+  opts: { section?: string; kind?: string; includeDrafts?: boolean } = {},
+): Promise<Item[]> {
+  const rows = await pg()<ItemRow[]>`
+    select * from afterword.items
+    where plan_id = ${p.plan.id} and deleted_at is null
+      ${opts.section ? pg()`and section = ${opts.section}` : pg()``}
+      ${opts.kind ? pg()`and kind = ${opts.kind}` : pg()``}
+      ${opts.includeDrafts ? pg()`` : pg()`and status = 'done'`}
+    order by created_at`;
+  return rows
+    .filter((r) => canSee(p.viewer, r.sharing, p.state))
+    .map((r) => open(p, r))
+    .filter((i): i is Item => i !== null);
+}
+
+export async function getItem(p: OpenPlan, id: string): Promise<Item> {
+  if (!/^i_[0-9A-Za-z]{14}$/.test(id)) throw new AppError(404, "not_found", "No such entry.");
+  const [row] = await pg()<ItemRow[]>`
+    select * from afterword.items where id = ${id} and plan_id = ${p.plan.id} and deleted_at is null`;
+  if (!row || !canSee(p.viewer, row.sharing, p.state)) {
+    throw new AppError(404, "not_found", "That entry isn't here any more.");
+  }
+  const item = open(p, row);
+  if (!item) throw new AppError(404, "not_found", "That entry isn't here any more.");
+  return item;
+}
+
+/** How many finished entries of each kind this person can see: for progress. */
+export async function countKinds(p: OpenPlan): Promise<Record<string, number>> {
+  const rows = await pg()<{ kind: string; sharing: SharingT }[]>`
+    select kind, sharing from afterword.items
+    where plan_id = ${p.plan.id} and deleted_at is null and status = 'done'`;
+  const counts: Record<string, number> = {};
+  for (const r of rows) {
+    if (canSee(p.viewer, r.sharing, p.state)) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export async function skippedKinds(p: OpenPlan): Promise<Set<string>> {
+  const rows = await pg()<{ kind: string }[]>`
+    select kind from afterword.skips where plan_id = ${p.plan.id}`;
+  return new Set(rows.map((r) => r.kind));
+}
+
+export interface Saved {
+  item: Item;
+  warnings: Finding[];
+}
+
+/**
+ * Adds an entry. Its sharing is the kind's default unless the planner gives another. Secrets
+ * spotted in the values come back as warnings; with `refuseSecrets` (the connector), nothing is
+ * saved while any are there.
+ */
+export async function addItem(
+  p: OpenPlan,
+  input: {
+    kind: string;
+    values: Record<string, unknown>;
+    sharing?: unknown;
+    status?: "done" | "draft";
+    source?: string;
+    refuseSecrets?: boolean;
+  },
+): Promise<Saved> {
+  requireNotReleased(p);
+  const kind = kindOf(input.kind);
+  if (!kind)
+    throw new AppError(400, "bad_kind", `There's no kind of entry called "${input.kind}".`);
+  if (p.role === "trusted") {
+    throw new AppError(403, "read_only", "You can read this plan but not add to it.");
+  }
+  const { values, errors } = cleanValues(kind.fields, input.values);
+  const firstError = Object.entries(errors)[0];
+  if (firstError) {
+    const f = kind.fields.find((x) => x.key === firstError[0]);
+    throw new AppError(400, "bad_value", `${f?.label ?? firstError[0]}: ${firstError[1]}`);
+  }
+  const warnings = findSecretsIn(values);
+  if (warnings.length && input.refuseSecrets) {
+    throw new AppError(400, "secret", warnings.map((w) => w.message).join(" "));
+  }
+  if (!kind.many) {
+    const [had] = await pg()<{ id: string }[]>`
+      select id from afterword.items
+      where plan_id = ${p.plan.id} and kind = ${kind.key} and deleted_at is null limit 1`;
+    if (had) {
+      return { item: await updateItem(p, had.id, { values: input.values }), warnings };
+    }
+  }
+  let sharing: SharingT = kind.sharing;
+  if (input.sharing !== undefined && canShare(p.viewer, p.state)) {
+    const parsed = Sharing.safeParse(input.sharing);
+    if (!parsed.success)
+      throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
+    sharing = parsed.data;
+  }
+  // A helper's entry must stay visible to them, or they'd add something and lose it.
+  if (p.role === "helper" && sharing.now === "me") sharing = { ...sharing, now: "helpers" };
+  const id = newId("i");
+  const title = entryTitle(kind, values);
+  const status = input.status ?? "done";
+  await pg().begin(async (tx) => {
+    await tx`
+      insert into afterword.items
+        (id, plan_id, section, kind, title_sealed, data_sealed, sharing, status, source, created_by, updated_by)
+      values (${id}, ${p.plan.id}, ${kind.section}, ${kind.key},
+              ${seal(p.key, title, titleAad(id))}, ${seal(p.key, JSON.stringify(values), dataAad(id))},
+              ${tx.json(sharing)}, ${status}, ${input.source ?? null}, ${p.actor.id}, ${p.actor.id})`;
+    await tx`delete from afterword.skips where plan_id = ${p.plan.id} and kind = ${kind.key}`;
+    await logEvent(
+      p.actor,
+      { planId: p.plan.id, action: "item.added", target: id, detail: { kind: kind.key, status } },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+  });
+  return { item: await getItem(p, id), warnings };
+}
+
+/** Changes an entry's values (merged over what's there), and, for the planner, its sharing. */
+export async function updateItem(
+  p: OpenPlan,
+  id: string,
+  input: { values?: Record<string, unknown>; sharing?: unknown; rev?: number; replace?: boolean },
+): Promise<Item> {
+  requireNotReleased(p);
+  const item = await getItem(p, id);
+  if (!item.canEdit) {
+    throw new AppError(403, "read_only", "You can read this entry but not change it.");
+  }
+  if (input.rev !== undefined && input.rev !== item.rev) {
+    throw new AppError(
+      409,
+      "changed",
+      "Someone changed this entry while you had it open. Your changes weren't saved. Please look at it again.",
+    );
+  }
+  let values = item.values;
+  if (input.values) {
+    const { values: clean, errors } = cleanValues(item.kind.fields, input.values);
+    const firstError = Object.entries(errors)[0];
+    if (firstError) {
+      const f = item.kind.fields.find((x) => x.key === firstError[0]);
+      throw new AppError(400, "bad_value", `${f?.label ?? firstError[0]}: ${firstError[1]}`);
+    }
+    if (input.replace) values = clean;
+    else {
+      values = { ...item.values };
+      for (const f of item.kind.fields) {
+        if (!(f.key in input.values)) continue;
+        if (clean[f.key]) values[f.key] = clean[f.key]!;
+        else delete values[f.key];
+      }
+    }
+  }
+  let sharing = item.sharing;
+  if (input.sharing !== undefined) {
+    if (!canShare(p.viewer, p.state)) {
+      throw new AppError(
+        403,
+        "planner_only",
+        "Only the planner decides who sees and receives things.",
+      );
+    }
+    const parsed = Sharing.safeParse(input.sharing);
+    if (!parsed.success)
+      throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
+    sharing = parsed.data;
+  }
+  const title = entryTitle(item.kind, values);
+  const changed = Object.keys({ ...item.values, ...values }).filter(
+    (key) => item.values[key] !== values[key],
+  );
+  const rows = await pg().begin(async (tx) => {
+    const r = await tx`
+      update afterword.items set
+        title_sealed = ${seal(p.key, title, titleAad(id))},
+        data_sealed = ${seal(p.key, JSON.stringify(values), dataAad(id))},
+        sharing = ${tx.json(sharing)}, status = 'done',
+        updated_by = ${p.actor.id}, updated_at = now(), rev = rev + 1
+      where id = ${id} and plan_id = ${p.plan.id} and rev = ${item.rev} and deleted_at is null`;
+    if (r.count) {
+      await logEvent(
+        p.actor,
+        {
+          planId: p.plan.id,
+          action: input.sharing !== undefined ? "item.shared" : "item.changed",
+          target: id,
+          detail: {
+            kind: item.kind.key,
+            fields: changed,
+            ...(input.sharing !== undefined ? { sharing } : {}),
+          },
+        },
+        tx,
+      );
+      await touchPlan(p.plan.id, tx);
+    }
+    return r.count;
+  });
+  if (!rows) {
+    throw new AppError(
+      409,
+      "changed",
+      "Someone changed this entry at the same moment. Please look at it again.",
+    );
+  }
+  return getItem(p, id);
+}
+
+/** Marks an entry removed; it can be brought back for 30 days. */
+export async function removeItem(p: OpenPlan, id: string): Promise<void> {
+  requireNotReleased(p);
+  const item = await getItem(p, id);
+  if (!item.canEdit) throw new AppError(403, "read_only", "You can't remove this entry.");
+  await pg().begin(async (tx) => {
+    await tx`update afterword.items set deleted_at = now(), deleted_by = ${p.actor.id}
+             where id = ${id} and plan_id = ${p.plan.id}`;
+    await logEvent(
+      p.actor,
+      { planId: p.plan.id, action: "item.removed", target: id, detail: { kind: item.kind.key } },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+  });
+}
+
+export async function restoreItem(p: OpenPlan, id: string): Promise<void> {
+  requireNotReleased(p);
+  const [row] = await pg()<ItemRow[]>`
+    select * from afterword.items where id = ${id} and plan_id = ${p.plan.id}
+      and deleted_at > now() - interval '30 days'`;
+  if (!row || !canEdit(p.viewer, row.sharing, p.state)) {
+    throw new AppError(404, "not_found", "That entry can't be brought back.");
+  }
+  await pg().begin(async (tx) => {
+    await tx`update afterword.items set deleted_at = null, deleted_by = null where id = ${id}`;
+    await logEvent(
+      p.actor,
+      { planId: p.plan.id, action: "item.restored", target: id, detail: { kind: row.kind } },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+  });
+}
+
+/** Entries removed in the last 30 days, for "Recently removed". */
+export async function removedItems(p: OpenPlan): Promise<(Item & { deletedAt: Date })[]> {
+  const rows = await pg()<ItemRow[]>`
+    select * from afterword.items
+    where plan_id = ${p.plan.id} and deleted_at > now() - interval '30 days'
+    order by deleted_at desc`;
+  return rows
+    .filter((r) => canEdit(p.viewer, r.sharing, p.state))
+    .map((r) => {
+      const i = open(p, r);
+      return i ? { ...i, deletedAt: r.deleted_at! } : null;
+    })
+    .filter((i): i is Item & { deletedAt: Date } => i !== null);
+}
+
+/** "I don't have one": an essential that doesn't apply. Only the planner or a helper says so. */
+export async function setSkipped(p: OpenPlan, kindKey: string, skipped: boolean): Promise<void> {
+  requireNotReleased(p);
+  if (p.role === "trusted") throw new AppError(403, "read_only", "You can't change this plan.");
+  if (!kindOf(kindKey)) throw new AppError(400, "bad_kind", "No such kind of entry.");
+  if (skipped) {
+    await pg()`insert into afterword.skips (plan_id, kind, by_user)
+               values (${p.plan.id}, ${kindKey}, ${p.actor.id}) on conflict do nothing`;
+  } else {
+    await pg()`delete from afterword.skips where plan_id = ${p.plan.id} and kind = ${kindKey}`;
+  }
+  await logEvent(p.actor, {
+    planId: p.plan.id,
+    action: skipped ? "kind.skipped" : "kind.unskipped",
+    detail: { kind: kindKey },
+  });
+  await touchPlan(p.plan.id);
+}
+
+/** Daily: entries removed more than 30 days ago are deleted for good. */
+export async function sweepRemoved(): Promise<number> {
+  const rows =
+    await pg()`delete from afterword.items where deleted_at < now() - interval '30 days'`;
+  return rows.count;
+}

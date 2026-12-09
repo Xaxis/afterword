@@ -1,0 +1,511 @@
+/**
+ * The circle: the people around a plan (docs/product/security-model.md, "The circle").
+ *
+ * - The planner invites helpers (who add and change things now) and trusted contacts (who see
+ *   nothing now unless it's shared with everyone, and receive things on release), and marks one
+ *   or more of them as executor.
+ * - A helper may invite someone too, but that person waits for the planner's yes, and the
+ *   planner is told: a stranger posing as a helper can't quietly bring in someone else.
+ * - An invitation is an emailed link holding 32 random bytes, kept only as a hash, good for 14
+ *   days and once, and only for an account signed in with the address it was sent to, so a
+ *   forwarded link opens nothing.
+ * - Everyone already in the circle hears when a helper joins, so a new face is never a secret.
+ * - Changes to the circle need a sign-in from the last 15 minutes.
+ */
+
+import { take } from "../auth/limits";
+import { parseEmail } from "../auth/people";
+import { newId, randomToken, seal, sha256 } from "../crypto";
+import { pg } from "../db";
+import { env } from "../env";
+import { logEvent } from "../events";
+import { AppError } from "../http";
+import { letter, sendMail, sendQuietly } from "../mail";
+import {
+  firstName,
+  type MemberRow,
+  memberName,
+  memberNameAad,
+  memberRelAad,
+  memberRelationship,
+  type OpenPlan,
+  planTitle,
+  requireNotReleased,
+  requirePlanner,
+  touchPlan,
+} from "./access";
+
+const INVITE_DAYS = 14;
+
+export interface Member {
+  id: string;
+  name: string;
+  email: string;
+  relationship: string | null;
+  role: MemberRow["role"];
+  executor: boolean;
+  /** "joined", "invited" (waiting for them), "waiting" (for the planner's yes), "expired". */
+  status: "joined" | "invited" | "waiting" | "expired";
+  invitedBy: string | null;
+  isYou: boolean;
+  createdAt: Date;
+}
+
+function statusOf(m: MemberRow, now = new Date()): Member["status"] {
+  if (!m.approved_at) return "waiting";
+  if (m.accepted_at) return "joined";
+  if (m.invite_expires_at && m.invite_expires_at <= now) return "expired";
+  return "invited";
+}
+
+export async function listMembers(p: OpenPlan): Promise<Member[]> {
+  const rows = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and removed_at is null
+    order by (role = 'planner') desc, created_at`;
+  // Trusted contacts see who else is in the circle by name only, not their addresses.
+  const seeAddresses = p.role !== "trusted";
+  return rows.map((m) => ({
+    id: m.id,
+    name: memberName(p.key, m),
+    email: seeAddresses || m.id === p.member.id ? m.email : "",
+    relationship: memberRelationship(p.key, m),
+    role: m.role,
+    executor: m.executor,
+    status: statusOf(m),
+    invitedBy: m.invited_by,
+    isYou: m.id === p.member.id,
+    createdAt: m.created_at,
+  }));
+}
+
+/** Names of members by id, for "goes to Sarah and Tom". */
+export async function memberNames(p: OpenPlan): Promise<Map<string, string>> {
+  const rows = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and removed_at is null`;
+  return new Map(rows.map((m) => [m.id, memberName(p.key, m)]));
+}
+
+function requireFresh(fresh: boolean): void {
+  if (!fresh) {
+    throw new AppError(
+      403,
+      "not_fresh",
+      "To change who is in your circle, please sign in again first. It keeps your plan safe.",
+    );
+  }
+}
+
+const ROLE_WORDS = {
+  helper: "one of their helpers",
+  trusted: "one of their trusted contacts",
+} as const;
+
+function inviteLetter(
+  p: OpenPlan,
+  m: { email: string; role: "helper" | "trusted"; executor: boolean },
+  token: string,
+  fromName: string,
+) {
+  const planner = firstName(p.name);
+  const what =
+    m.role === "helper"
+      ? `As a helper you can see and add to ${planner}'s plan, so you can help put it together. ${planner} decides what you see and who receives what.`
+      : `As a trusted contact you won't see the plan now unless ${planner} shares something with everyone. If ${planner} dies or can no longer manage, you'll be able to let Afterword know, and you'll receive what ${planner} chose for you.`;
+  return letter({
+    to: m.email,
+    subject: `${fromName} asked you to join ${planTitle(p.name)} on Afterword`,
+    heading: `${fromName} has asked you to be ${ROLE_WORDS[m.role]}${m.executor ? ", and their executor" : ""}`,
+    body: [
+      `Afterword is where ${planner} is gathering what their family will need one day: wishes, documents, accounts and letters.`,
+      what,
+      `The link below works for ${INVITE_DAYS} days, and only when you sign in with this email address (${m.email}).`,
+    ],
+    action: { label: "See the invitation", url: `${env().PUBLIC_ORIGIN}/invite/${token}` },
+    footnote: `If you weren't expecting this, you can ignore it, or check with ${planner} first. Nothing happens unless you accept.`,
+    key: `invite:${sha256(token).slice(0, 24)}`,
+  });
+}
+
+/**
+ * Invites someone into the circle. From the planner, the invitation goes out at once; from a
+ * helper, it waits for the planner's yes and the planner is emailed.
+ */
+export async function invite(
+  p: OpenPlan,
+  fresh: boolean,
+  input: {
+    name: string;
+    email: string;
+    relationship?: string;
+    role: "helper" | "trusted";
+    executor?: boolean;
+  },
+): Promise<Member> {
+  requireNotReleased(p);
+  if (p.role === "trusted")
+    throw new AppError(403, "read_only", "Only the planner and helpers can invite people.");
+  requireFresh(fresh);
+  const email = parseEmail(input.email);
+  if (!email) throw new AppError(400, "bad_email", "That doesn't look like an email address.");
+  const name = input.name.trim().slice(0, 120);
+  if (!name) throw new AppError(400, "bad_name", "Please give their name.");
+  if (input.role !== "helper" && input.role !== "trusted")
+    throw new AppError(400, "bad_role", "Choose helper or trusted contact.");
+  const limited = await take([
+    { name: "invite-plan-h", who: p.plan.id, limit: 20, windowSec: 3600 },
+    { name: "invite-email-d", who: email, limit: 5, windowSec: 86_400 },
+  ]);
+  if (!limited.ok)
+    throw new AppError(
+      429,
+      "slow_down",
+      "That's a lot of invitations at once. Please try again later.",
+    );
+  const [had] = await pg()<{ id: string }[]>`
+    select id from afterword.members where plan_id = ${p.plan.id} and email = ${email} and removed_at is null`;
+  if (had) throw new AppError(409, "already", `${name} is already in the circle, or invited.`);
+  const id = newId("m");
+  const token = randomToken(32);
+  const byPlanner = p.isPlanner;
+  const executor = byPlanner ? !!input.executor : false;
+  const relationship = input.relationship?.trim().slice(0, 120) || null;
+  const [user] = await pg()<
+    { id: string }[]
+  >`select id from afterword.users where email = ${email}`;
+  await pg().begin(async (tx) => {
+    await tx`
+      insert into afterword.members
+        (id, plan_id, user_id, email, name_sealed, relationship_sealed, role, executor, invited_by,
+         invite_hash, invite_expires_at, invite_sent_at, approved_at)
+      values (${id}, ${p.plan.id}, ${user?.id ?? null}, ${email},
+              ${seal(p.key, name, memberNameAad({ id }))},
+              ${relationship ? seal(p.key, relationship, memberRelAad({ id })) : null},
+              ${input.role}, ${executor}, ${p.actor.userId}, ${byPlanner ? sha256(token) : null},
+              ${new Date(Date.now() + INVITE_DAYS * 86_400_000)},
+              ${byPlanner ? new Date() : null}, ${byPlanner ? new Date() : null})`;
+    await logEvent(
+      p.actor,
+      {
+        planId: p.plan.id,
+        action: byPlanner ? "circle.invited" : "circle.proposed",
+        target: id,
+        detail: { role: input.role, executor },
+      },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+  });
+  const fromName = byPlanner ? firstName(p.name) : p.actor.label;
+  if (byPlanner) {
+    await sendMail(inviteLetter(p, { email, role: input.role, executor }, token, fromName));
+  } else {
+    // No invitation goes out yet: approveMember() sends a fresh one once the planner says yes.
+    const planner = await plannerOf(p);
+    if (planner) {
+      await sendQuietly(
+        letter({
+          to: planner.email,
+          subject: `${p.actor.label} would like to add ${name} to your circle`,
+          heading: `${p.actor.label} would like to add ${name} to your circle`,
+          body: [
+            `${p.actor.label} asked to add ${name} (${email}) as ${input.role === "helper" ? "a helper, who could see and add to your plan" : "a trusted contact"}.`,
+            "Nothing happens until you say yes. If you don't know this person, or weren't expecting this, say no.",
+          ],
+          action: {
+            label: "Review in Afterword",
+            url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/circle`,
+          },
+          key: `proposed:${id}`,
+        }),
+      );
+    }
+  }
+  return (await listMembers(p)).find((m) => m.id === id)!;
+}
+
+async function plannerOf(p: OpenPlan): Promise<{ email: string } | undefined> {
+  const [row] = await pg()<{ email: string }[]>`
+    select u.email from afterword.members m join afterword.users u on u.id = m.user_id
+    where m.plan_id = ${p.plan.id} and m.role = 'planner' and m.removed_at is null`;
+  return row;
+}
+
+/** The planner says yes to someone a helper invited: a fresh invitation goes out. */
+export async function approveMember(p: OpenPlan, fresh: boolean, memberId: string): Promise<void> {
+  requirePlanner(p);
+  requireNotReleased(p);
+  requireFresh(fresh);
+  const [m] = await pg()<MemberRow[]>`
+    select * from afterword.members where id = ${memberId} and plan_id = ${p.plan.id}
+      and removed_at is null and approved_at is null`;
+  if (!m) throw new AppError(404, "not_found", "There's no one waiting for your yes.");
+  const token = randomToken(32);
+  await pg()`
+    update afterword.members set approved_at = now(), invite_hash = ${sha256(token)},
+      invite_sent_at = now(), invite_expires_at = ${new Date(Date.now() + INVITE_DAYS * 86_400_000)}
+    where id = ${memberId}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "circle.approved", target: memberId });
+  await sendMail(
+    inviteLetter(
+      p,
+      { email: m.email, role: m.role === "helper" ? "helper" : "trusted", executor: m.executor },
+      token,
+      firstName(p.name),
+    ),
+  );
+  await touchPlan(p.plan.id);
+}
+
+/** Sends a fresh invitation (the old link stops working). */
+export async function resendInvite(p: OpenPlan, fresh: boolean, memberId: string): Promise<void> {
+  requirePlanner(p);
+  requireNotReleased(p);
+  requireFresh(fresh);
+  const [m] = await pg()<MemberRow[]>`
+    select * from afterword.members where id = ${memberId} and plan_id = ${p.plan.id}
+      and removed_at is null and accepted_at is null and approved_at is not null`;
+  if (!m) throw new AppError(404, "not_found", "That invitation was already accepted or removed.");
+  const limited = await take([
+    { name: "invite-email-d", who: m.email, limit: 5, windowSec: 86_400 },
+  ]);
+  if (!limited.ok)
+    throw new AppError(
+      429,
+      "slow_down",
+      "We've sent this invitation a few times today. Please try tomorrow.",
+    );
+  const token = randomToken(32);
+  await pg()`
+    update afterword.members set invite_hash = ${sha256(token)}, invite_sent_at = now(),
+      invite_expires_at = ${new Date(Date.now() + INVITE_DAYS * 86_400_000)}
+    where id = ${memberId}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "circle.reinvited", target: memberId });
+  await sendMail(
+    inviteLetter(
+      p,
+      { email: m.email, role: m.role === "helper" ? "helper" : "trusted", executor: m.executor },
+      token,
+      firstName(p.name),
+    ),
+  );
+}
+
+/** Removes someone from the circle (or lets someone leave). Their access ends at once. */
+export async function removeMember(p: OpenPlan, fresh: boolean, memberId: string): Promise<void> {
+  const leaving = memberId === p.member.id;
+  if (leaving && p.isPlanner) throw new AppError(400, "planner", "You can't leave your own plan.");
+  if (!leaving) {
+    requirePlanner(p);
+    requireFresh(fresh);
+  }
+  const rows = await pg()`
+    update afterword.members set removed_at = now(), invite_hash = null
+    where id = ${memberId} and plan_id = ${p.plan.id} and removed_at is null and role <> 'planner'`;
+  if (!rows.count) throw new AppError(404, "not_found", "They're already out of the circle.");
+  // Letters addressed to them stop being theirs.
+  await pg()`
+    update afterword.items
+    set sharing = jsonb_set(sharing, '{people}', coalesce((
+      select jsonb_agg(x) from jsonb_array_elements(sharing->'people') x where x <> to_jsonb(${memberId}::text)
+    ), '[]'::jsonb))
+    where plan_id = ${p.plan.id} and sharing->'people' ? ${memberId}`;
+  await logEvent(p.actor, {
+    planId: p.plan.id,
+    action: leaving ? "circle.left" : "circle.removed",
+    target: memberId,
+  });
+  await touchPlan(p.plan.id);
+}
+
+/** The planner changes someone's role or executor mark. */
+export async function changeMember(
+  p: OpenPlan,
+  fresh: boolean,
+  memberId: string,
+  input: { role?: "helper" | "trusted"; executor?: boolean; relationship?: string },
+): Promise<void> {
+  requirePlanner(p);
+  requireNotReleased(p);
+  requireFresh(fresh);
+  const [m] = await pg()<MemberRow[]>`
+    select * from afterword.members where id = ${memberId} and plan_id = ${p.plan.id}
+      and removed_at is null and role <> 'planner'`;
+  if (!m) throw new AppError(404, "not_found", "No such person in your circle.");
+  const role = input.role ?? m.role;
+  const executor = input.executor ?? m.executor;
+  const relationship =
+    input.relationship === undefined
+      ? m.relationship_sealed
+      : input.relationship.trim()
+        ? seal(p.key, input.relationship.trim().slice(0, 120), memberRelAad(m))
+        : null;
+  await pg()`update afterword.members set role = ${role}, executor = ${executor},
+             relationship_sealed = ${relationship} where id = ${memberId}`;
+  await logEvent(p.actor, {
+    planId: p.plan.id,
+    action: "circle.changed",
+    target: memberId,
+    detail: { role, executor },
+  });
+  await touchPlan(p.plan.id);
+}
+
+/** Tells everyone in the circle (but the newcomer) that a helper has joined. */
+async function announceHelper(
+  planId: string,
+  planName: string,
+  newcomerId: string,
+  newcomer: string,
+) {
+  const rows = await pg()<{ email: string; id: string }[]>`
+    select m.email, m.id from afterword.members m
+    where m.plan_id = ${planId} and m.removed_at is null and m.accepted_at is not null
+      and m.id <> ${newcomerId}`;
+  for (const r of rows) {
+    await sendQuietly(
+      letter({
+        to: r.email,
+        subject: `${newcomer} is now helping with ${planTitle(planName)}`,
+        heading: `${newcomer} is now a helper on ${planTitle(planName)}`,
+        body: [
+          `${newcomer} accepted an invitation to help with ${planTitle(planName)} on Afterword, and can now see and add to it.`,
+          `If that's a surprise, please check with ${firstName(planName)}.`,
+        ],
+        action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
+        key: `joined:${newcomerId}:${r.id}`,
+      }),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Accepting an invitation (the invited person, not yet in the plan).
+
+export interface Invitation {
+  memberId: string;
+  planId: string;
+  planName: string;
+  role: MemberRow["role"];
+  executor: boolean;
+  email: string;
+  inviter: string;
+  expired: boolean;
+}
+
+/** What an invitation link is, without opening anything. */
+export async function readInvitation(token: string): Promise<Invitation | null> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const [m] = await pg()<(MemberRow & { data_key: string; plan_name: string })[]>`
+    select m.*, p.data_key, p.name_sealed as plan_name
+    from afterword.members m join afterword.plans p on p.id = m.plan_id
+    where m.invite_hash = ${sha256(token)} and m.removed_at is null and m.approved_at is not null`;
+  if (!m) return null;
+  const { openPlanKey, unseal } = await import("../crypto");
+  const key = openPlanKey(m.plan_id, m.data_key);
+  const planName = unseal(key, m.plan_name, `plan:${m.plan_id}:name`);
+  let inviter = firstName(planName);
+  if (m.invited_by) {
+    const [inv] = await pg()<{ name: string | null; email: string }[]>`
+      select name, email from afterword.users where id = ${m.invited_by}`;
+    if (inv) inviter = inv.name?.trim() || inv.email;
+  }
+  return {
+    memberId: m.id,
+    planId: m.plan_id,
+    planName,
+    role: m.role,
+    executor: m.executor,
+    email: m.email,
+    inviter,
+    expired: !!m.invite_expires_at && m.invite_expires_at <= new Date(),
+  };
+}
+
+export async function acceptInvitation(
+  token: string,
+  user: { id: string; email: string; name: string | null },
+): Promise<string> {
+  const inv = await readInvitation(token);
+  if (!inv) throw new AppError(404, "not_found", "This invitation has been used, or taken back.");
+  if (inv.expired) {
+    throw new AppError(410, "expired", "This invitation has run out. Please ask for a new one.");
+  }
+  if (inv.email !== user.email) {
+    throw new AppError(
+      403,
+      "other_address",
+      `This invitation was sent to ${inv.email}. Please sign in with that address to accept it.`,
+    );
+  }
+  const rows = await pg()`
+    update afterword.members set user_id = ${user.id}, accepted_at = now(), invite_hash = null
+    where id = ${inv.memberId} and accepted_at is null and removed_at is null`;
+  if (!rows.count) throw new AppError(409, "used", "This invitation was already accepted.");
+  await logEvent(
+    { id: `user:${user.id}`, label: user.name?.trim() || user.email, via: "site", userId: user.id },
+    {
+      planId: inv.planId,
+      action: "circle.joined",
+      target: inv.memberId,
+      detail: { role: inv.role },
+    },
+  );
+  await touchPlan(inv.planId);
+  if (inv.role === "helper") {
+    await announceHelper(inv.planId, inv.planName, inv.memberId, user.name?.trim() || user.email);
+  }
+  return inv.planId;
+}
+
+/**
+ * Accepting an invitation from "Your plans", without the emailed link: the person is signed in
+ * with the very address it was sent to, which is what the link proves.
+ */
+export async function acceptWaiting(
+  memberId: string,
+  user: { id: string; email: string; name: string | null },
+): Promise<string> {
+  const [m] = await pg()<{ invite_hash: string | null; email: string }[]>`
+    select invite_hash, email from afterword.members
+    where id = ${memberId} and user_id = ${user.id} and accepted_at is null and removed_at is null
+      and approved_at is not null and invite_hash is not null
+      and (invite_expires_at is null or invite_expires_at > now())`;
+  if (!m || m.email !== user.email) {
+    throw new AppError(404, "not_found", "That invitation isn't waiting any more.");
+  }
+  const rows = await pg()`
+    update afterword.members set accepted_at = now(), invite_hash = null
+    where id = ${memberId} and accepted_at is null`;
+  if (!rows.count) throw new AppError(409, "used", "This invitation was already accepted.");
+  const [row] = await pg()<{ plan_id: string; role: MemberRow["role"] }[]>`
+    select plan_id, role from afterword.members where id = ${memberId}`;
+  await logEvent(
+    { id: `user:${user.id}`, label: user.name?.trim() || user.email, via: "site", userId: user.id },
+    {
+      planId: row!.plan_id,
+      action: "circle.joined",
+      target: memberId,
+      detail: { role: row!.role },
+    },
+  );
+  await touchPlan(row!.plan_id);
+  if (row!.role === "helper") {
+    const inv = await pg()<{ data_key: string; name_sealed: string }[]>`
+      select data_key, name_sealed from afterword.plans where id = ${row!.plan_id}`;
+    const { openPlanKey, unseal } = await import("../crypto");
+    const key = openPlanKey(row!.plan_id, inv[0]!.data_key);
+    const planName = unseal(key, inv[0]!.name_sealed, `plan:${row!.plan_id}:name`);
+    await announceHelper(row!.plan_id, planName, memberId, user.name?.trim() || user.email);
+  }
+  return row!.plan_id;
+}
+
+/** Who a person in the event log is, by name: "user:<id>" to the member's name in this plan. */
+export async function actorNames(p: OpenPlan): Promise<Map<string, string>> {
+  const rows = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and user_id is not null`;
+  const out = new Map<string, string>();
+  for (const m of rows)
+    out.set(`user:${m.user_id}`, m.id === p.member.id ? "you" : memberName(p.key, m));
+  return out;
+}
