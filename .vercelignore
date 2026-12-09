@@ -1,0 +1,9 @@
+# Never upload secrets or local state with a deploy (tools/deploy.sh runs from an export of HEAD).
+.env
+.env.*
+.local
+.claude
+**/node_modules
+**/.next
+**/.next-*
+*.log

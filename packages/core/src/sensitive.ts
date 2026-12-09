@@ -1,0 +1,88 @@
+/**
+ * Spotting secrets that should never be written into a plan: a password, a full Social Security
+ * number, a card number, a recovery phrase for cryptocurrency. Afterword doesn't refuse them (a
+ * person may be quoting something harmless) but warns in plain words before saving, and the
+ * connector refuses to save them without the person confirming on the site
+ * (docs/product/security-model.md, "Never stored").
+ */
+
+export type Secret = "ssn" | "card" | "seed" | "password" | "pin";
+
+export interface Finding {
+  kind: Secret;
+  /** What to tell the person. */
+  message: string;
+}
+
+const MESSAGES: Record<Secret, string> = {
+  ssn: "This looks like a full Social Security number. Please keep only the last four digits. Your family can find the rest on your card or tax papers.",
+  card: "This looks like a full card number. Please keep only the last four digits.",
+  seed: "This looks like a cryptocurrency recovery phrase. Anyone who sees it can take the money. Please write where the phrase is kept instead.",
+  password:
+    "This looks like a password. Afterword isn't the place for passwords. Please say where they are kept instead.",
+  pin: "This looks like a PIN or a code. Please say where it is kept instead.",
+};
+
+/** Luhn check, for card numbers. */
+function luhn(digits: string): boolean {
+  let sum = 0;
+  let double = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = digits.charCodeAt(i) - 48;
+    if (double) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    double = !double;
+  }
+  return sum % 10 === 0;
+}
+
+/**
+ * A recovery phrase is 12, 15, 18, 21 or 24 short lowercase words in a row. Without the full
+ * BIP-39 list at hand, look for a run of at least 12 such words with no punctuation between them,
+ * which ordinary sentences almost never are.
+ */
+function looksLikeSeed(text: string): boolean {
+  for (const line of text.split(/[\n.,;:!?()]+/)) {
+    const words = line.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 12) continue;
+    let run = 0;
+    for (const w of words) {
+      run = /^[a-z]{3,8}$/.test(w) ? run + 1 : 0;
+      if (run >= 12) return true;
+    }
+    const numbered = line.match(/\b\d{1,2}[.)]\s*[a-z]{3,8}\b/g);
+    if (numbered && numbered.length >= 12) return true;
+  }
+  const numberedAll = text.match(/(^|\n)\s*\d{1,2}[.)]\s*[a-z]{3,8}\s*(?=\n|$)/g);
+  return !!numberedAll && numberedAll.length >= 12;
+}
+
+export function findSecrets(text: string): Finding[] {
+  const found = new Set<Secret>();
+  if (/\b(?!000|666|9\d\d)\d{3}[- ]?(?!00)\d{2}[- ]?(?!0000)\d{4}\b/.test(text)) {
+    // Nine digits in SSN shape, written with separators or labeled as one.
+    const shaped =
+      /\b\d{3}-\d{2}-\d{4}\b/.test(text) ||
+      /\b(ssn|social security)\b[^\n]{0,30}\d{9}\b/i.test(text);
+    if (shaped) found.add("ssn");
+  }
+  for (const m of text.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) {
+    const digits = m[0].replace(/\D/g, "");
+    if (digits.length >= 13 && digits.length <= 19 && luhn(digits)) {
+      found.add("card");
+      break;
+    }
+  }
+  if (looksLikeSeed(text)) found.add("seed");
+  if (/\b(password|passcode|passwd|pwd)\s*(is|:|=)\s*\S{4,}/i.test(text)) found.add("password");
+  if (/\b(pin|alarm code|door code|combination)\s*(is|:|=)\s*\d{4,}/i.test(text)) found.add("pin");
+  return [...found].map((kind) => ({ kind, message: MESSAGES[kind] }));
+}
+
+/** Every value of an entry, checked together. */
+export function findSecretsIn(values: Record<string, string>): Finding[] {
+  return findSecrets(Object.values(values).join("\n"));
+}

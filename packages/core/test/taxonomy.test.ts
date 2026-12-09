@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { cleanValue, cleanValues } from "../src/fields";
+import { essentials, progress, sections } from "../src/progress";
+import { findSecrets } from "../src/sensitive";
+import { KINDS, kindOf, SECTIONS } from "../src/taxonomy";
+
+describe("the taxonomy", () => {
+  it("gives every kind a known section, a unique key and its naming field", () => {
+    const keys = new Set<string>();
+    for (const k of KINDS) {
+      expect(SECTIONS.some((s) => s.key === k.section)).toBe(true);
+      expect(keys.has(k.key)).toBe(false);
+      keys.add(k.key);
+      expect(k.fields.some((f) => f.key === k.titleField)).toBe(true);
+      expect(new Set(k.fields.map((f) => f.key)).size).toBe(k.fields.length);
+    }
+  });
+  it("keeps the essentials to a list a person can finish", () => {
+    const n = KINDS.filter((k) => k.essential).length;
+    expect(n).toBeGreaterThanOrEqual(12);
+    expect(n).toBeLessThanOrEqual(20);
+  });
+  it("asks for no secret: no field takes a password, PIN or full number", () => {
+    for (const k of KINDS) {
+      for (const f of k.fields) {
+        expect(f.label.toLowerCase()).not.toMatch(/password|pin\b|passcode|recovery phrase|seed/);
+      }
+    }
+  });
+});
+
+describe("values", () => {
+  it("keeps only the last four digits of an account number", () => {
+    const f = { key: "last4", label: "Last four", type: "last4" as const };
+    expect(cleanValue(f, "1234 5678 9012")).toEqual({ ok: true, value: "9012" });
+    expect(cleanValue(f, "12").ok).toBe(false);
+  });
+  it("drops fields the kind doesn't have", () => {
+    const will = kindOf("will")!;
+    const r = cleanValues(will.fields, { where: "The desk", password: "x" });
+    expect(r.values).toEqual({ where: "The desk" });
+  });
+});
+
+describe("progress", () => {
+  it("counts an essential done by an entry or by 'doesn't apply'", () => {
+    const t = { counts: { me: 1, will: 0 }, skipped: new Set(["pet", "will"]) };
+    const all = essentials(t);
+    expect(all.find((e) => e.kind.key === "me")!.state).toBe("done");
+    expect(all.find((e) => e.kind.key === "will")!.state).toBe("skipped");
+    const p = progress(t);
+    expect(p.done).toBe(2);
+    expect(p.next?.key).not.toBe("me");
+  });
+  it("lists the sections in the order of the contents", () => {
+    const s = sections({ counts: {}, skipped: new Set() });
+    expect(s.map((x) => x.key)).toEqual(SECTIONS.map((x) => x.key));
+  });
+});
+
+describe("secrets", () => {
+  it("spots a full Social Security number, not a phone number", () => {
+    expect(findSecrets("My SSN is 123-45-6789").map((f) => f.kind)).toContain("ssn");
+    expect(findSecrets("Call 907-555-0142")).toEqual([]);
+  });
+  it("spots a card number by its checksum", () => {
+    expect(findSecrets("Visa 4111 1111 1111 1111").map((f) => f.kind)).toContain("card");
+    expect(findSecrets("Policy 4111 1111 1111 1112")).toEqual([]);
+  });
+  it("spots a recovery phrase", () => {
+    const phrase =
+      "abandon ability able about above absent absorb abstract absurd abuse access accident";
+    expect(findSecrets(phrase).map((f) => f.kind)).toContain("seed");
+    expect(
+      findSecrets(
+        "We went to the lake every summer and my father taught all of us how to fish there",
+      ),
+    ).toEqual([]);
+  });
+  it("spots a written password", () => {
+    expect(findSecrets("gmail password: Tulips1948!").map((f) => f.kind)).toContain("password");
+    expect(findSecrets("Passwords are in the red notebook")).toEqual([]);
+  });
+});

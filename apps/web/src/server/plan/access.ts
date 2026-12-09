@@ -1,0 +1,220 @@
+/**
+ * Opening a plan: the one place that decides whether a person may enter a plan and as what.
+ * Every plan route, page, action and connector tool goes through `openPlan`; nothing reads a
+ * plan's rows by id without it. A member who hasn't accepted their invitation, has been removed,
+ * or is a helper still waiting for the planner's yes, gets nothing.
+ */
+import type { ReleaseState, Role, Viewer as SharingViewer } from "@afterword/core/sharing";
+import { newId, newPlanKey, openPlanKey, seal, unseal } from "../crypto";
+import { pg } from "../db";
+import { type Actor, logEvent } from "../events";
+import { AppError } from "../http";
+
+export interface PlanRow {
+  id: string;
+  planner_user_id: string | null;
+  name_sealed: string;
+  data_key: string;
+  release_state: ReleaseState;
+  released_at: Date | null;
+  wait_days: number;
+  planner_seen_at: Date | null;
+  home_state: string | null;
+  created_at: Date;
+  updated_at: Date;
+  revision: number;
+}
+
+export interface MemberRow {
+  id: string;
+  plan_id: string;
+  user_id: string | null;
+  email: string;
+  name_sealed: string;
+  relationship_sealed: string | null;
+  role: Role;
+  executor: boolean;
+  invited_by: string | null;
+  invite_hash: string | null;
+  invite_expires_at: Date | null;
+  invite_sent_at: Date | null;
+  accepted_at: Date | null;
+  removed_at: Date | null;
+  approved_at: Date | null;
+  created_at: Date;
+}
+
+/** A plan opened for one person: its key, their place in it, and what they may do. */
+export interface OpenPlan {
+  plan: PlanRow;
+  key: Buffer;
+  /** The planner's own name, as they gave it. */
+  name: string;
+  member: MemberRow;
+  role: Role;
+  viewer: SharingViewer;
+  state: ReleaseState;
+  isPlanner: boolean;
+  actor: Actor;
+}
+
+export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
+export const memberRelAad = (m: { id: string }) => `member:${m.id}:relationship`;
+const planNameAad = (id: string) => `plan:${id}:name`;
+
+export function memberName(key: Buffer, m: MemberRow): string {
+  return unseal(key, m.name_sealed, memberNameAad(m));
+}
+
+export function memberRelationship(key: Buffer, m: MemberRow): string | null {
+  return m.relationship_sealed ? unseal(key, m.relationship_sealed, memberRelAad(m)) : null;
+}
+
+/** "Margaret" from "Margaret Ann Neeley"; the name as it is if it's one word. */
+export function firstName(full: string): string {
+  return full.trim().split(/\s+/)[0] ?? full;
+}
+
+/** "Margaret's plan", "James' plan". */
+export function planTitle(name: string): string {
+  const first = firstName(name);
+  return /s$/i.test(first) ? `${first}' plan` : `${first}'s plan`;
+}
+
+/** Whether a membership lets its person in now. */
+function live(m: MemberRow): boolean {
+  if (m.removed_at || !m.accepted_at) return false;
+  if (m.role === "helper" && !m.approved_at) return false;
+  return true;
+}
+
+export async function openPlan(actor: Actor, userId: string, planId: string): Promise<OpenPlan> {
+  if (!/^p_[0-9A-Za-z]{14}$/.test(planId)) throw new AppError(404, "not_found", "No such plan.");
+  const [plan] = await pg()<PlanRow[]>`select * from afterword.plans where id = ${planId}`;
+  const [member] = plan
+    ? await pg()<MemberRow[]>`
+        select * from afterword.members
+        where plan_id = ${planId} and user_id = ${userId} and removed_at is null
+        order by created_at desc limit 1`
+    : [];
+  if (!plan || !member || !live(member)) {
+    throw new AppError(404, "not_found", "That plan isn't one you can open.");
+  }
+  const key = openPlanKey(plan.id, plan.data_key);
+  const isPlanner = member.role === "planner";
+  if (isPlanner) {
+    // The planner being here is what "they're still with us" looks like to the release rules.
+    await pg()`update afterword.plans set planner_seen_at = now() where id = ${plan.id}
+               and (planner_seen_at is null or planner_seen_at < now() - interval '10 minutes')`;
+  }
+  return {
+    plan,
+    key,
+    name: unseal(key, plan.name_sealed, planNameAad(plan.id)),
+    member,
+    role: member.role,
+    viewer: { memberId: member.id, role: member.role, executor: member.executor },
+    state: plan.release_state,
+    isPlanner,
+    actor,
+  };
+}
+
+/** The plans a person can open, newest first, their own first. */
+export async function listPlans(
+  userId: string,
+): Promise<
+  { id: string; title: string; name: string; role: Role; state: ReleaseState; executor: boolean }[]
+> {
+  const rows = await pg()<(PlanRow & { role: Role; executor: boolean })[]>`
+    select p.*, m.role, m.executor
+    from afterword.members m join afterword.plans p on p.id = m.plan_id
+    where m.user_id = ${userId} and m.removed_at is null and m.accepted_at is not null
+      and (m.role <> 'helper' or m.approved_at is not null)
+    order by (m.role = 'planner') desc, p.created_at desc`;
+  return rows.map((r) => {
+    const key = openPlanKey(r.id, r.data_key);
+    const name = unseal(key, r.name_sealed, planNameAad(r.id));
+    return {
+      id: r.id,
+      title: planTitle(name),
+      name,
+      role: r.role,
+      state: r.release_state,
+      executor: r.executor,
+    };
+  });
+}
+
+/** Invitations waiting for this person to say yes. */
+export async function waitingInvitations(userId: string) {
+  const rows = await pg()<(MemberRow & { data_key: string; plan_name: string })[]>`
+    select m.*, p.data_key, p.name_sealed as plan_name
+    from afterword.members m join afterword.plans p on p.id = m.plan_id
+    where m.user_id = ${userId} and m.removed_at is null and m.accepted_at is null
+      and (m.invite_expires_at is null or m.invite_expires_at > now())`;
+  return rows.map((r) => {
+    const key = openPlanKey(r.plan_id, r.data_key);
+    const name = unseal(key, r.plan_name, planNameAad(r.plan_id));
+    return { memberId: r.id, planId: r.plan_id, title: planTitle(name), name, role: r.role };
+  });
+}
+
+/**
+ * Starts a plan for a person, who is its planner. `name` is what they're called; it names the
+ * plan ("Margaret's plan") and is sealed like everything else in it.
+ */
+export async function createPlan(
+  actor: Actor,
+  user: { id: string; email: string },
+  input: { name: string; homeState?: string | null },
+): Promise<string> {
+  const id = newId("p");
+  const { key, wrapped } = newPlanKey(id);
+  const memberId = newId("m");
+  const name = input.name.trim().slice(0, 120);
+  await pg().begin(async (tx) => {
+    await tx`
+      insert into afterword.plans (id, planner_user_id, name_sealed, data_key, home_state, planner_seen_at)
+      values (${id}, ${user.id}, ${seal(key, name, planNameAad(id))}, ${wrapped},
+              ${input.homeState ?? null}, now())`;
+    await tx`
+      insert into afterword.members (id, plan_id, user_id, email, name_sealed, role, accepted_at, approved_at)
+      values (${memberId}, ${id}, ${user.id}, ${user.email},
+              ${seal(key, name, memberNameAad({ id: memberId }))}, 'planner', now(), now())`;
+    await logEvent(actor, { planId: id, action: "plan.started", target: id }, tx);
+  });
+  return id;
+}
+
+/** Bumps the plan's revision, so pages that are open can tell something changed. */
+export async function touchPlan(planId: string, tx = pg()): Promise<void> {
+  await tx`update afterword.plans set revision = revision + 1, updated_at = now() where id = ${planId}`;
+}
+
+export function requirePlanner(p: OpenPlan): void {
+  if (!p.isPlanner) {
+    throw new AppError(403, "planner_only", `Only ${firstName(p.name)} can change this.`);
+  }
+}
+
+export function requireNotReleased(p: OpenPlan): void {
+  if (p.state === "death") {
+    throw new AppError(
+      409,
+      "kept",
+      "This plan is now kept as it was. Nothing in it can be changed.",
+    );
+  }
+}
+
+export async function renamePlan(p: OpenPlan, name: string): Promise<void> {
+  requirePlanner(p);
+  const clean = name.trim().slice(0, 120);
+  if (!clean) throw new AppError(400, "bad_name", "Please give a name.");
+  await pg()`update afterword.plans set name_sealed = ${seal(p.key, clean, planNameAad(p.plan.id))}
+             where id = ${p.plan.id}`;
+  await pg()`update afterword.members set name_sealed = ${seal(p.key, clean, memberNameAad(p.member))}
+             where id = ${p.member.id}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "plan.renamed" });
+}

@@ -1,0 +1,22 @@
+{
+  "name": "afterword",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @afterword/web dev",
+    "build": "pnpm --filter @afterword/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check . && node tools/no-em-dash.mjs",
+    "format": "biome check --write .",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @afterword/web db:migrate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,105 @@
+/**
+ * Who may see an item, and when. Pure: the plan's state, the person asking and the item's
+ * sharing decide it, nothing else (docs/product/security-model.md, "Who sees what").
+ *
+ * Two questions, kept apart because people answer them differently:
+ * - While I'm here, who can see this? Just me, me and my helpers, or everyone in my circle.
+ * - After I die, who receives it? Everyone in my circle, my executor, certain people, or no one.
+ * And one flag: if I can't speak for myself, my helpers and my executor may see it (the medical
+ * wishes, the doctors, the bills that need paying).
+ *
+ * Only the planner decides sharing. A helper adds and changes what they can see, but can never
+ * widen who sees or receives anything: that is the one change a bad actor posing as a helper
+ * would want most.
+ */
+import { z } from "zod";
+
+export const ROLES = ["planner", "helper", "trusted"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const RELEASE_STATES = ["none", "incapacity", "death"] as const;
+export type ReleaseState = (typeof RELEASE_STATES)[number];
+
+export const Sharing = z.object({
+  now: z.enum(["me", "helpers", "circle"]),
+  after: z.enum(["circle", "executor", "people", "none"]),
+  people: z
+    .array(z.string().regex(/^m_[0-9A-Za-z]{14}$/))
+    .max(50)
+    .default([]),
+  incapacity: z.boolean().default(false),
+});
+export type Sharing = z.infer<typeof Sharing>;
+
+/** The person asking, as a member of the plan. */
+export interface Viewer {
+  memberId: string;
+  role: Role;
+  executor: boolean;
+}
+
+/** Whether this member can see the item now, before anything is released. */
+export function seesNow(v: Viewer, s: Sharing): boolean {
+  if (v.role === "planner") return true;
+  if (s.now === "circle") return true;
+  if (s.now === "helpers") return v.role === "helper";
+  return false;
+}
+
+/** Whether the item reaches this member once the plan is released. */
+export function receives(v: Viewer, s: Sharing, state: ReleaseState): boolean {
+  if (v.role === "planner") return true;
+  if (state === "death") {
+    if (s.after === "circle") return true;
+    if (s.after === "executor") return v.executor;
+    if (s.after === "people") return s.people.includes(v.memberId);
+    return false;
+  }
+  if (state === "incapacity") {
+    return s.incapacity && (v.role === "helper" || v.executor);
+  }
+  return false;
+}
+
+export function canSee(v: Viewer, s: Sharing, state: ReleaseState): boolean {
+  return seesNow(v, s) || receives(v, s, state);
+}
+
+/** Whether this member may change the item's content. Never after a death: the plan is kept. */
+export function canEdit(v: Viewer, s: Sharing, state: ReleaseState): boolean {
+  if (state === "death") return false;
+  if (v.role === "planner") return true;
+  return v.role === "helper" && seesNow(v, s);
+}
+
+/** Only the planner changes who sees or receives anything. */
+export function canShare(v: Viewer, state: ReleaseState): boolean {
+  return v.role === "planner" && state !== "death";
+}
+
+/** What a planner reads, in their own words, for an item's sharing. */
+export function describeSharing(
+  s: Sharing,
+  names: (memberIds: string[]) => string,
+): { now: string; after: string; incapacity: string | null } {
+  const now =
+    s.now === "me"
+      ? "Only you can see this now."
+      : s.now === "helpers"
+        ? "You and your helpers can see this now."
+        : "Everyone in your circle can see this now.";
+  const after =
+    s.after === "circle"
+      ? "After you die, everyone in your circle receives it."
+      : s.after === "executor"
+        ? "After you die, your executor receives it."
+        : s.after === "people"
+          ? s.people.length
+            ? `After you die, it goes to ${names(s.people)}.`
+            : "After you die, it goes to the people you choose. You haven't chosen anyone yet."
+          : "It stays private. Nobody receives it.";
+  const incapacity = s.incapacity
+    ? "If you can't speak for yourself, your helpers and executor can see it."
+    : null;
+  return { now, after, incapacity };
+}
