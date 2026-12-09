@@ -309,7 +309,7 @@ export type Gate = { ok: boolean; reasons: string[] };
  */
 export function trustGate(i: {
   from: string;
-  senders: string[];
+  senders: readonly string[];
   spf: AuthResult;
   dkim: AuthResult;
   dmarc: AuthResult;

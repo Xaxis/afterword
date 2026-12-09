@@ -8,6 +8,10 @@ if [ -n "$(git status --porcelain --untracked-files=no -- . ':!apps/web/next-env
   echo "deploy: commit or discard local changes first; the deploy ships HEAD." >&2
   exit 1
 fi
+# Every package's types and the lint must pass before anything ships: one package's tsc alone once
+# let core's tests ship broken.
+pnpm -s typecheck >/dev/null || { echo "deploy: pnpm typecheck fails; fix it first." >&2; exit 1; }
+pnpm -s lint >/dev/null 2>&1 || { echo "deploy: pnpm lint fails; fix it first." >&2; exit 1; }
 # Read only what the CLI needs, without sourcing .env (its values aren't shell-quoted).
 val() { node -e 'const l=require("fs").readFileSync(".env","utf8").split("\n").find(x=>x.startsWith(process.argv[1]+"="));process.stdout.write(l?l.slice(process.argv[1].length+1):"")' "$1"; }
 export VERCEL_TOKEN="$(val VERCEL_TOKEN)"
