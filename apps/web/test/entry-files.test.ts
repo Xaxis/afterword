@@ -37,6 +37,9 @@ async function family() {
   const tom = await person("Tom");
   await invite(p, true, { name: "Tom", email: tom.email, role: "trusted", executor: true });
   await acceptInvitation(await inviteToken(tom.email), tom);
+  // An established circle, long enough in it to confirm a report.
+  await pg()`update afterword.members set accepted_at = now() - interval '60 days'
+             where plan_id = ${p.plan.id} and role <> 'planner'`;
   return { mom, sarah, tom, p, planId: p.plan.id };
 }
 

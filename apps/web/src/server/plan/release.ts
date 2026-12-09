@@ -109,6 +109,29 @@ export async function lastEnded(p: OpenPlan): Promise<Report | null> {
 }
 
 /** The others in the circle who could confirm a report from this member. */
+/**
+ * Who may confirm a report: someone in the circle for at least 30 days, so a person invited
+ * yesterday can't confirm a false one (docs/research/03-trust-release-security.md, section 1.6).
+ * Everyone else is still told, and can still say it's a mistake.
+ */
+export const CONFIRMER_DAYS = 30;
+
+async function mayConfirm(planId: string, except: string): Promise<{ id: string }[]> {
+  return pg()<{ id: string }[]>`
+    select id from afterword.members
+    where plan_id = ${planId} and role <> 'planner' and removed_at is null and approved_at is not null
+      and accepted_at <= now() - make_interval(days => ${CONFIRMER_DAYS}) and id <> ${except}`;
+}
+
+/** Whether this person has been in the circle long enough to confirm a report. */
+export function canConfirm(p: OpenPlan): boolean {
+  return (
+    !p.isPlanner &&
+    !!p.member.accepted_at &&
+    p.member.accepted_at.getTime() <= Date.now() - CONFIRMER_DAYS * DAY
+  );
+}
+
 async function confirmers(
   planId: string,
   except: string,
@@ -199,7 +222,8 @@ export async function makeReport(
     );
   }
   const others = await confirmers(p.plan.id, p.member.id);
-  const sole = others.length === 0;
+  // Only someone who could confirm it counts: when nobody can, the wait is doubled instead.
+  const sole = (await mayConfirm(p.plan.id, p.member.id)).length === 0;
   const id = newId("r");
   const token = hereToken(id);
   const note = input.note?.trim().slice(0, 2000) || null;
@@ -264,6 +288,13 @@ export async function confirmReport(p: OpenPlan, reportId: string): Promise<void
     throw new AppError(403, "not_you", "Someone else in the circle needs to confirm this.");
   }
   if (r.confirmed_at) throw new AppError(409, "confirmed", "This has already been confirmed.");
+  if (!canConfirm(p)) {
+    throw new AppError(
+      403,
+      "too_new",
+      `Only someone who has been in the circle for at least ${CONFIRMER_DAYS} days can confirm this. You can still say it's a mistake.`,
+    );
+  }
   const releaseAt = new Date(Date.now() + p.plan.wait_days * DAY);
   const rows = await pg()`
     update afterword.reports set confirmed_by = ${p.member.id}, confirmed_at = now(), release_at = ${releaseAt},

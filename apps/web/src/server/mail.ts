@@ -35,15 +35,18 @@ let written = 0;
 export async function sendMail(mail: Mail): Promise<void> {
   const dir = env().MAIL_DIR;
   if (dir && !process.env.VERCEL) {
-    const { mkdir, writeFile } = await import("node:fs/promises");
+    const { mkdir, rename, writeFile } = await import("node:fs/promises");
     await mkdir(dir, { recursive: true });
     // One JSON file per mail (read by tests and the dev mailbox), and the HTML beside it to look at.
-    const base = `${dir}/${Date.now()}-${String(++written).padStart(6, "0")}-${mail.to}`;
+    // Named with the process too, since test workers write at once; written whole, then renamed
+    // into place, so a reader never sees half a mail.
+    const base = `${dir}/${Date.now()}-${process.pid}-${String(++written).padStart(6, "0")}-${mail.to}`;
+    await writeFile(`${base}.html`, mail.html);
     await writeFile(
-      `${base}.json`,
+      `${base}.json.part`,
       JSON.stringify({ to: mail.to, subject: mail.subject, text: mail.text }),
     );
-    await writeFile(`${base}.html`, mail.html);
+    await rename(`${base}.json.part`, `${base}.json`);
     return;
   }
   const key = env().RESEND_API_KEY;

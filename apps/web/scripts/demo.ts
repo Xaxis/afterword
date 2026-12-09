@@ -126,6 +126,9 @@ if (!planId) {
     const token = text.match(/\/invite\/([A-Za-z0-9_-]{43})/)![1]!;
     await acceptInvitation(token, { ...u, name: u.name ?? null });
   }
+  // An established circle: they joined two months ago, so they may confirm a report.
+  await pg()`update afterword.members set accepted_at = now() - interval '60 days'
+             where plan_id = ${planId} and role <> 'planner'`;
 }
 await pg()`delete from afterword.rate_limits`;
 console.log(

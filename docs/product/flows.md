@@ -278,8 +278,9 @@ carries the same link, so pressing an older one still works.
 **Confirming (a second person, within 14 days).** The others are emailed, and their contents page
 says "Tom Ellis told Afterword that Margaret has died." with "Confirm it, or say it's a mistake". The
 report page shows when, what was written, and what happens next. "Only confirm it if you know it to be
-true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report; unconfirmed, it
-lapses after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
+true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report, and only
+someone in the circle for at least 30 days can confirm one: a newer member reads why, and can still
+say it's a mistake. Unconfirmed, it lapses after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
 the planner's wait, at least 14 days), and the release page warns the planner of this. The reporter
 is told so too: "Nobody else in the circle can confirm it, so we'll wait twice as long before
 anything is passed on."

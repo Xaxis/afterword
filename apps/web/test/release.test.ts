@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pg } from "../src/server/db";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem, listItems } from "../src/server/plan/items";
 import {
@@ -28,6 +29,9 @@ async function family() {
   const sarah = await person("Sarah");
   await invite(p, true, { name: "Sarah", email: sarah.email, role: "helper" });
   await acceptInvitation(await inviteToken(sarah.email), sarah);
+  // An established circle: they joined two months ago, so they may confirm a report.
+  await pg()`update afterword.members set accepted_at = now() - interval '60 days'
+             where plan_id = ${p.plan.id} and role <> 'planner'`;
   return { mom, tom, sarah, planId: p.plan.id };
 }
 
@@ -42,10 +46,13 @@ describe("passing a plan on", () => {
     expect(r.releaseAt).toBeNull();
     expect((await mailTo(mom.email)).at(-1)?.subject).toContain("Are you all right");
     // Nothing happens without a confirmation, however long it waits... until it lapses.
-    expect((await runRelease(later(8))).released).toBe(0);
+    // (runRelease covers every plan in the shared test database: judge this plan by its state.)
+    await runRelease(later(8));
+    expect((await open(tom, planId)).state).toBe("none");
     await confirmReport(await open(sarah, planId), r.id);
-    expect((await runRelease(later(6))).released).toBe(0);
-    expect((await runRelease(later(8))).released).toBeGreaterThanOrEqual(1);
+    await runRelease(later(6));
+    expect((await open(tom, planId)).state).toBe("none");
+    await runRelease(later(8));
     const tp = await open(tom, planId);
     expect(tp.state).toBe("death");
     // The executor receives the bank account (money goes to the executor by default).
@@ -68,7 +75,7 @@ describe("passing a plan on", () => {
     const mp = await open(mom, planId);
     expect(mp.stopped).toBe("report");
     expect(await waitingReport(mp)).toBeNull();
-    expect((await runRelease(later(30))).released).toBe(0);
+    await runRelease(later(30));
     expect((await open(tom, planId)).state).toBe("none");
     expect((await mailTo(sarah.email)).at(-1)?.subject).toContain("is here");
     // And Tom can't report again for 30 days.
@@ -146,8 +153,14 @@ describe("passing a plan on", () => {
     const { mom, tom, sarah, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     const first = linkIn((await mailTo(mom.email)).at(-1)!.text);
+    // runRelease covers every plan in the shared test database, so count this planner's mail.
+    const remindedHer = async (at: Date) => {
+      const before = (await mailTo(mom.email)).length;
+      await runRelease(at);
+      return (await mailTo(mom.email)).length - before;
+    };
     // Day 2: a reminder, with the same link, not a new one that kills the first.
-    expect((await runRelease(later(2.1))).reminded).toBe(1);
+    expect(await remindedHer(later(2.1))).toBe(1);
     expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
     // Sarah confirms: the planner hears it, with the same link.
     await confirmReport(await open(sarah, planId), r.id);
@@ -155,9 +168,9 @@ describe("passing a plan on", () => {
     expect(told.subject).toContain("passed on unless you stop it");
     expect(linkIn(told.text)).toBe(first);
     // Reminders count again from the confirmation (2, 4 and 6 days after it), through the wait.
-    expect((await runRelease(later(1))).reminded).toBe(0);
-    expect((await runRelease(later(2.1))).reminded).toBe(1);
-    expect((await runRelease(later(4.1))).reminded).toBe(1);
+    expect(await remindedHer(later(1))).toBe(0);
+    expect(await remindedHer(later(2.1))).toBe(1);
+    expect(await remindedHer(later(4.1))).toBe(1);
     expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
     expect(await stopByLink(first)).toMatchObject({ planName: "Margaret Ellis" });
     expect(await waitingReport(await open(tom, planId))).toBeNull();
@@ -184,5 +197,31 @@ describe("passing a plan on", () => {
     await expect(makeReport(await open(tom, planId), { kind: "death" })).rejects.toMatchObject({
       code: "too_soon",
     });
+  });
+
+  it("lets only someone in the circle for 30 days confirm, and doubles the wait when nobody can", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const newcomer = await person("Jamie");
+    await invite(await open(mom, planId), true, {
+      name: "Jamie",
+      email: newcomer.email,
+      role: "helper",
+    });
+    await acceptInvitation(await inviteToken(newcomer.email), newcomer);
+    const r = await makeReport(await open(tom, planId), { kind: "death" });
+    expect(r.confirmBy).not.toBeNull();
+    await expect(confirmReport(await open(newcomer, planId), r.id)).rejects.toMatchObject({
+      code: "too_new",
+    });
+    // The newcomer can still say it's a mistake.
+    await stopReport(await open(newcomer, planId), r.id);
+    expect(await waitingReport(await open(sarah, planId))).toBeNull();
+
+    // If only newcomers are left to confirm, the reporter is alone: the wait is doubled instead.
+    await pg()`update afterword.members set removed_at = now() where plan_id = ${planId} and user_id = ${sarah.id}`;
+    await pg()`delete from afterword.reports where plan_id = ${planId}`;
+    const alone = await makeReport(await open(tom, planId), { kind: "death" });
+    expect(alone.confirmBy).toBeNull();
+    expect(alone.releaseAt).not.toBeNull();
   });
 });

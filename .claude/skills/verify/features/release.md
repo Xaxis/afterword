@@ -8,8 +8,9 @@ and after a wait the planner can stop with one press, each part goes to the peop
 ## Sub-features
 
 - report: a helper or trusted contact says the planner has died or can't manage their affairs.
-  It needs a second person's confirmation within 14 days, unless only one person could report
-  (then the wait doubles). Someone the planner stopped can't report again for 30 days.
+  It needs a second person's confirmation within 14 days, and only someone in the circle for at
+  least 30 days may confirm (`canConfirm`; newcomers see why, and can still say it's a mistake).
+  When nobody else could confirm, the wait doubles instead. Someone the planner stopped can't report again for 30 days.
 - wait: 3, 7, 14 or 30 days (7 by default, set by the planner on `/plan/<id>/release`, with a
   preview of who receives what). The planner is mailed on days 0, 2, 4 and 6 with a
   `/here/<token>` link.
@@ -61,7 +62,10 @@ with the secret and 401 without it.
 
 ## Gotchas
 
-- release-check clears the demo plan's reports first; it never releases the demo plan.
+- release-check clears the demo plan's reports first and backdates the demo circle to 60 days in
+  it (as `scripts/demo.ts` makes it), so Sarah may confirm; it never releases the demo plan.
+- `runRelease` covers every plan in the database: tests judge their own plan by its state or its
+  planner's mail, never by the counts it returns.
 - Production: `tools/deploy.sh` doesn't run the cron. To prove the heartbeat, call it once with the
   production `CRON_SECRET` through the protection bypass and read the beat in Overlook.
 - Never test a release on a plan someone uses: a death release can't be undone.

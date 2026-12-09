@@ -67,7 +67,8 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    and a released plan stays readable free for at least 10 years (`06-business.md`, section 2).
    Prices go live only after the owner sees them in test mode.
 6. **Closer to the research on passing a plan on** (`docs/research/03-trust-release-security.md`,
-   sections 1 and 2): only trusted contacts who joined more than 30 days ago may confirm; a report
+   sections 1 and 2): confirming kept to trusted contacts (today anyone in the circle for 30 days
+   may confirm); a report
    nobody else can confirm asks for a death certificate or an obituary link; warnings reach the
    planner by text message as well as email; an incapacity release lapses after 90 days unless
    renewed.

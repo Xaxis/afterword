@@ -7,7 +7,7 @@ import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { firstName } from "@/server/plan/access";
 import { pagePlan } from "@/server/plan/page";
-import { waitingReport } from "@/server/plan/release";
+import { canConfirm, waitingReport } from "@/server/plan/release";
 import { reportAnswer, tellAfterword } from "../release-actions";
 
 export const dynamic = "force-dynamic";
@@ -96,7 +96,13 @@ export default async function ReportPage({
               </dd>
             </div>
           </dl>
-          {!mine && !r.releaseAt ? (
+          {!mine && !r.releaseAt && !canConfirm(p) ? (
+            <p className="mb-10">
+              You joined {owner}'s circle less than 30 days ago, so someone who has been in it
+              longer needs to confirm this. You can still say it's a mistake, below.
+            </p>
+          ) : null}
+          {!mine && !r.releaseAt && canConfirm(p) ? (
             <form action={reportAnswer} className="mb-10">
               <input type="hidden" name="plan" value={id} />
               <input type="hidden" name="report" value={r.id} />

@@ -28,6 +28,9 @@ const { listPlans } = await import("../src/server/plan/access");
 const mom = await userByEmail(MOM);
 const planId = (await listPlans(mom!.id)).find((x) => x.role === "planner")!.id;
 await pg()`delete from afterword.reports where plan_id = ${planId}`;
+// The demo circle is an established one (scripts/demo.ts): long enough in it to confirm.
+await pg()`update afterword.members set accepted_at = least(accepted_at, now() - interval '60 days')
+           where plan_id = ${planId} and role <> 'planner'`;
 await pg()`update afterword.plans set release_state = 'none', released_at = null where id = ${planId}`;
 
 const browser = await chromium.launch({

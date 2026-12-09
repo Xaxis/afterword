@@ -253,8 +253,9 @@ Overlook's cookieless script on public pages only (`apps/web/src/components/Visi
   browser that has, or a passkey, still works.
 - **One person can release a plan** when nobody else could confirm: no document is asked for, and
   the doubled wait is the only check. Research 03 asked for a death certificate or obituary.
-- **Helpers can report and confirm,** and newcomers can confirm at once. Research 03 kept this for
-  trusted contacts added more than 30 days ago. Two helpers together can release a plan.
+- **Helpers can report and confirm,** where research 03 kept confirming for trusted contacts. Only
+  someone in the circle for at least 30 days may confirm (`canConfirm`, release.ts), but two
+  long-standing helpers together can still release a plan.
 - **Warnings are email only,** with no text, call or letter. Reminders stop 6 days after the
   confirmation (or after the report, when nobody could confirm), so with a 14- or 30-day wait, or
   a doubled one, a release can come a week or more after the last email.
