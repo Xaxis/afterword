@@ -14,7 +14,14 @@ import {
   removeMember,
   resendInvite,
 } from "@/server/plan/circle";
-import { addItem, removeItem, restoreItem, setSkipped, updateItem } from "@/server/plan/items";
+import {
+  addItem,
+  checkItem,
+  removeItem,
+  restoreItem,
+  setSkipped,
+  updateItem,
+} from "@/server/plan/items";
 import { isNextSignal, messageFor, pagePlan } from "@/server/plan/page";
 
 export interface EntryState {
@@ -96,6 +103,20 @@ export async function removeEntry(form: FormData): Promise<void> {
   await removeItem(p, itemId);
   revalidatePath(`/plan/${planId}`, "layout");
   redirect(`/plan/${planId}/s/${kind?.section ?? ""}?removed=${itemId}`);
+}
+
+export async function checkEntry(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const itemId = str(form, "item");
+  const { p } = await pagePlan(planId);
+  try {
+    await checkItem(p, itemId, Number(str(form, "rev")));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/plan/${planId}/e/${itemId}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`/plan/${planId}/e/${itemId}?checked=1`);
 }
 
 export async function restoreEntry(form: FormData): Promise<void> {

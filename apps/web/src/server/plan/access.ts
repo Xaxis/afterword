@@ -105,8 +105,10 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
   const isPlanner = member.role === "planner";
   const name = unseal(key, plan.name_sealed, planNameAad(plan.id));
   let stopped: "report" | "incapacity" | null = null;
-  if (isPlanner) {
-    // The planner being here is what "they're still with us" looks like to the release rules.
+  // The planner being here is what "they're still with us" looks like to the release rules. Only
+  // their own visit counts: an assistant answering whoever holds their Claude or ChatGPT account
+  // must never stop a release.
+  if (isPlanner && actor.via === "site") {
     await pg()`update afterword.plans set planner_seen_at = now() where id = ${plan.id}
                and (planner_seen_at is null or planner_seen_at < now() - interval '10 minutes')`;
     if (plan.release_state !== "death") {

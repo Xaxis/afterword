@@ -175,7 +175,10 @@ export async function addItem(
       select id from afterword.items
       where plan_id = ${p.plan.id} and kind = ${kind.key} and deleted_at is null limit 1`;
     if (had) {
-      return { item: await updateItem(p, had.id, { values: input.values }), warnings };
+      return {
+        item: await updateItem(p, had.id, { values: input.values, status: input.status }),
+        warnings,
+      };
     }
   }
   let sharing: SharingT = kind.sharing;
@@ -208,11 +211,20 @@ export async function addItem(
   return { item: await getItem(p, id), warnings };
 }
 
-/** Changes an entry's values (merged over what's there), and, for the planner, its sharing. */
+/**
+ * Changes an entry's values (merged over what's there), and, for the planner, its sharing. A
+ * change on the site marks the entry checked; one from an assistant marks it "needs checking".
+ */
 export async function updateItem(
   p: OpenPlan,
   id: string,
-  input: { values?: Record<string, unknown>; sharing?: unknown; rev?: number; replace?: boolean },
+  input: {
+    values?: Record<string, unknown>;
+    sharing?: unknown;
+    rev?: number;
+    replace?: boolean;
+    status?: "done" | "draft";
+  },
 ): Promise<Item> {
   requireNotReleased(p);
   const item = await getItem(p, id);
@@ -267,7 +279,7 @@ export async function updateItem(
       update afterword.items set
         title_sealed = ${seal(p.key, title, titleAad(id))},
         data_sealed = ${seal(p.key, JSON.stringify(values), dataAad(id))},
-        sharing = ${tx.json(sharing)}, status = 'done',
+        sharing = ${tx.json(sharing)}, status = ${input.status ?? "done"},
         updated_by = ${p.actor.id}, updated_at = now(), rev = rev + 1
       where id = ${id} and plan_id = ${p.plan.id} and rev = ${item.rev} and deleted_at is null`;
     if (r.count) {
@@ -297,6 +309,41 @@ export async function updateItem(
     );
   }
   return getItem(p, id);
+}
+
+/**
+ * A person looked at an entry that needs checking (read from a note, or added by an assistant)
+ * and says it's right. Only a person on the site can: an assistant never checks its own work.
+ */
+export async function checkItem(p: OpenPlan, id: string, rev: number): Promise<void> {
+  requireNotReleased(p);
+  if (p.actor.via !== "site") {
+    throw new AppError(403, "person_only", "Only a person checks an entry, on Afterword's site.");
+  }
+  const item = await getItem(p, id);
+  if (!item.canEdit)
+    throw new AppError(403, "read_only", "You can read this entry but not change it.");
+  if (item.status !== "draft") return;
+  await pg().begin(async (tx) => {
+    const r = await tx`
+      update afterword.items set status = 'done', updated_by = ${p.actor.id}, updated_at = now(),
+        rev = rev + 1
+      where id = ${id} and plan_id = ${p.plan.id} and rev = ${rev} and status = 'draft'
+        and deleted_at is null`;
+    if (!r.count) {
+      throw new AppError(
+        409,
+        "changed",
+        "Someone changed this entry while you had it open. Please look at it again.",
+      );
+    }
+    await logEvent(
+      p.actor,
+      { planId: p.plan.id, action: "item.checked", target: id, detail: { kind: item.kind.key } },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+  });
 }
 
 /** Marks an entry removed; it can be brought back for 30 days. */

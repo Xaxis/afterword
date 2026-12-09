@@ -507,5 +507,13 @@ export async function actorNames(p: OpenPlan): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   for (const m of rows)
     out.set(`user:${m.user_id}`, m.id === p.member.id ? "you" : memberName(p.key, m));
+  // An assistant acts for one person: "Claude, for Sarah", or just "Claude" when it's yours.
+  const grants = await pg()<{ id: string; label: string; user_id: string }[]>`
+    select id, label, user_id from afterword.oauth_grants
+    where user_id = any(${rows.map((m) => m.user_id!)})`;
+  for (const g of grants) {
+    const whose = out.get(`user:${g.user_id}`);
+    out.set(`grant:${g.id}`, whose === "you" || !whose ? g.label : `${g.label}, for ${whose}`);
+  }
   return out;
 }

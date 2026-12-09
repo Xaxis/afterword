@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Page } from "@/components/Page";
 import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
-import { countKinds, skippedKinds } from "@/server/plan/items";
+import { countKinds, listItems, skippedKinds } from "@/server/plan/items";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { waitingReport } from "@/server/plan/release";
@@ -17,12 +17,13 @@ export const metadata: Metadata = { title: "Contents" };
 export default async function Contents({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { p } = await pagePlan(id);
-  const [counts, skipped, members, waiting, toCheck] = await Promise.all([
+  const [counts, skipped, members, waiting, toCheck, drafts] = await Promise.all([
     countKinds(p),
     skippedKinds(p),
     listMembers(p),
     p.isPlanner ? null : waitingReport(p),
     notesWaiting(p),
+    listItems(p, { includeDrafts: true }).then((all) => all.filter((i) => i.status === "draft")),
   ]);
   const tally = { counts, skipped };
   const prog = progress(tally);
@@ -90,6 +91,28 @@ export default async function Contents({ params }: { params: Promise<{ id: strin
 
       {canWrite ? (
         <div className="mb-12">
+          {drafts.length ? (
+            <div className="inset mb-4 font-sans">
+              <p className="text-[1.1875rem]">
+                {drafts.length === 1
+                  ? "One entry needs checking:"
+                  : `${drafts.length} entries need checking:`}
+              </p>
+              <ul className="mt-2 list-none p-0">
+                {drafts.slice(0, 8).map((d) => (
+                  <li key={d.id} className="py-1 text-[1.125rem]">
+                    <Link href={`/plan/${id}/e/${d.id}`}>{d.title}</Link>
+                    <span className="text-ink-soft">, {d.kind.label.toLowerCase()}</span>
+                  </li>
+                ))}
+              </ul>
+              {drafts.length > 8 ? (
+                <p className="mt-2 text-ink-soft">
+                  And {drafts.length - 8} more, marked in their chapters.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {toCheck ? (
             <p className="inset mb-4 font-sans text-[1.1875rem]">
               <Link href={`/plan/${id}/notes`}>

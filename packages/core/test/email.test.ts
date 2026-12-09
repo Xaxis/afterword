@@ -1,5 +1,5 @@
 /**
- * The hostile corpus for email (ADR-0008, research recommendation D7): words a reader never sees
+ * The hostile corpus for email (from Overhead, UPSTREAM.md): words a reader never sees
  * never reach the text Afterword reads, and the trust gate holds back what it should.
  */
 import { describe, expect, it } from "vitest";
@@ -97,6 +97,37 @@ describe("the text of an email, as a person would see it", () => {
   it("keeps the text of a pre block as laid out", () => {
     expect(cleanEmail("<pre>Fare    18.40\nTip      3.00</pre>", null).text).toBe(
       "Fare 18.40\nTip 3.00",
+    );
+  });
+});
+
+describe("who Afterword reads mail from", () => {
+  const good = {
+    from: "Ann Lee <Ann@Example.com>",
+    senders: ["ann@example.com"],
+    spf: "pass",
+    dkim: "pass",
+    dmarc: "gray",
+  } as const;
+
+  it("reads a signed email from a listed sender, even when DMARC is only gray (Gmail)", () => {
+    expect(bareAddress(" Ann Lee <Ann@Example.COM> ")).toBe("ann@example.com");
+    expect(trustGate(good)).toEqual({ ok: true, reasons: [] });
+  });
+
+  it("holds an email from anyone else, or one its domain didn't sign", () => {
+    expect(trustGate({ ...good, from: "ann@example.co" }).ok).toBe(false);
+    expect(trustGate({ ...good, dkim: "gray" }).reasons).toEqual([
+      "It isn't signed by the sender's domain (DKIM didn't pass).",
+    ]);
+    expect(trustGate({ ...good, dkim: "fail" }).ok).toBe(false);
+  });
+
+  it("holds an email whose SPF or DMARC failed, even from a listed, signed sender", () => {
+    expect(trustGate({ ...good, spf: "fail" }).ok).toBe(false);
+    expect(trustGate({ ...good, dmarc: "fail" }).ok).toBe(false);
+    expect(trustGate({ ...good, senders: [] }).reasons[0]).toBe(
+      "ann@example.com isn't on your list of senders.",
     );
   });
 });

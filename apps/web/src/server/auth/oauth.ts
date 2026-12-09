@@ -357,6 +357,18 @@ export async function approve(
     target: id,
     detail: { client: r.client.id, label, scopes: chosen, to: new URL(r.redirectUri).host },
   });
+  // Someone with a moment at an unlocked computer could connect an assistant; the mail says so.
+  await sendQuietly(
+    noticeMail(
+      user.email,
+      `${label} was connected to your plans`,
+      [
+        `${label} can now read your plans in Afterword${chosen.includes("write") ? ', and add and change things, which wait as "needs checking" until you look at them' : ""}.`,
+        `If you didn't do this, open Afterword, choose Settings, and under "Claude and ChatGPT" choose Disconnect.`,
+      ],
+      `oauth-approved:${id}`,
+    ),
+  );
   return withParams(r.redirectUri, { code, state: r.state });
 }
 

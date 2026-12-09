@@ -303,7 +303,7 @@ export function bareAddress(s: string): string {
 export type Gate = { ok: boolean; reasons: string[] };
 
 /**
- * Whether Afterword reads an email (ADR-0008): its sender is on the plan's list, its DKIM
+ * Whether Afterword reads an email: its sender is on the plan's list, its DKIM
  * signature passed (signed by the From domain), and neither SPF nor DMARC failed. DMARC needn't
  * pass: Gmail's policy is "none", which reads as gray. Anything else waits for the planner.
  */

@@ -5,12 +5,13 @@ import { BackLink } from "@/components/BackLink";
 import { KindNotes } from "@/components/KindNotes";
 import { LocalTime } from "@/components/LocalTime";
 import { Page } from "@/components/Page";
+import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { firstName } from "@/server/plan/access";
 import { actorNames, memberNames } from "@/server/plan/circle";
 import { getItem } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
-import { removeEntry } from "../../actions";
+import { checkEntry, removeEntry } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Entry" };
@@ -27,7 +28,13 @@ export default async function Entry({
   searchParams,
 }: {
   params: Promise<{ id: string; item: string }>;
-  searchParams: Promise<{ saved?: string; shared?: string; restored?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    shared?: string;
+    restored?: string;
+    checked?: string;
+    problem?: string;
+  }>;
 }) {
   const { id, item: itemId } = await params;
   const sp = await searchParams;
@@ -45,6 +52,7 @@ export default async function Entry({
   const writing =
     item.kind.key === "letter" || item.kind.key === "values" || item.kind.key === "story";
   const updatedBy = item.updatedBy ? (actors.get(item.updatedBy) ?? null) : null;
+  const draftBy = item.updatedBy ? (actors.get(item.updatedBy) ?? null) : null;
   const addedBy =
     item.createdBy && item.createdBy !== item.updatedBy
       ? (actors.get(item.createdBy) ?? null)
@@ -53,9 +61,16 @@ export default async function Entry({
   return (
     <Page>
       <BackLink href={`/plan/${id}/s/${section.key}#k-${item.kind.key}`}>{section.title}</BackLink>
-      {sp.saved || sp.shared || sp.restored ? (
+      {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
+      {sp.saved || sp.shared || sp.restored || sp.checked ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
-          {sp.shared ? "Who sees this is changed." : sp.restored ? "It's back." : "Saved."}{" "}
+          {sp.shared
+            ? "Who sees this is changed."
+            : sp.restored
+              ? "It's back."
+              : sp.checked
+                ? "Thank you. It's checked."
+                : "Saved."}{" "}
           <span className="text-ink-soft">
             <LocalTime iso={new Date().toISOString()} />
           </span>
@@ -66,9 +81,25 @@ export default async function Entry({
       <hr className="chapter-rule mb-8" />
 
       {item.status === "draft" ? (
-        <div className="problem mb-8 font-sans">
-          <h2 className="font-serif">This needs checking</h2>
-          <p>It was read from a photo or added by an assistant. Please check it, then save it.</p>
+        <div className="inset mb-8 font-sans">
+          <h2 className="text-h3 mb-2 font-serif">This needs checking</h2>
+          <p className="mb-4">
+            {draftBy
+              ? `${draftBy === "you" ? "You" : draftBy} ${item.createdBy === item.updatedBy ? "added" : "changed"} this, and nobody has checked it yet.`
+              : "It was read from a note, and nobody has checked it yet."}{" "}
+            Please read it below. If it's right, say so; if not, change it.
+          </p>
+          {item.canEdit && p.state !== "death" ? (
+            <form action={checkEntry} className="flex flex-wrap items-center gap-6">
+              <input type="hidden" name="plan" value={id} />
+              <input type="hidden" name="item" value={item.id} />
+              <input type="hidden" name="rev" value={item.rev} />
+              <Submit busy="Saving…">It's right</Submit>
+              <Link href={`/plan/${id}/e/${item.id}/edit`} className="font-semibold">
+                Change something
+              </Link>
+            </form>
+          ) : null}
         </div>
       ) : null}
 
