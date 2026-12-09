@@ -14,7 +14,9 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
   "Set up this device"). A passkey added in a code sign-in from a new place waits before working,
   and the person is mailed.
 - signout: `POST /api/auth/signout`; Settings also signs out one device or everywhere else.
-- settings: name, how pages look (light/dark/device), devices (this one plus the 5 latest, then
+- settings: name, how pages look (size of the writing: Regular, Larger 112.5%, Largest 125%,
+  kept in the `aw_text` cookie and set on the root, which scales everything since all sizes are
+  rem; light/dark/device in `aw_pages`), devices (this one plus the 5 latest, then
   "And N more"), connected assistants with Disconnect, and the optional own AI key (Anthropic or
   OpenAI), checked with one request before it's sealed.
 - fresh sign-in: guarded actions (own key, circle changes, notes by email, connecting an assistant)
@@ -43,12 +45,15 @@ curl -s -b $J -c $J -X POST localhost:$PORT/api/auth/verify -H "origin: http://l
 curl -s -b $J -o /dev/null -w '%{http_code}\n' localhost:$PORT/settings
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/flow-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/notes-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/comfort-check.ts $PORT
 ```
 
 Proves it when: the code call answers `{"sent":true}`; verify answers 200 and sets the session
 cookie; `/settings` then answers 200 with the jar (307 to `/signin` without it); flow-check signs
 a new person up through the real form; notes-check's last step opens Settings' own-key section and
-sees a short key refused inside it ("That doesn't look like a whole key.").
+sees a short key refused inside it ("That doesn't look like a whole key."); comfort-check prints
+`comfort check passed` (Largest makes the root 20px on every page with nothing scrolling sideways
+at 390px, then back to Regular).
 
 ## Gotchas
 

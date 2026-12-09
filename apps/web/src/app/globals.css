@@ -94,6 +94,13 @@
 }
 
 @layer base {
+  /* Settings, "Size of the writing": everything is sized in rem, so the root scales it all. */
+  :root[data-text="larger"] {
+    font-size: 112.5%;
+  }
+  :root[data-text="largest"] {
+    font-size: 125%;
+  }
   html {
     background: var(--paper);
     color: var(--ink);

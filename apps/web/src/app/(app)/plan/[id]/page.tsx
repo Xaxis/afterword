@@ -22,7 +22,7 @@ export default async function Contents({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ joined?: string; takenback?: string; problem?: string }>;
+  searchParams: Promise<{ joined?: string; takenback?: string; problem?: string; rest?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -76,6 +76,12 @@ export default async function Contents({
           Welcome. You're in {owner}'s circle now, as a {ROLE_NAME[p.role].toLowerCase()}
           {p.member.executor ? " and executor" : ""}. Below is what {owner} has shared with you so
           far; it grows as they add to it.
+        </p>
+      ) : null}
+      {sp.rest && p.isPlanner ? (
+        <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
+          That's plenty for today. Everything you wrote is saved.
+          {prog.next ? ` Next time, we'll pick up at ${prog.next.plural.toLowerCase()}.` : ""}
         </p>
       ) : null}
       {sp.takenback ? (

@@ -38,6 +38,18 @@ export async function savePages(form: FormData): Promise<void> {
   } else {
     jar.delete("aw_pages");
   }
+  const text = String(form.get("text") ?? "");
+  if (text === "larger" || text === "largest") {
+    jar.set("aw_text", text, {
+      path: "/",
+      maxAge: 400 * 86_400,
+      sameSite: "lax",
+      secure: true,
+      httpOnly: true,
+    });
+  } else {
+    jar.delete("aw_text");
+  }
   back("pages=1");
 }
 

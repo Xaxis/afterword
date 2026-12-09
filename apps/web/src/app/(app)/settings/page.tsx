@@ -44,7 +44,9 @@ export default async function Settings({
     ...sessions.filter((s) => s.id === v.session.id),
     ...sessions.filter((s) => s.id !== v.session.id).sort((a, b) => +b.seen_at - +a.seen_at),
   ].slice(0, 6);
-  const pages = (await cookies()).get("aw_pages")?.value ?? "device";
+  const jar = await cookies();
+  const pages = jar.get("aw_pages")?.value ?? "device";
+  const text = jar.get("aw_text")?.value ?? "regular";
   const now = new Date();
 
   return (
@@ -86,8 +88,21 @@ export default async function Settings({
           How pages look
         </h2>
         <form action={savePages}>
+          <fieldset className="mb-6">
+            <legend className="label">Size of the writing</legend>
+            {[
+              ["regular", "Regular"],
+              ["larger", "Larger"],
+              ["largest", "Largest"],
+            ].map(([v2, label]) => (
+              <label key={v2} className="choice">
+                <input type="radio" name="text" value={v2} defaultChecked={text === v2} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
           <fieldset className="mb-4">
-            <legend className="sr-only">Light or dark pages</legend>
+            <legend className="label">Light or dark</legend>
             {[
               ["device", "Follow this device's setting"],
               ["light", "Light pages, dark writing"],
@@ -107,8 +122,8 @@ export default async function Settings({
           ) : null}
         </form>
         <p className="note mt-4">
-          To make writing bigger, hold the Control key (or Command on a Mac) and press the plus key.
-          On a phone or tablet, use its text size setting.
+          This is remembered on this device. To make writing bigger still, hold the Control key (or
+          Command on a Mac) and press the plus key; on a phone or tablet, use its text size setting.
         </p>
       </section>
 

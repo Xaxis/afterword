@@ -11,8 +11,9 @@ entry now and who receives it later.
 - contents (`/plan/[id]`): progress through the essentials in words, "Carry on" to the next
   missing one, entries that need checking (added by an assistant or from a note) with links,
   notes waiting, the circle, and a report waiting (for helpers).
-- next: the guided start, one question per essential ("Do you have a bank account?"), with
-  "I don't have one" (skip).
+- next: the guided start, one question per essential ("Do you have a bank account?"), with "This
+  doesn't apply to me", "Come back to this later" and "Stop for today" (back to the contents:
+  "That's plenty for today... Next time, we'll pick up at ..."). Planner only.
 - chapter (`s/[section]`), add (`add/[kind]`), entry (`e/[item]`), edit, share: entries by kind;
   fields from the taxonomy (packages/core/src/taxonomy.ts); secrets refused before saving
   (`findSecrets`); sharing (now: me, helpers or circle; after: circle, executor, chosen people or

@@ -98,9 +98,12 @@ export default async function Next({
         </form>
         <Link
           href={`/plan/${id}/next?after=${next.key}`}
-          className="font-sans text-[1.125rem] font-semibold"
+          className="tap font-sans text-[1.125rem] font-semibold"
         >
           Come back to this later
+        </Link>
+        <Link href={`/plan/${id}?rest=1`} className="tap font-sans text-[1.125rem] font-semibold">
+          Stop for today
         </Link>
       </div>
     </Page>

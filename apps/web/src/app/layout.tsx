@@ -47,11 +47,18 @@ async function pages(): Promise<"light" | "dark" | undefined> {
   return v === "light" || v === "dark" ? v : undefined;
 }
 
+/** "Larger" or "Largest" writing, chosen in Settings; every size on the site is in rem. */
+async function writing(): Promise<"larger" | "largest" | undefined> {
+  const v = (await cookies()).get("aw_text")?.value;
+  return v === "larger" || v === "largest" ? v : undefined;
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       data-pages={await pages()}
+      data-text={await writing()}
       className={`${literata.variable} ${atkinson.variable} ${mono.variable}`}
     >
       <body>
