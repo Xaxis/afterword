@@ -133,7 +133,7 @@ describe("passing a plan on", () => {
     const p = await open(mom, planId);
     await addItem(p, { kind: "letter", values: { to: "Jamie, my grandson", body: "Dear Jamie" } });
     const { death } = await preview(p);
-    expect(death.everyone.some((i) => i.label.includes("Burial"))).toBe(true);
+    expect(death.everyone.some((i) => i.label === "Funeral and service wishes")).toBe(true);
     // Money goes to the executor only, so it shows under Tom alone.
     expect(death.only).toHaveLength(1);
     expect(death.only[0]!.name).toBe("Tom");

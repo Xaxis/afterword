@@ -6,7 +6,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[64rem] flex-col gap-4 px-6 py-10 sm:px-12">
         <nav
           aria-label="About Afterword"
-          className="flex flex-wrap gap-x-6 gap-y-2 text-[1.0625rem] font-semibold"
+          className="taps flex flex-wrap gap-x-6 text-[1.0625rem] font-semibold"
         >
           <Link href="/how-it-works">How it works</Link>
           <Link href="/for-families">For families</Link>

@@ -15,16 +15,16 @@ export interface Finding {
 }
 
 const MESSAGES: Record<Secret, string> = {
-  ssn: "This looks like a full Social Security number. Please keep only the last four digits. Your family can find the rest on your card or tax papers.",
-  card: "This looks like a full card number. Please keep only the last four digits.",
-  seed: "This looks like a cryptocurrency recovery phrase. Anyone who sees it can take the money. Please write where the phrase is kept instead.",
+  ssn: "This looks like a full Social Security number. Keep only the last four digits. Your family can find the rest on your card or tax papers.",
+  card: "This looks like a full card number. Keep only the last four digits.",
+  seed: "This looks like a cryptocurrency recovery phrase. Anyone who sees it can take the money. Write where the phrase is kept instead.",
   password:
-    "This looks like a password. Afterword isn't the place for passwords. Please say where they are kept instead.",
-  pin: "This looks like a PIN or a code. Please say where it is kept instead.",
+    "This looks like a password. Afterword isn't the place for passwords. Say where they are kept instead.",
+  pin: "This looks like a PIN or a code. Say where it is kept instead.",
   answer:
-    "This looks like the answer to a security question. Anyone who knows it can get into your accounts. Please leave it out.",
+    "This looks like the answer to a security question. Anyone who knows it can get into your accounts. Leave it out.",
   backup:
-    "These look like backup codes for signing in. Please keep them on paper somewhere safe, and say here where they are.",
+    "These look like backup codes for signing in. Keep them on paper somewhere safe, and say here where they are.",
 };
 
 /** Luhn check, for card numbers. */

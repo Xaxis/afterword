@@ -47,7 +47,11 @@ export async function requestCode(req: Request): Promise<Response> {
   if (input instanceof Response) return input;
   const email = parseEmail(input.email);
   if (!email) {
-    return refuse(400, "bad_email", "That doesn't look like an email address. Please check it.");
+    return refuse(
+      400,
+      "bad_email",
+      "That doesn't look like an email address. Check it and try again.",
+    );
   }
   const ip = ipPrefix(clientIp(req.headers));
   const device = knownDevice(req, email, new Date());
@@ -80,7 +84,7 @@ export async function requestCode(req: Request): Promise<Response> {
     return refuse(
       502,
       "mail_failed",
-      "We couldn't send the email just now. Please try again in a minute.",
+      "We couldn't send the email just now. Try again in a minute.",
     );
   }
   await logEvent(SIGNIN, { action: "auth.code_sent", detail: { email: maskEmail(email), ip } });
@@ -93,8 +97,7 @@ export async function verifyCode(req: Request): Promise<Response> {
   const email = parseEmail(input.email);
   if (!email) return refuse(400, "bad_email", "That doesn't look like an email address.");
   const code = parseCode(input.code);
-  if (!code)
-    return refuse(400, "bad_code", "The code is six numbers. Please check it and try again.");
+  if (!code) return refuse(400, "bad_code", "The code is six numbers. Check it and try again.");
   const ip = ipPrefix(clientIp(req.headers));
   const now = new Date();
   const device = knownDevice(req, email, now);
@@ -114,7 +117,7 @@ export async function verifyCode(req: Request): Promise<Response> {
     return refuse(
       410,
       "no_code",
-      "That code has run out or was already used. Codes last 30 minutes. Please ask for a new one.",
+      "That code has run out or was already used. Codes last 30 minutes. Ask for a new one.",
     );
   }
   if (checked.kind === "wrong") {
@@ -123,12 +126,12 @@ export async function verifyCode(req: Request): Promise<Response> {
       detail: { email: maskEmail(email), ip, left: checked.triesLeft },
     });
     if (checked.triesLeft === 0) {
-      return refuse(410, "used_up", "That code has had too many tries. Please ask for a new one.");
+      return refuse(410, "used_up", "That code has had too many tries. Ask for a new one.");
     }
     return refuse(
       400,
       "wrong_code",
-      `That code isn't right. Please check the newest email from Afterword. ${checked.triesLeft === 1 ? "1 try" : `${checked.triesLeft} tries`} left.`,
+      `That code isn't right. Check the newest email from Afterword. ${checked.triesLeft === 1 ? "1 try" : `${checked.triesLeft} tries`} left.`,
       { tries_left: checked.triesLeft },
     );
   }

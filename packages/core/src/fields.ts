@@ -55,12 +55,11 @@ export function cleanValue(
     case "date":
     case "money":
     case "number":
-      if (v.length > MAX.text)
-        return { ok: false, error: `Please keep this under ${MAX.text} letters.` };
+      if (v.length > MAX.text) return { ok: false, error: `Keep this under ${MAX.text} letters.` };
       return { ok: true, value: v.replace(/\s+/g, " ") };
     case "long":
       if (v.length > MAX.long)
-        return { ok: false, error: "That's longer than this box holds. Please split it in two." };
+        return { ok: false, error: "That's longer than this box holds. Split it in two." };
       return { ok: true, value: v };
     case "email":
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
@@ -76,7 +75,7 @@ export function cleanValue(
       };
     case "last4": {
       const four = lastFour(v);
-      if (!four) return { ok: false, error: "Please type at least the last four numbers." };
+      if (!four) return { ok: false, error: "Type at least the last four numbers." };
       return { ok: true, value: four };
     }
   }

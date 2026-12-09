@@ -15,7 +15,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         </Link>
         <nav
           aria-label="Main"
-          className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[1.125rem] font-semibold"
+          className="taps flex flex-wrap items-center gap-x-5 text-[1.125rem] font-semibold"
         >
           {signedIn ? (
             <>

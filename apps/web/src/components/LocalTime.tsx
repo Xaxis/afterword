@@ -18,5 +18,12 @@ export function LocalTime({ iso, as = "time" }: { iso: string; as?: "time" | "da
       .replace("PM", "p.m.");
     setText(as === "time" ? time : as === "date" ? date : `${date} at ${time}`);
   }, [iso, as]);
-  return <time dateTime={iso}>{text ?? new Date(iso).toISOString().slice(0, 10)}</time>;
+  // Before the page knows the reader's time zone: the date in words, as the server sees it.
+  const fallback = new Date(iso).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  return <time dateTime={iso}>{text ?? fallback}</time>;
 }

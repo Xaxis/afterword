@@ -24,7 +24,7 @@ export function AddPapers({ planId, itemId }: { planId: string; itemId: string }
       .getAll("files")
       .filter((f): f is File => f instanceof File && f.size > 0);
     if (!files.length) {
-      setProblem("Please take a photo or choose a file first.");
+      setProblem("Take a photo or choose a file first.");
       return;
     }
     for (const [i, raw] of files.entries()) {

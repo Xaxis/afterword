@@ -61,7 +61,7 @@ try {
   await page.getByLabel("Full legal name").fill("Dorothy May Fields");
   await page.getByLabel("Date of birth").fill("June 2, 1946");
   await page.getByRole("button", { name: /^Save/ }).click();
-  await expectText(page, "Saved your details");
+  await expectText(page, "Saved.");
   step("first question answered");
   await page.getByRole("link", { name: "Contents" }).click();
   await expectText(page, "1 of the 19 essentials are in place");

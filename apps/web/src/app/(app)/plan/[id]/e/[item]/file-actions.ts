@@ -16,8 +16,7 @@ export async function sendEntryFile(planId: string, itemId: string, form: FormDa
   try {
     const { p } = await pagePlan(planId);
     const file = form.get("file");
-    if (!(file instanceof File) || !file.size)
-      return { ok: false, message: "Please choose a file." };
+    if (!(file instanceof File) || !file.size) return { ok: false, message: "Choose a file." };
     await addEntryFile(p, itemId, {
       name: file.name,
       bytes: Buffer.from(await file.arrayBuffer()),

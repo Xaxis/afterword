@@ -76,7 +76,7 @@ export async function checkAnthropicKey(apiKey: string, model: string): Promise<
     if (e instanceof Anthropic.PermissionDeniedError)
       return "That key isn't allowed to use this model.";
     if (e instanceof Anthropic.APIError)
-      return `Anthropic answered with an error (${e.status}). Please try again.`;
-    return "We couldn't reach Anthropic. Please try again.";
+      return `Anthropic answered with an error (${e.status}). Try again.`;
+    return "We couldn't reach Anthropic. Try again.";
   }
 }

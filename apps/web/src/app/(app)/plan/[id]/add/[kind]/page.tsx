@@ -1,4 +1,4 @@
-import { kindOf, SECTIONS } from "@afterword/core";
+import { addWords, kindOf, SECTIONS } from "@afterword/core";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
@@ -16,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { kind } = await params;
   const k = kindOf(kind);
-  return { title: k ? `Add ${k.label.toLowerCase()}` : "Add" };
+  return { title: k ? (k.many ? addWords(k) : k.label) : "Add" };
 }
 
 export default async function Add({
@@ -40,9 +40,7 @@ export default async function Add({
         {guided ? "Contents" : section.title}
       </BackLink>
       <p className="running mb-1">{section.title}</p>
-      <h1 className="text-h1 mb-4">
-        {kind.many ? `Add a ${kind.label.toLowerCase()}` : kind.label}
-      </h1>
+      <h1 className="text-h1 mb-4">{kind.many ? addWords(kind) : kind.label}</h1>
       <p className="text-lead mb-10 font-serif">{kind.why}</p>
       <EntryForm
         planId={id}

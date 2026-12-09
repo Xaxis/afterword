@@ -22,6 +22,15 @@ const NOTES: Record<string, string> = {
   changed: "Saved.",
 };
 
+/** What each circle action says while it works. */
+const BUSY: Record<string, string> = {
+  approve: "Letting them in…",
+  decline: "Saying no…",
+  resend: "Sending it again…",
+  remove: "Removing…",
+  leave: "Leaving…",
+};
+
 function Act({
   planId,
   memberId,
@@ -40,7 +49,7 @@ function Act({
       <input type="hidden" name="plan" value={planId} />
       <input type="hidden" name="member" value={memberId} />
       <input type="hidden" name="what" value={what} />
-      <Submit kind={kind} busy="One moment…">
+      <Submit kind={kind} busy={BUSY[what] ?? "Saving…"}>
         {children}
       </Submit>
     </form>

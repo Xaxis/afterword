@@ -111,11 +111,11 @@ export default async function PrintPlan({
                           ))}
                       </dl>
                       {papers.get(i.id)?.length ? (
-                        <p className="mt-2 font-sans text-[0.95em]">
+                        <p className="mt-2 font-sans text-[1em]">
                           Kept with it in Afterword: {papers.get(i.id)!.join(", ")}
                         </p>
                       ) : null}
-                      <p className="mt-2 font-sans text-[0.95em] italic">{shared.after}</p>
+                      <p className="mt-2 font-sans text-[1em] italic">{shared.after}</p>
                     </div>
                   );
                 })}

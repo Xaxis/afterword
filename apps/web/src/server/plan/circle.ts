@@ -90,7 +90,7 @@ function requireFresh(fresh: boolean): void {
     throw new AppError(
       403,
       "not_fresh",
-      "To change who is in your circle, please sign in again first. It keeps your plan safe.",
+      "To change who is in your circle, sign in again first. It keeps your plan safe.",
     );
   }
 }
@@ -148,7 +148,7 @@ export async function invite(
   const email = parseEmail(input.email);
   if (!email) throw new AppError(400, "bad_email", "That doesn't look like an email address.");
   const name = input.name.trim().slice(0, 120);
-  if (!name) throw new AppError(400, "bad_name", "Please give their name.");
+  if (!name) throw new AppError(400, "bad_name", "Give their name.");
   if (input.role !== "helper" && input.role !== "trusted")
     throw new AppError(400, "bad_role", "Choose helper or trusted contact.");
   const limited = await take([
@@ -156,11 +156,7 @@ export async function invite(
     { name: "invite-email-d", who: email, limit: 5, windowSec: 86_400 },
   ]);
   if (!limited.ok)
-    throw new AppError(
-      429,
-      "slow_down",
-      "That's a lot of invitations at once. Please try again later.",
-    );
+    throw new AppError(429, "slow_down", "That's a lot of invitations at once. Try again later.");
   const [had] = await pg()<{ id: string }[]>`
     select id from afterword.members where plan_id = ${p.plan.id} and email = ${email} and removed_at is null`;
   if (had) throw new AppError(409, "already", `${name} is already in the circle, or invited.`);
@@ -272,7 +268,7 @@ export async function resendInvite(p: OpenPlan, fresh: boolean, memberId: string
     throw new AppError(
       429,
       "slow_down",
-      "We've sent this invitation a few times today. Please try tomorrow.",
+      "We've sent this invitation a few times today. Try tomorrow.",
     );
   const token = randomToken(32);
   await pg()`
@@ -369,7 +365,7 @@ async function announceHelper(
         heading: `${newcomer} is now a helper on ${planTitle(planName)}`,
         body: [
           `${newcomer} accepted an invitation to help with ${planTitle(planName)} on Afterword, and can now see and add to it.`,
-          `If that's a surprise, please check with ${firstName(planName)}.`,
+          `If that's a surprise, check with ${firstName(planName)}.`,
         ],
         action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
         key: `joined:${newcomerId}:${r.id}`,
@@ -428,13 +424,13 @@ export async function acceptInvitation(
   const inv = await readInvitation(token);
   if (!inv) throw new AppError(404, "not_found", "This invitation has been used, or taken back.");
   if (inv.expired) {
-    throw new AppError(410, "expired", "This invitation has run out. Please ask for a new one.");
+    throw new AppError(410, "expired", "This invitation has run out. Ask for a new one.");
   }
   if (inv.email !== user.email) {
     throw new AppError(
       403,
       "other_address",
-      `This invitation was sent to ${inv.email}. Please sign in with that address to accept it.`,
+      `This invitation was sent to ${inv.email}. Sign in with that address to accept it.`,
     );
   }
   const rows = await pg()`

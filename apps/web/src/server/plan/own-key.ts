@@ -69,7 +69,7 @@ export async function ownKeyShown(
 export async function setOwnKey(actor: Actor, userId: string, raw: unknown): Promise<void> {
   const parsed = OwnKeyInput.safeParse(raw);
   if (!parsed.success)
-    throw new AppError(400, "bad_key", parsed.error.issues[0]?.message ?? "Please check the key.");
+    throw new AppError(400, "bad_key", parsed.error.issues[0]?.message ?? "Check the key.");
   const { provider, apiKey } = parsed.data;
   const model = parsed.data.model || DEFAULT_MODEL[provider];
   const problem =

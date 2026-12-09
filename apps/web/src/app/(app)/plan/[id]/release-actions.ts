@@ -23,7 +23,7 @@ export async function tellAfterword(form: FormData): Promise<void> {
     const { p } = await pagePlan(planId, back);
     if (str(form, "understood") !== "yes") {
       redirect(
-        `${back}?problem=${encodeURIComponent("Please tick the box to say you understand what happens next.")}`,
+        `${back}?problem=${encodeURIComponent("Tick the box to say you understand what happens next.")}`,
       );
     }
     await makeReport(p, { kind: str(form, "kind"), note: str(form, "note") });

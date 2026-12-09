@@ -53,7 +53,7 @@ export default async function Contents({
       {p.stopped ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
           {p.stopped === "report"
-            ? "Someone told Afterword that something had happened to you. Because you're here, we've stopped it, and told your circle. Nothing was passed on."
+            ? "Someone told Afterword that you had died or could no longer manage. Because you're here, we've stopped it, and told your circle. Nothing was passed on."
             : "Welcome back. What was opened while you couldn't manage is private to you again, and we've told your circle."}
         </p>
       ) : null}
@@ -107,8 +107,13 @@ export default async function Contents({
           {owner} chose to open these to you while they can't manage their own affairs. When {owner}{" "}
           signs in again, they become private again.
         </p>
-      ) : p.role !== "trusted" ? (
+      ) : p.isPlanner ? (
         <p className="text-lead mb-8 font-serif">{progressWords(prog)}</p>
+      ) : p.role === "helper" ? (
+        <p className="text-lead mb-8 font-serif">
+          This is what {owner} has shared with you so far. Add what you know: {owner} decides who
+          sees it.
+        </p>
       ) : (
         <p className="text-lead mb-8 font-serif">
           {owner} has shared these with everyone in the circle. The rest of the plan stays private
@@ -116,10 +121,10 @@ export default async function Contents({
         </p>
       )}
 
-      {canWrite && prog.next ? (
+      {canWrite && p.isPlanner && prog.next ? (
         <div className="mb-12">
           <Link href={`/plan/${id}/next`} className="button">
-            {prog.done === 0 ? "Start with the first question" : "Carry on where you left off"}
+            {prog.done === 0 ? "Start with the first question" : "Pick up where you left off"}
           </Link>
           <p className="note mt-3">Next: {prog.next.plural.toLowerCase()}.</p>
         </div>
@@ -138,7 +143,9 @@ export default async function Contents({
                 {drafts.slice(0, 8).map((d) => (
                   <li key={d.id} className="py-1 text-[1.125rem]">
                     <Link href={`/plan/${id}/e/${d.id}`}>{d.title}</Link>
-                    <span className="text-ink-soft">, {d.kind.label.toLowerCase()}</span>
+                    {d.title === d.kind.label ? null : (
+                      <span className="text-ink-soft">, {d.kind.label.toLowerCase()}</span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -156,7 +163,7 @@ export default async function Contents({
               </Link>
             </p>
           ) : null}
-          <p className="font-sans text-[1.125rem] font-semibold">
+          <p className="taps font-sans text-[1.125rem] font-semibold">
             <Link href={`/plan/${id}/notes`}>
               Have notes already? Add them from a photo or an email
             </Link>
@@ -169,14 +176,17 @@ export default async function Contents({
       <ol className="mb-12 list-none p-0">
         {visibleRows.map((r) => {
           const n = SECTIONS.findIndex((s) => s.key === r.key) + 1;
-          const status =
-            p.role === "trusted"
+          // In words, and only what's true for this reader: someone who sees part of the plan gets
+          // a count of what they can see, never "not started" for what is only private.
+          const status = !p.isPlanner
+            ? r.entries
               ? `${r.entries} ${r.entries === 1 ? "entry" : "entries"}`
-              : r.essentialsDone === r.essentialsOf && r.essentialsOf > 0
-                ? "Written ✓"
-                : r.entries > 0 || r.essentialsDone > 0
-                  ? "Started"
-                  : "Not started";
+              : ""
+            : r.essentialsDone === r.essentialsOf && r.essentialsOf > 0
+              ? "Done"
+              : r.entries > 0 || r.essentialsDone > 0
+                ? "Started"
+                : "";
           return (
             <li key={r.key} className="border-b border-rule">
               <Link
@@ -184,18 +194,30 @@ export default async function Contents({
                 className="flex min-h-[3.5rem] items-baseline gap-3 py-3 text-ink no-underline hover:underline"
               >
                 <span className="w-7 shrink-0 font-serif text-ink-soft">{n}</span>
-                <span className="font-serif text-[1.3125rem]">{r.title}</span>
-                <span className="leader" aria-hidden="true" />
-                <span className="shrink-0 font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                  {status}
+                <span className="min-w-0 flex-1 font-serif text-[1.3125rem] sm:flex-none">
+                  {r.title}
+                  {/* On a phone the status goes under the title, so a long title can wrap. */}
+                  {status ? (
+                    <span className="block font-sans text-[1.0625rem] font-semibold text-ink-soft sm:hidden">
+                      {status}
+                    </span>
+                  ) : null}
                 </span>
+                {status ? (
+                  <>
+                    <span className="leader hidden sm:block" aria-hidden="true" />
+                    <span className="hidden shrink-0 font-sans text-[1.0625rem] font-semibold text-ink-soft sm:inline">
+                      {status}
+                    </span>
+                  </>
+                ) : null}
               </Link>
             </li>
           );
         })}
       </ol>
 
-      {p.role !== "trusted" ? (
+      {p.isPlanner ? (
         <section aria-labelledby="essentials" className="mb-12">
           <h2 id="essentials" className="text-h2 mb-2">
             The essentials
@@ -203,14 +225,14 @@ export default async function Contents({
           <p className="note mb-4">
             If someone only does a little, these are what families say they needed most.
           </p>
-          <ul className="list-none columns-1 gap-8 p-0 sm:columns-2">
+          <ul className="taps list-none columns-1 gap-8 p-0 sm:columns-2">
             {ess.map((e) => (
               <li key={e.kind.key} className="mb-2 break-inside-avoid font-sans text-[1.125rem]">
                 <Link href={`/plan/${id}/s/${e.kind.section}#k-${e.kind.key}`} className="text-ink">
                   {e.kind.plural}
                 </Link>
                 <span className="text-ink-soft">
-                  {e.state === "done" ? " ✓" : e.state === "skipped" ? ", doesn't apply" : ""}
+                  {e.state === "done" ? ", done" : e.state === "skipped" ? ", doesn't apply" : ""}
                 </span>
               </li>
             ))}
@@ -242,7 +264,7 @@ export default async function Contents({
             </li>
           ))}
         </ul>
-        <Link href={`/plan/${id}/circle`} className="font-sans text-[1.125rem] font-semibold">
+        <Link href={`/plan/${id}/circle`} className="tap font-sans text-[1.125rem] font-semibold">
           {p.isPlanner ? "See or change your circle" : "See the circle"}
         </Link>
       </section>
@@ -251,7 +273,7 @@ export default async function Contents({
         <h2 id="more" className="text-h2 mb-3">
           Also
         </h2>
-        <ul className="list-none space-y-3 p-0 font-sans text-[1.125rem] font-semibold">
+        <ul className="taps list-none space-y-1 p-0 font-sans text-[1.125rem] font-semibold">
           <li>
             <Link href={`/plan/${id}/print`}>Print the plan, or save it as a PDF</Link>
           </li>
@@ -275,7 +297,7 @@ export default async function Contents({
           {!p.isPlanner && p.state !== "death" && !waiting ? (
             <li>
               <Link href={`/plan/${id}/report`}>
-                Let Afterword know something has happened to {owner}
+                Tell Afterword that {owner} has died or can no longer manage
               </Link>
             </li>
           ) : null}

@@ -52,7 +52,7 @@ export default async function DeletePlan({
         </form>
       ) : (
         <>
-          <p className="mb-6">To keep your plan safe, please sign in again first.</p>
+          <p className="mb-6">To keep your plan safe, sign in again first.</p>
           <Link
             href={`/signin?again=1&next=${encodeURIComponent(`/plan/${id}/delete`)}`}
             className="button button-secondary"

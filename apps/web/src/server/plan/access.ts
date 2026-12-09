@@ -222,7 +222,7 @@ export function requireNotReleased(p: OpenPlan): void {
 export async function renamePlan(p: OpenPlan, name: string): Promise<void> {
   requirePlanner(p);
   const clean = name.trim().slice(0, 120);
-  if (!clean) throw new AppError(400, "bad_name", "Please give a name.");
+  if (!clean) throw new AppError(400, "bad_name", "Give a name.");
   await pg()`update afterword.plans set name_sealed = ${seal(p.key, clean, planNameAad(p.plan.id))}
              where id = ${p.plan.id}`;
   await pg()`update afterword.members set name_sealed = ${seal(p.key, clean, memberNameAad(p.member))}

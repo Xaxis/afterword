@@ -65,7 +65,7 @@ export default async function InvitePage({
         {inv.expired ? (
           <div className="problem">
             <h2>This invitation has run out</h2>
-            <p>Invitations last 14 days. Please ask {owner} to send a new one.</p>
+            <p>Invitations last 14 days. Ask {owner} to send a new one.</p>
           </div>
         ) : right ? (
           <form action={accept}>
@@ -76,7 +76,7 @@ export default async function InvitePage({
           <div className="inset">
             <p className="mb-4">
               This invitation was sent to <strong>{inv.email}</strong>, but you're signed in as{" "}
-              <strong>{viewer.user.email}</strong>. Please sign out, then sign in with {inv.email}.
+              <strong>{viewer.user.email}</strong>. Sign out, then sign in with {inv.email}.
             </p>
             <form action="/api/auth/signout" method="post">
               <button type="submit" className="button button-secondary">

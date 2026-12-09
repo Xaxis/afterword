@@ -79,8 +79,7 @@ export function sections(t: Tally): SectionState[] {
 
 /** "3 of 16", said the way a person would. */
 export function progressWords(p: Pick<Progress, "done" | "of">): string {
-  if (p.done === 0) return "Nothing yet. That's fine: one thing at a time.";
-  if (p.done === p.of) return "Every essential is in place.";
-  const left = p.of - p.done;
-  return `${p.done} of the ${p.of} essentials are in place. ${left === 1 ? "One to go." : `${left} to go.`}`;
+  if (p.done === 0) return "Start with one thing. You can stop whenever you like and pick up here.";
+  if (p.done === p.of) return "Every essential is in place. Your family will know where to start.";
+  return `${p.done} of the ${p.of} essentials are in place.`;
 }

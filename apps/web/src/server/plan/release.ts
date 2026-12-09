@@ -175,7 +175,7 @@ export async function makeReport(
   if (p.isPlanner)
     throw new AppError(400, "planner", "This is for the people around a plan, not its planner.");
   const kind = input.kind === "death" || input.kind === "incapacity" ? input.kind : null;
-  if (!kind) throw new AppError(400, "bad_kind", "Please choose what has happened.");
+  if (!kind) throw new AppError(400, "bad_kind", "Choose what has happened.");
   if (p.state === "death") throw new AppError(409, "kept", "This plan has already been passed on.");
   if (p.state === "incapacity" && kind === "incapacity") {
     throw new AppError(
@@ -239,7 +239,7 @@ export async function makeReport(
         subject: `${reporter} has told Afterword that ${planner} ${what}`,
         heading: `${reporter} has told Afterword that ${planner} ${what}`,
         body: [
-          `Before anything in ${planTitle(p.name)} is passed on, a second person needs to confirm it. If you can, please open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`,
+          `Before anything in ${planTitle(p.name)} is passed on, a second person needs to confirm it. If you can, open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`,
           `We have emailed ${planner}. If ${planner} signs in, it stops at once.`,
         ],
         action: {
@@ -418,10 +418,10 @@ export async function setWait(p: OpenPlan, fresh: boolean, days: number): Promis
     throw new AppError(
       403,
       "not_fresh",
-      "To change this, please sign in again first. It keeps your plan safe.",
+      "To change this, sign in again first. It keeps your plan safe.",
     );
   if (!WAITS.includes(days as (typeof WAITS)[number]))
-    throw new AppError(400, "bad_wait", "Please choose one of the waits shown.");
+    throw new AppError(400, "bad_wait", "Choose one of the waits shown.");
   await pg()`update afterword.plans set wait_days = ${days} where id = ${p.plan.id}`;
   await logEvent(p.actor, { planId: p.plan.id, action: "release.wait_changed", detail: { days } });
 }
@@ -444,6 +444,9 @@ export interface PreviewItem {
  * to change: once for what everyone gets, then what's only for one person, then what reaches nobody
  * (a letter to someone outside the circle, say).
  */
+/** "Bank account: First Federal", or just "Will" when the entry is called by its kind. */
+const named = (label: string, title: string) => (title === label ? label : `${label}: ${title}`);
+
 export async function preview(
   p: OpenPlan,
 ): Promise<{ people: number; death: Received; incapacity: Received }> {
@@ -460,7 +463,7 @@ export async function preview(
     id: i.id,
     sharing: i.sharing,
     // An entry nobody has checked yet is passed on too, so the planner sees it named as such.
-    label: `${kindOf(i.kind)?.label ?? i.kind}: ${unseal(p.key, i.title_sealed, `item:${i.id}:title`)}${i.status === "draft" ? " (not yet checked)" : ""}`,
+    label: `${named(kindOf(i.kind)?.label ?? i.kind, unseal(p.key, i.title_sealed, `item:${i.id}:title`))}${i.status === "draft" ? " (not yet checked)" : ""}`,
   }));
   const strip = ({ id, label }: PreviewItem) => ({ id, label });
   const group = (state: ReleaseState): Received => {

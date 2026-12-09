@@ -1,4 +1,4 @@
-import { essentials, KINDS, kindOf, SECTIONS } from "@afterword/core";
+import { addWords, essentials, KINDS, kindOf, SECTIONS } from "@afterword/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,7 +26,9 @@ export default async function Next({
   const { id } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/next`);
-  if (p.role === "trusted" || p.state === "death") redirect(`/plan/${id}`);
+  // The guided start is the planner's: a helper sees only part of the plan, so "what's missing"
+  // would ask them about things the planner already wrote down.
+  if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}`);
   const tally = { counts: await countKinds(p), skipped: await skippedKinds(p) };
   const missing = essentials(tally)
     .filter((e) => e.state === "missing")
@@ -71,11 +73,9 @@ export default async function Next({
       <BackLink href={`/plan/${id}`}>Contents</BackLink>
       {saved ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
-          Saved your {saved.label.toLowerCase().replace(/^my /, "")}.{" "}
+          Saved.{" "}
           {saved.many ? (
-            <Link href={`/plan/${id}/add/${saved.key}?then=next`}>
-              Add another {saved.label.toLowerCase()}
-            </Link>
+            <Link href={`/plan/${id}/add/${saved.key}?then=next`}>{addWords(saved, true)}</Link>
           ) : null}
         </p>
       ) : null}
@@ -86,7 +86,7 @@ export default async function Next({
       <p className="text-lead mb-10 font-serif">{next.why}</p>
       <div className="flex flex-col items-start gap-5">
         <Link href={`/plan/${id}/add/${next.key}?then=next`} className="button">
-          {next.many ? `Add a ${next.label.toLowerCase()}` : "Yes, let's write it down"}
+          {next.many ? addWords(next) : "Yes, let's write it down"}
         </Link>
         <form action={skipKind}>
           <input type="hidden" name="plan" value={id} />

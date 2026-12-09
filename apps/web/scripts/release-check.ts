@@ -80,11 +80,11 @@ try {
   const started = Date.now();
   const tom = await as(TOM);
   await tom.page.goto(`${base}/plan/${planId}`);
-  await tom.page.getByRole("link", { name: /Let Afterword know/ }).click();
+  await tom.page.getByRole("link", { name: /Tell Afterword that Margaret has died/ }).click();
   await expectText(tom.page, "Let Afterword know about Margaret");
   await shot(tom.page, "report-form");
   await tom.page.getByRole("button", { name: "Tell Afterword" }).click();
-  await expectText(tom.page, "Please tick the box");
+  await expectText(tom.page, "Tick the box");
   await tom.page.getByLabel("Margaret has died").check();
   await tom.page.getByLabel("Anything the others should know").fill("Mom died at home last night.");
   await tom.page.getByLabel(/I understand/).check();

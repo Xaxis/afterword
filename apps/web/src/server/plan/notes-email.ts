@@ -91,10 +91,10 @@ export async function setNotesFrom(
     throw new AppError(
       403,
       "not_fresh",
-      "To change this, please sign in again first. It keeps your plan safe.",
+      "To change this, sign in again first. It keeps your plan safe.",
     );
   const from = z.enum(["off", "planner", "helpers"]).safeParse(raw);
-  if (!from.success) throw new AppError(400, "bad_choice", "Please choose one of the options.");
+  if (!from.success) throw new AppError(400, "bad_choice", "Choose one of the options.");
   const [row] = await pg()<
     { notes_address: string | null }[]
   >`select notes_address from afterword.plans where id = ${p.plan.id}`;

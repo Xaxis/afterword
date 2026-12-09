@@ -38,7 +38,7 @@ export async function orNotFound<T>(lookup: Promise<T>): Promise<T> {
 export function messageFor(e: unknown): string {
   if (e instanceof AppError) return e.message;
   console.error("action failed", e instanceof Error ? e.name : "error");
-  return "Something went wrong on our side and nothing was saved. Please try again in a moment.";
+  return "Something went wrong on our side and nothing was saved. Try again in a moment.";
 }
 
 /** Next's redirect() and notFound() work by throwing; actions must let those through. */

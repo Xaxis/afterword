@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cleanValue, cleanValues } from "../src/fields";
 import { essentials, progress, sections } from "../src/progress";
 import { findSecrets, neverKept } from "../src/sensitive";
-import { KINDS, kindOf, SECTIONS } from "../src/taxonomy";
+import { addWords, entryTitle, KINDS, kindOf, SECTIONS } from "../src/taxonomy";
 
 describe("the taxonomy", () => {
   it("gives every kind a known section, a unique key and its naming field", () => {
@@ -117,5 +117,32 @@ describe("secrets", () => {
     expect(neverKept(findSecrets("Visa 4111 1111 1111 1111")).map((f) => f.kind)).toEqual(["card"]);
     expect(neverKept(findSecrets("password: Tulip1948"))).toEqual([]);
     expect(findSecrets("password: Tulip1948").map((f) => f.kind)).toEqual(["password"]);
+  });
+
+  it("asks to add every kind in words that read right", () => {
+    for (const k of KINDS) {
+      for (const words of [addWords(k), ...(k.many ? [addWords(k, true)] : [])]) {
+        expect([k.key, words]).not.toEqual([
+          k.key,
+          expect.stringMatching(
+            /\ba (someone|something|other|[aeiou])|\ban [^aeiou]|^Add your (my|what|passwords)|another (someone|something)/i,
+          ),
+        ]);
+        expect(words).toMatch(/^(Add|Say|Write) /);
+      }
+    }
+    expect(addWords(kindOf("online_account")!)).toBe("Add an email or online account");
+    expect(addWords(kindOf("dependent")!, true)).toBe("Add someone else who depends on you");
+  });
+
+  it("calls a one-only entry by its kind, not by a date or a name beside it", () => {
+    expect(entryTitle(kindOf("will")!, { signed_on: "2019-04-02", status: "Signed" })).toBe("Will");
+    expect(entryTitle(kindOf("certificate")!, { father: "Walter Ellis" })).toBe(
+      "Facts for the death certificate",
+    );
+    expect(entryTitle(kindOf("me")!, { legal_name: "Margaret Ann Ellis" })).toBe(
+      "Margaret Ann Ellis",
+    );
+    expect(entryTitle(kindOf("bank_account")!, { bank: "Arvest Bank" })).toBe("Arvest Bank");
   });
 });

@@ -320,7 +320,7 @@ export const KINDS: readonly Kind[] = [
     section: "people",
     label: "Person to tell",
     plural: "People to tell",
-    prompt: "Who should be told first if something happens to you?",
+    prompt: "Who should be told first when you die?",
     why: "In the first hours your family has to call people, and nobody else knows who matters or how to reach them.",
     titleField: "name",
     many: true,
@@ -390,7 +390,7 @@ export const KINDS: readonly Kind[] = [
     label: "Someone who depends on me",
     plural: "People who depend on me",
     prompt: "Does anyone depend on you for care or money, like a child, grandchild or relative?",
-    why: "If you care for someone, they need a plan the day something happens, before anything else.",
+    why: "If you care for someone, they need a plan the day you die or can't care for them, before anything else.",
     titleField: "name",
     many: true,
     essential: false,
@@ -1536,7 +1536,50 @@ export function kindsIn(section: SectionKey): Kind[] {
 }
 
 /** What to call an entry in a list: its naming field, or the kind's label. */
+/** How a button asks to add one of a kind: the label alone often reads wrongly after "a" or "your". */
+const ADD: Record<string, [first: string, more?: string]> = {
+  me: ["Add your details"],
+  certificate: ["Add the facts for the death certificate"],
+  military: ["Add your military service"],
+  care_wishes: ["Add your wishes for care"],
+  organ_donation: ["Add your wishes about organ donation"],
+  will: ["Add your will"],
+  poa_financial: ["Add your financial power of attorney"],
+  advance_directive: ["Add your healthcare power of attorney"],
+  polst: ["Add your POLST or MOLST form"],
+  taxes: ["Add how your taxes are done"],
+  password_manager: ["Say where your passwords are kept"],
+  funeral: ["Add your funeral wishes"],
+  obituary: ["Add notes for your obituary"],
+  values: ["Write down what you've learned"],
+  dependent: ["Add someone who depends on you", "Add someone else who depends on you"],
+  service: ["Add someone who helps around the house", "Add someone else who helps"],
+  valuable: ["Add something valuable", "Add something else valuable"],
+  heirloom: ["Add something to pass on", "Add something else to pass on"],
+  legal_other: ["Add a legal paper", "Add another legal paper"],
+  health_insurance: ["Add a health insurance plan", "Add another health insurance plan"],
+  life_insurance: ["Add a life insurance policy", "Add another life insurance policy"],
+  crypto: ["Add cryptocurrency", "Add more cryptocurrency"],
+  property: ["Add a home or piece of land", "Add another home or piece of land"],
+  contact: ["Add a person to tell", "Add another person to tell"],
+};
+
+/** "Add a bank account", "Add another bank account", "Add someone who depends on you". */
+export function addWords(kind: Kind, another = false): string {
+  const [first, more] = ADD[kind.key] ?? [];
+  if (another) return more ?? `Add another ${kind.label.toLowerCase()}`;
+  if (first) return first;
+  const noun = kind.label.toLowerCase();
+  return kind.many ? `Add ${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}` : `Add your ${noun}`;
+}
+
+/**
+ * What an entry is called in lists. A kind with one entry per plan is called by the kind ("Will",
+ * "Facts for the death certificate"), never by a field that only makes sense beside its label (a
+ * date, a father's name); only "My details" takes the person's name.
+ */
 export function entryTitle(kind: Kind, values: Record<string, string>): string {
+  if (!kind.many && kind.key !== "me") return kind.label;
   const v = values[kind.titleField]?.trim();
   if (!v) return kind.label;
   const line = v.split("\n")[0]!;

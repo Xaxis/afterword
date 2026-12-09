@@ -25,7 +25,7 @@ export function NoteForm({ planId }: { planId: string }) {
     const files = data.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
     const text = String(data.get("text") ?? "");
     if (!files.length && !text.trim()) {
-      setProblem("Please take a photo, choose a file, or type something first.");
+      setProblem("Take a photo, choose a file, or type something first.");
       return;
     }
     setBusy("Getting ready…");
@@ -102,7 +102,7 @@ export function NoteForm({ planId }: { planId: string }) {
         {busy ?? "Read my note"}
       </button>
       <p className="note mt-3" aria-live="polite">
-        {busy ? "Please keep this page open." : "Nothing is added to your plan until you check it."}
+        {busy ? "Keep this page open." : "Nothing is added to your plan until you check it."}
       </p>
     </form>
   );

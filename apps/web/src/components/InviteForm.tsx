@@ -32,7 +32,11 @@ export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: b
         <label htmlFor="f-name" className="label">
           Their name
         </label>
-        {e.name ? <span className="field-error">{e.name}</span> : null}
+        {e.name ? (
+          <span id="f-name-error" className="field-error">
+            {e.name}
+          </span>
+        ) : null}
         <input
           id="f-name"
           name="name"
@@ -40,13 +44,18 @@ export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: b
           defaultValue={v.name}
           autoComplete="off"
           aria-invalid={e.name ? true : undefined}
+          aria-describedby={e.name ? "f-name-error" : undefined}
         />
       </div>
       <div className="mb-8">
         <label htmlFor="f-email" className="label">
           Their email address
         </label>
-        {e.email ? <span className="field-error">{e.email}</span> : null}
+        {e.email ? (
+          <span id="f-email-error" className="field-error">
+            {e.email}
+          </span>
+        ) : null}
         <input
           id="f-email"
           name="email"
@@ -56,6 +65,7 @@ export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: b
           autoComplete="off"
           spellCheck={false}
           aria-invalid={e.email ? true : undefined}
+          aria-describedby={e.email ? "f-email-error" : undefined}
         />
       </div>
       <div className="mb-8">

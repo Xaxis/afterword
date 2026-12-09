@@ -57,7 +57,7 @@ export function EntryForm({
             </p>
           ))}
           {neverKept(state.secrets).length ? (
-            <p className="font-sans">Please change it below: Afterword can't keep this one.</p>
+            <p className="font-sans">Change it below: Afterword can't keep this one.</p>
           ) : (
             <>
               <p className="mb-4 font-sans">
@@ -75,7 +75,7 @@ export function EntryForm({
 
       {kind.caution ? (
         <p className="inset mb-8 font-sans text-[1.125rem]">
-          <strong>Please note: </strong>
+          <strong>Note: </strong>
           {kind.caution}
         </p>
       ) : null}
@@ -113,7 +113,7 @@ export function EntryForm({
             ? "Save changes"
             : `Save ${kind.label.toLowerCase().startsWith("my ") ? kind.label.toLowerCase() : "this"}`}
         </Submit>
-        <a href={cancelHref} className="font-sans text-[1.125rem] font-semibold">
+        <a href={cancelHref} className="tap font-sans text-[1.125rem] font-semibold">
           Cancel
         </a>
       </div>

@@ -208,13 +208,13 @@ export async function addPasskey(
 ): Promise<Added> {
   const challenge = await takeChallenge(`session:${sessionId}`, "register");
   if (!challenge || challenge.userId !== user.id) {
-    return { kind: "no_challenge", message: "That took a little too long. Please try again." };
+    return { kind: "no_challenge", message: "That took a little too long. Try again." };
   }
   const parsed = Registration.safeParse(raw);
   if (!parsed.success) {
     return {
       kind: "bad_answer",
-      message: "Your device's answer wasn't a passkey. Please try again.",
+      message: "Your device's answer wasn't a passkey. Try again.",
     };
   }
   const rp = relyingParty();
@@ -230,7 +230,7 @@ export async function addPasskey(
     if (!v.verified) throw new Error("not verified");
     info = v.registrationInfo;
   } catch {
-    return { kind: "failed", message: "That passkey couldn't be checked. Please try again." };
+    return { kind: "failed", message: "That passkey couldn't be checked. Try again." };
   }
   if ((await listPasskeys(user.id)).length >= PASSKEY_LIMIT) {
     return { kind: "too_many", message: `You have ${PASSKEY_LIMIT} passkeys. Remove one first.` };
@@ -272,13 +272,13 @@ export type SignedIn =
 export async function verifySignin(asker: string, raw: unknown): Promise<SignedIn> {
   const challenge = await takeChallenge(asker, "signin");
   if (!challenge) {
-    return { kind: "no_challenge", message: "That took a little too long. Please try again." };
+    return { kind: "no_challenge", message: "That took a little too long. Try again." };
   }
   const parsed = Authentication.safeParse(raw);
   if (!parsed.success) {
     return {
       kind: "bad_answer",
-      message: "Your device's answer wasn't a passkey. Please try again.",
+      message: "Your device's answer wasn't a passkey. Try again.",
     };
   }
   const answer = parsed.data;
@@ -287,7 +287,7 @@ export async function verifySignin(asker: string, raw: unknown): Promise<SignedI
   const refused = {
     kind: "unknown",
     message:
-      "Afterword doesn't recognise that passkey. It may have been removed. Please sign in with an emailed code instead.",
+      "Afterword doesn't recognise that passkey. It may have been removed. Sign in with an emailed code instead.",
   } as const;
   if (!passkey) return refused;
   const rp = relyingParty();
@@ -318,7 +318,7 @@ export async function verifySignin(asker: string, raw: unknown): Promise<SignedI
   if (!works(passkey, now)) {
     return {
       kind: "waiting",
-      message: `This passkey was added with an emailed code, so it starts working on ${passkey.waits_until!.toUTCString()}. Until then, please sign in with an emailed code.`,
+      message: `This passkey was added with an emailed code, so it starts working on ${passkey.waits_until!.toUTCString()}. Until then, sign in with an emailed code.`,
       passkeyId: passkey.id,
     };
   }
@@ -371,13 +371,13 @@ export async function removePasskey(
   if (now.getTime() - session.created_at.getTime() > FRESH_MS) {
     return {
       kind: "not_fresh",
-      message: "To remove a passkey, please sign in again first. It keeps your account safe.",
+      message: "To remove a passkey, sign in again first. It keeps your account safe.",
     };
   }
   if (works(found, now) && session.method !== "passkey") {
     return {
       kind: "needs_passkey",
-      message: "To remove a passkey that works, please sign in with a passkey first.",
+      message: "To remove a passkey that works, sign in with a passkey first.",
     };
   }
   const [row] = await pg()<{ name: string }[]>`

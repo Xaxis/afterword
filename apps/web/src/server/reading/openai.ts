@@ -94,9 +94,9 @@ export async function checkOpenAiKey(apiKey: string, model: string): Promise<str
     });
     if (res.status === 401) return "OpenAI didn't accept that key.";
     if (res.status === 404) return `OpenAI doesn't offer a model called "${model}" to this key.`;
-    if (!res.ok) return `OpenAI answered with an error (${res.status}). Please try again.`;
+    if (!res.ok) return `OpenAI answered with an error (${res.status}). Try again.`;
     return null;
   } catch {
-    return "We couldn't reach OpenAI. Please try again.";
+    return "We couldn't reach OpenAI. Try again.";
   }
 }

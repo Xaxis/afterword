@@ -113,7 +113,7 @@ export async function addEntryFile(
     throw new AppError(
       413,
       "too_big",
-      "That file is too big. Please add a photo of each page, or a shorter PDF.",
+      "That file is too big. Add a photo of each page, or a shorter PDF.",
     );
   }
   const mime = sniff(file.bytes);

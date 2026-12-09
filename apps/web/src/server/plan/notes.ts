@@ -175,7 +175,7 @@ async function storeFile(
     throw new AppError(
       413,
       "too_big",
-      "That file is too big to send. Please send fewer pages, or a photo of each page.",
+      "That file is too big to send. Send fewer pages, or a photo of each page.",
     );
   }
   const mime = sniff(file.bytes);
@@ -344,7 +344,7 @@ export async function readNote(noteId: string): Promise<NoteStatus | null> {
     }
   }
   if (!input.text && !input.images.length && !input.pdfs.length) {
-    return fail("We couldn't open the photo. Please send it as a JPEG, or take it again.");
+    return fail("We couldn't open the photo. Send it as a JPEG, or take it again.");
   }
   try {
     const reading = checkReading(await reader.read(input));
@@ -366,7 +366,7 @@ export async function readNote(noteId: string): Promise<NoteStatus | null> {
   } catch (e) {
     if (e instanceof ReaderRefused)
       return fail("This note couldn't be read. You can still add what's in it yourself.");
-    if (row.attempts >= 3) return fail("We couldn't read this note. Please try sending it again.");
+    if (row.attempts >= 3) return fail("We couldn't read this note. Try sending it again.");
     // Left in "reading": the cron tries again after five minutes.
     console.error("note.read failed", { note: noteId, error: (e as Error).name });
     return "reading";

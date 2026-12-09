@@ -72,7 +72,7 @@ export async function passkeyVerify(req: Request): Promise<Response> {
   ]);
   if (!taken.ok) return slowDown(taken.retryAfterSec);
   const asker = askerOf(req);
-  if (!asker) return refuse(410, "no_challenge", "That took a little too long. Please try again.");
+  if (!asker) return refuse(410, "no_challenge", "That took a little too long. Try again.");
   const r = await verifySignin(asker, input.response);
   if (r.kind !== "ok") {
     if (r.passkeyId) {
@@ -114,14 +114,14 @@ export async function passkeyVerify(req: Request): Promise<Response> {
 
 async function recentSession(req: Request) {
   const found = await findSession(readCookie(req, COOKIE));
-  if (!found) return refuse(401, "signed_out", "Please sign in first.");
+  if (!found) return refuse(401, "signed_out", "Sign in first.");
   const user = await userById(found.session.user_id);
-  if (!user) return refuse(401, "signed_out", "Please sign in first.");
+  if (!user) return refuse(401, "signed_out", "Sign in first.");
   if (!isFresh(found.session)) {
     return refuse(
       403,
       "not_fresh",
-      "To add a passkey, please sign in again first. It keeps your account safe.",
+      "To add a passkey, sign in again first. It keeps your account safe.",
       { again: true },
     );
   }

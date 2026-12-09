@@ -105,7 +105,7 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(url);
     }
     return NextResponse.json(
-      { error: "signed_out", message: "Please sign in again to go on." },
+      { error: "signed_out", message: "Sign in again to go on." },
       { status: 401, headers: { "cache-control": "no-store" } },
     );
   }

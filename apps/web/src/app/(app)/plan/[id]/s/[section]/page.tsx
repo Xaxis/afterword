@@ -1,4 +1,4 @@
-import { kindsIn, SECTIONS, type SectionKey } from "@afterword/core";
+import { addWords, kindsIn, SECTIONS, type SectionKey } from "@afterword/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,7 +96,7 @@ export default async function Chapter({
                       <span>
                         {i.title}
                         {i.status === "draft" ? (
-                          <span className="ml-2 font-sans text-[1.0625rem] font-semibold text-oxblood">
+                          <span className="ml-2 font-sans text-[1.0625rem] font-semibold text-press">
                             Needs checking
                           </span>
                         ) : null}
@@ -120,11 +120,9 @@ export default async function Chapter({
                 {mine.length === 0 || k.many ? (
                   <Link
                     href={`/plan/${id}/add/${k.key}`}
-                    className="font-sans text-[1.125rem] font-semibold"
+                    className="tap font-sans text-[1.125rem] font-semibold"
                   >
-                    {mine.length
-                      ? `Add another ${k.label.toLowerCase()}`
-                      : `Add ${k.many ? "a" : "your"} ${k.label.toLowerCase().replace(/^my /, "")}`}
+                    {addWords(k, mine.length > 0)}
                   </Link>
                 ) : null}
                 {mine.length === 0 && k.essential ? (

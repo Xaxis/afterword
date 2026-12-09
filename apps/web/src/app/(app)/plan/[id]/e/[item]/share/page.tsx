@@ -20,7 +20,10 @@ export default async function Share({ params }: { params: Promise<{ id: string; 
     <Page>
       <BackLink href={`/plan/${id}/e/${itemId}`}>{item.title}</BackLink>
       <p className="running mb-1">{item.kind.label}</p>
-      <h1 className="text-h1 mb-10">Who sees {item.title}?</h1>
+      <h1 className="text-h1 mb-10">
+        Who sees{" "}
+        {item.kind.many ? item.title : `your ${item.kind.label.toLowerCase().replace(/^my /, "")}`}?
+      </h1>
       <SharingForm
         planId={id}
         itemId={item.id}

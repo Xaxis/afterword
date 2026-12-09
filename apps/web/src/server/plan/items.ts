@@ -241,7 +241,7 @@ export async function updateItem(
     throw new AppError(
       409,
       "changed",
-      "Someone changed this entry while you had it open. Your changes weren't saved. Please look at it again.",
+      "Someone changed this entry while you had it open. Your changes weren't saved. Look at it again.",
     );
   }
   let values = item.values;
@@ -313,7 +313,7 @@ export async function updateItem(
     throw new AppError(
       409,
       "changed",
-      "Someone changed this entry at the same moment. Please look at it again.",
+      "Someone changed this entry at the same moment. Look at it again.",
     );
   }
   return getItem(p, id);
@@ -342,7 +342,7 @@ export async function checkItem(p: OpenPlan, id: string, rev: number): Promise<v
       throw new AppError(
         409,
         "changed",
-        "Someone changed this entry while you had it open. Please look at it again.",
+        "Someone changed this entry while you had it open. Look at it again.",
       );
     }
     await logEvent(

@@ -48,7 +48,7 @@ export async function sendNoteFile(
     const { p } = await pagePlan(planId);
     const file = form.get("file");
     if (!(file instanceof File))
-      return { ok: false, message: "That file didn't arrive. Please try again." };
+      return { ok: false, message: "That file didn't arrive. Try again." };
     await addNoteFile(p, noteId, { name: file.name, bytes: Buffer.from(await file.arrayBuffer()) });
     return { ok: true, note: noteId };
   } catch (e) {
@@ -60,7 +60,7 @@ export async function endNote(planId: string, noteId: string): Promise<Answer> {
   try {
     const { p } = await pagePlan(planId);
     if (!(await finishNote(p, noteId))) {
-      return { ok: false, message: "Please take a photo, choose a file, or type something first." };
+      return { ok: false, message: "Take a photo, choose a file, or type something first." };
     }
     readSoon(noteId);
     return { ok: true, note: noteId };
@@ -84,7 +84,7 @@ export async function sendNoteForm(form: FormData): Promise<void> {
     }
     if (!(await finishNote(p, noteId))) {
       redirect(
-        `${back}?problem=${encodeURIComponent("Please take a photo, choose a file, or type something first.")}`,
+        `${back}?problem=${encodeURIComponent("Take a photo, choose a file, or type something first.")}`,
       );
     }
   } catch (e) {

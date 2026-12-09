@@ -118,7 +118,7 @@ export default async function ReportPage({
             </label>
             <span className="hint">Everyone in the circle will see this.</span>
             <textarea id="f-why" name="why" className="input mb-5" rows={3} />
-            <Submit kind="warning" busy="Stopping…">
+            <Submit kind="secondary" busy="Stopping…">
               {mine ? "Take back my report" : "It's a mistake: stop this"}
             </Submit>
           </form>

@@ -15,8 +15,14 @@ export function StartForm({ name }: { name: string }) {
         <label htmlFor="f-name" className="label">
           Your full name
         </label>
-        <span className="hint">As your family would write it, like "Margaret Ann Ellis".</span>
-        {state.error ? <span className="field-error">{state.error}</span> : null}
+        <span id="f-name-hint" className="hint">
+          As your family would write it, like "Margaret Ann Ellis".
+        </span>
+        {state.error ? (
+          <span id="f-name-error" className="field-error">
+            {state.error}
+          </span>
+        ) : null}
         <input
           id="f-name"
           name="name"
@@ -24,6 +30,7 @@ export function StartForm({ name }: { name: string }) {
           defaultValue={state.name ?? name}
           autoComplete="name"
           aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "f-name-hint f-name-error" : "f-name-hint"}
         />
       </div>
       <Submit busy="Starting…">Start my plan</Submit>

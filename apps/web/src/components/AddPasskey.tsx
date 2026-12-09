@@ -53,7 +53,7 @@ export function AddPasskey({
         }
         setMessage({
           ok: false,
-          text: String(asked.data.message ?? "That didn't work. Please try again."),
+          text: String(asked.data.message ?? "That didn't work. Try again."),
         });
         return;
       }
@@ -62,14 +62,14 @@ export function AddPasskey({
       if (!r.ok) {
         setMessage({
           ok: false,
-          text: String(r.data.message ?? "That didn't work. Please try again."),
+          text: String(r.data.message ?? "That didn't work. Try again."),
         });
         return;
       }
       setMessage({
         ok: true,
         text: r.data.waitsUntil
-          ? `Done. To keep your account safe, it starts working on ${new Date(String(r.data.waitsUntil)).toLocaleString()}. We've emailed you about it.`
+          ? `Done. To keep your account safe, it starts working on ${new Date(String(r.data.waitsUntil)).toLocaleString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}. We've emailed you about it.`
           : 'Done. Next time, choose "Use my face, fingerprint or screen lock" on the sign-in page.',
       });
       setTimeout(() => window.location.reload(), 2500);

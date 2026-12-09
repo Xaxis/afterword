@@ -54,7 +54,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-pages={await pages()}
       className={`${literata.variable} ${atkinson.variable} ${mono.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <a href="#main" className="skip-link">
+          Skip to the page
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

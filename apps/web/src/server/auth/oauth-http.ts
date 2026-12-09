@@ -123,7 +123,7 @@ export async function approveResponse(req: Request): Promise<Response> {
     if (!viewer.fresh) {
       return page(
         403,
-        "To connect an assistant, please sign in again first, then start again from the assistant.",
+        "To connect an assistant, sign in again first, then start again from the assistant.",
       );
     }
     const scopes = parseScopes(params.write === "yes" ? "read write" : "read");

@@ -54,9 +54,7 @@ export function SignInForm({
       window.location.assign(next);
       return true;
     }
-    setError(
-      String(r.data.message ?? "That didn't work. Please try again, or use a code instead."),
-    );
+    setError(String(r.data.message ?? "That didn't work. Try again, or use a code instead."));
     return false;
   }
 
@@ -100,7 +98,7 @@ export function SignInForm({
     try {
       const asked = await post("/api/auth/passkey/options", {});
       if (!asked.ok) {
-        setError(String(asked.data.message ?? "Please try again."));
+        setError(String(asked.data.message ?? "Try again."));
         return;
       }
       const response = await startAuthentication({ optionsJSON: asked.data.options as never });
@@ -108,7 +106,7 @@ export function SignInForm({
     } catch (e) {
       const name = e instanceof Error ? e.name : "";
       if (name !== "NotAllowedError" && name !== "AbortError") {
-        setError("That didn't work on this device. Please use a code sent by email instead.");
+        setError("That didn't work on this device. Use a code sent by email instead.");
       }
     } finally {
       setBusy(null);
@@ -121,21 +119,21 @@ export function SignInForm({
     setError(null);
     const address = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
-      setError("Please type your email address, like name@example.com.");
+      setError("Type your email address, like name@example.com.");
       return;
     }
     setBusy("send");
     try {
       const r = await post("/api/auth/code", { email: address });
       if (!r.ok) {
-        setError(String(r.data.message ?? "We couldn't send a code just now. Please try again."));
+        setError(String(r.data.message ?? "We couldn't send a code just now. Try again."));
         return;
       }
       if (step.kind === "code") setResentAt(Date.now());
       setStep({ kind: "code", email: address });
       setCode("");
     } catch {
-      setError("We couldn't reach Afterword. Please check your internet connection.");
+      setError("We couldn't reach Afterword. Check your internet connection.");
     } finally {
       setBusy(null);
     }
@@ -146,7 +144,7 @@ export function SignInForm({
     if (busy || step.kind !== "code") return;
     const digits = code.replace(/\D/g, "");
     if (digits.length !== 6) {
-      setError("The code is six numbers. Please check the email and type all six.");
+      setError("The code is six numbers. Check the email and type all six.");
       return;
     }
     setBusy("verify");
@@ -157,9 +155,9 @@ export function SignInForm({
         window.location.assign(next);
         return;
       }
-      setError(String(r.data.message ?? "That code didn't work. Please try again."));
+      setError(String(r.data.message ?? "That code didn't work. Try again."));
     } catch {
-      setError("We couldn't reach Afterword. Please check your internet connection.");
+      setError("We couldn't reach Afterword. Check your internet connection.");
     } finally {
       setBusy(null);
     }
@@ -233,7 +231,7 @@ export function SignInForm({
   return (
     <div>
       <h1 ref={headingRef} tabIndex={-1} className="text-h1 mb-4 outline-none">
-        {again ? "Please confirm it's you" : "Sign in to Afterword"}
+        {again ? "Confirm it's you" : "Sign in to Afterword"}
       </h1>
       <p className="text-lead mb-8 font-serif">
         {again

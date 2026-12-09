@@ -106,7 +106,7 @@ export default async function Entry({
             {draftBy
               ? `${draftBy === "you" ? "You" : draftBy} ${item.createdBy === item.updatedBy ? "added" : "changed"} this, and nobody has checked it yet.`
               : "It was read from a note, and nobody has checked it yet."}{" "}
-            Please read it below. If it's right, say so; if not, change it.
+            Read it below. If it's right, say so; if not, change it.
           </p>
           {item.canEdit && p.state !== "death" ? (
             <form action={checkEntry} className="flex flex-wrap items-center gap-6">
@@ -114,7 +114,7 @@ export default async function Entry({
               <input type="hidden" name="item" value={item.id} />
               <input type="hidden" name="rev" value={item.rev} />
               <Submit busy="Saving…">It's right</Submit>
-              <Link href={`/plan/${id}/e/${item.id}/edit`} className="font-semibold">
+              <Link href={`/plan/${id}/e/${item.id}/edit`} className="tap font-semibold">
                 Change something
               </Link>
             </form>
@@ -135,7 +135,7 @@ export default async function Entry({
           <div className="writing mt-6 border-t border-rule pt-6">{item.values.body}</div>
         </div>
       ) : (
-        <dl className="mb-10 border-t border-rule">
+        <dl className="mb-10">
           {filled.map((f) => (
             <div
               key={f.key}
@@ -149,7 +149,7 @@ export default async function Entry({
                 <dd className="no-print sm:text-right">
                   <Link
                     href={`/plan/${id}/e/${item.id}/edit#f-${f.key}`}
-                    className="font-sans text-[1.0625rem] font-semibold"
+                    className="tap font-sans text-[1.0625rem] font-semibold"
                   >
                     Change<span className="sr-only"> {f.label.toLowerCase()}</span>
                   </Link>

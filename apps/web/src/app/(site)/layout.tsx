@@ -7,9 +7,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const viewer = await getViewer();
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-4">
-        Skip to the page
-      </a>
       <SiteHeader signedIn={!!viewer} />
       {children}
       <SiteFooter />

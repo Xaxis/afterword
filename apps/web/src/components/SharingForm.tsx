@@ -108,7 +108,7 @@ export function SharingForm({
         <Submit>Save who sees this</Submit>
         <Link
           href={`/plan/${planId}/e/${itemId}`}
-          className="font-sans text-[1.125rem] font-semibold"
+          className="tap font-sans text-[1.125rem] font-semibold"
         >
           Cancel
         </Link>

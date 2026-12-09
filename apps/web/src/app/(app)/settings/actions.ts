@@ -74,8 +74,7 @@ export async function disconnect(form: FormData): Promise<void> {
 export async function saveOwnKey(form: FormData): Promise<void> {
   const v = await requireViewer("/settings");
   try {
-    if (!v.fresh)
-      throw new AppError(403, "not_fresh", "To change this, please sign in again first.");
+    if (!v.fresh) throw new AppError(403, "not_fresh", "To change this, sign in again first.");
     await setOwnKey(v.actor, v.user.id, {
       provider: String(form.get("provider") ?? ""),
       apiKey: String(form.get("key") ?? ""),

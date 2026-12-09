@@ -18,8 +18,8 @@ export async function startPlan(prev: StartState, form: FormData): Promise<Start
   const viewer = await requireViewer("/plans/new");
   const name = String(form.get("name") ?? "").trim();
   const turn = prev.turn + 1;
-  if (name.length < 2) return { error: "Please write your full name.", name, turn };
-  if (name.length > 120) return { error: "Please keep your name under 120 letters.", name, turn };
+  if (name.length < 2) return { error: "Write your full name.", name, turn };
+  if (name.length > 120) return { error: "Keep your name under 120 letters.", name, turn };
   let id: string;
   try {
     if (!viewer.user.name) await setName(viewer.user.id, name);

@@ -32,8 +32,8 @@ export default function Help() {
         </p>
         <h2>Something isn't working</h2>
         <p>
-          Write to help@afterword.diy and tell us what happened. Please don't include anything
-          private from your plan. We'll never ask for your sign-in code.
+          Write to help@afterword.diy and tell us what happened. Don't include anything private from
+          your plan. We'll never ask for your sign-in code.
         </p>
       </article>
     </Page>

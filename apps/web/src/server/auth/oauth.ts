@@ -281,7 +281,7 @@ export async function parseAuthorize(p: Record<string, string | undefined>): Pro
     return {
       kind: "fatal",
       message:
-        "This link names an assistant Afterword doesn't know. Please start connecting again from Claude or ChatGPT.",
+        "This link names an assistant Afterword doesn't know. Start connecting again from Claude or ChatGPT.",
     };
   }
   const presented = p.redirect_uri;

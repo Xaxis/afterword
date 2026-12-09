@@ -183,12 +183,12 @@ export async function inviteSomeone(prev: FormState, form: FormData): Promise<Fo
   };
   const turn = prev.turn + 1;
   const errors: Record<string, string> = {};
-  if (!values.name.trim()) errors.name = "Please give their name.";
+  if (!values.name.trim()) errors.name = "Give their name.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Please give their email address, like name@example.com.";
+    errors.email = "Give their email address, like name@example.com.";
   }
   if (values.role !== "helper" && values.role !== "trusted")
-    errors.role = "Please choose what they'll do.";
+    errors.role = "Choose what they'll do.";
   if (Object.keys(errors).length) return { errors, values, turn };
   try {
     const { p, viewer } = await pagePlan(planId);
@@ -262,7 +262,7 @@ export async function deletePlan(form: FormData): Promise<void> {
   try {
     const { p, viewer } = await pagePlan(planId, back);
     if (str(form, "understood") !== "yes") {
-      redirect(`${back}?problem=${encodeURIComponent("Please tick the box first.")}`);
+      redirect(`${back}?problem=${encodeURIComponent("Tick the box first.")}`);
     }
     await erasePlan(p, viewer.fresh);
   } catch (e) {

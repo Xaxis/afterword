@@ -56,8 +56,8 @@ export function readSessionCookie(req: Request): string | undefined {
 export async function apiViewer(req: Request): Promise<Viewer | Response> {
   const v = await fromToken(readSessionCookie(req));
   if (v) return v;
-  return new Response(
-    JSON.stringify({ error: "signed_out", message: "Please sign in again to go on." }),
-    { status: 401, headers: { "content-type": "application/json", "cache-control": "no-store" } },
-  );
+  return new Response(JSON.stringify({ error: "signed_out", message: "Sign in again to go on." }), {
+    status: 401,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
 }

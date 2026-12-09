@@ -36,7 +36,7 @@ export function failure(e: unknown, where: string): Response {
   if (e instanceof AppError) return refuse(e.status, e.code, e.message);
   console.error(`${where} failed`, e instanceof Error ? e.message : e);
   void reportFailure(where, e);
-  return refuse(500, "failed", "Something went wrong on our side. Please try again.");
+  return refuse(500, "failed", "Something went wrong on our side. Try again.");
 }
 
 /** Same-origin requests only: blocks cross-site posts outright. */
@@ -73,8 +73,8 @@ export function slowDown(retryAfterSec: number): Response {
     429,
     "slow_down",
     retryAfterSec < 90
-      ? `Please wait ${retryAfterSec} seconds and try again.`
-      : `That's a lot of tries. Please wait about ${minutes} minutes and try again.`,
+      ? `Wait ${retryAfterSec} seconds and try again.`
+      : `That's a lot of tries. Wait about ${minutes} minutes and try again.`,
     { retry_after: retryAfterSec },
   );
 }
