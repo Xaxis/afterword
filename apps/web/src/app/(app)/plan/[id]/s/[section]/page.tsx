@@ -1,5 +1,5 @@
 import { addWords, kindsIn, SECTIONS, type SectionKey } from "@afterword/core";
-import { ArrowLeft, ArrowRight, ChevronRight, Plus, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Eye, Plus, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,7 +29,7 @@ export default async function Chapter({
   searchParams,
 }: {
   params: Promise<{ id: string; section: string }>;
-  searchParams: Promise<{ removed?: string }>;
+  searchParams: Promise<{ removed?: string; shared?: string }>;
 }) {
   const { id, section } = await params;
   const sp = await searchParams;
@@ -157,11 +157,26 @@ export default async function Chapter({
             : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
         </p>
 
+        {sp.shared ? (
+          <p role="status" className="inset mb-8 font-sans text-[1.125rem]">
+            Saved. Who sees{" "}
+            {sp.shared === "1" ? "the one entry" : `all ${Number(sp.shared) || 0} entries`} in this
+            chapter is changed.
+          </p>
+        ) : null}
         {written.length ? (
           <section aria-labelledby="h-written" className="mb-10">
-            <h2 id="h-written" className="text-h2 mb-4">
-              Written down
-            </h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 id="h-written" className="text-h2">
+                Written down
+              </h2>
+              {p.isPlanner && p.state !== "death" && items.length ? (
+                <Link href={`/plan/${id}/s/${sec.key}/share`} className="button-quiet -mr-4">
+                  <Eye aria-hidden="true" className="size-5" />
+                  Who sees this chapter
+                </Link>
+              ) : null}
+            </div>
             <div className="space-y-4">{written.map((k) => full(k))}</div>
           </section>
         ) : null}

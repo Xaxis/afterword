@@ -17,6 +17,7 @@ import {
   type Kind,
   kindOf,
   neverKept,
+  SECTIONS,
   Sharing,
   type Sharing as SharingT,
   type Values,
@@ -217,7 +218,8 @@ export async function addItem(
 
 /**
  * Changes an entry's values (merged over what's there), and, for the planner, its sharing. A
- * change on the site marks the entry checked; one from an assistant marks it "needs checking".
+ * change to the values on the site marks the entry checked; one from an assistant marks it "needs
+ * checking". Changing only who sees it leaves that as it was: nobody has read it by doing so.
  */
 export async function updateItem(
   p: OpenPlan,
@@ -287,7 +289,8 @@ export async function updateItem(
       update afterword.items set
         title_sealed = ${seal(p.key, title, titleAad(id))},
         data_sealed = ${seal(p.key, JSON.stringify(values), dataAad(id))},
-        sharing = ${tx.json(sharing)}, status = ${input.status ?? "done"},
+        sharing = ${tx.json(sharing)},
+        status = ${input.status ?? (input.values ? "done" : item.status)},
         updated_by = ${p.actor.id}, updated_at = now(), rev = rev + 1
       where id = ${id} and plan_id = ${p.plan.id} and rev = ${item.rev} and deleted_at is null`;
     if (r.count) {
@@ -317,6 +320,48 @@ export async function updateItem(
     );
   }
   return getItem(p, id);
+}
+
+/**
+ * Who sees every entry of one chapter, at once: the planner's shortcut for "all my money things go
+ * to my executor". Each entry can still be changed on its own afterwards, and entries added later
+ * start from their kind's usual setting. Only the planner, never after a death.
+ */
+export async function shareSection(p: OpenPlan, section: string, input: unknown): Promise<number> {
+  requireNotReleased(p);
+  if (!canShare(p.viewer, p.state)) {
+    throw new AppError(
+      403,
+      "planner_only",
+      "Only the planner decides who sees and receives things.",
+    );
+  }
+  if (!SECTIONS.some((s) => s.key === section)) {
+    throw new AppError(404, "not_found", "There's no such chapter.");
+  }
+  const parsed = Sharing.safeParse(input);
+  if (!parsed.success) {
+    throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
+  }
+  const sharing = parsed.data;
+  return pg().begin(async (tx) => {
+    const r = await tx`
+      update afterword.items set sharing = ${tx.json(sharing)}, updated_by = ${p.actor.id},
+        updated_at = now(), rev = rev + 1
+      where plan_id = ${p.plan.id} and section = ${section} and deleted_at is null`;
+    await logEvent(
+      p.actor,
+      {
+        planId: p.plan.id,
+        action: "section.shared",
+        target: section,
+        detail: { sharing, entries: r.count },
+      },
+      tx,
+    );
+    await touchPlan(p.plan.id, tx);
+    return r.count;
+  });
 }
 
 /**

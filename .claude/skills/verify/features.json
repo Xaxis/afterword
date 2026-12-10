@@ -425,6 +425,7 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/proxy.test.ts",
         "apps/web/test/release.test.ts",
+        "apps/web/test/sharing.test.ts",
         "apps/web/test/world.ts"
       ]
     },
@@ -451,7 +452,8 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
-        "apps/web/test/release.test.ts"
+        "apps/web/test/release.test.ts",
+        "apps/web/test/sharing.test.ts"
       ]
     },
     {
@@ -469,7 +471,8 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
-        "apps/web/test/release.test.ts"
+        "apps/web/test/release.test.ts",
+        "apps/web/test/sharing.test.ts"
       ]
     },
     {
@@ -591,6 +594,14 @@
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/s/[section]/page.tsx",
       "reach": "http://localhost:$PORT/plan/[id]/s/[section]",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/s/[section]/share",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/s/[section]/share/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/s/[section]/share",
       "area": "plan",
       "tests": []
     },

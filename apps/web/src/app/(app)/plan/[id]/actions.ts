@@ -21,6 +21,7 @@ import {
   removeItem,
   restoreItem,
   setSkipped,
+  shareSection,
   updateItem,
 } from "@/server/plan/items";
 import { isNextSignal, messageFor, pagePlan } from "@/server/plan/page";
@@ -171,6 +172,29 @@ export async function saveSharing(prev: FormState, form: FormData): Promise<Form
   }
   revalidatePath(`/plan/${planId}`, "layout");
   redirect(`/plan/${planId}/e/${itemId}?shared=1`);
+}
+
+/** Who sees every entry of a chapter at once (planner only; items.ts decides). */
+export async function saveSectionSharing(prev: FormState, form: FormData): Promise<FormState> {
+  const planId = str(form, "plan");
+  const section = str(form, "section");
+  const turn = prev.turn + 1;
+  let changed = 0;
+  try {
+    const { p } = await pagePlan(planId);
+    const after = str(form, "after");
+    changed = await shareSection(p, section, {
+      now: str(form, "now"),
+      after,
+      people: after === "people" ? form.getAll("people").filter((x) => typeof x === "string") : [],
+      incapacity: str(form, "incapacity") === "yes",
+    });
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    return { problem: messageFor(e), turn };
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`/plan/${planId}/s/${encodeURIComponent(section)}?shared=${changed}`);
 }
 
 export async function inviteSomeone(prev: FormState, form: FormData): Promise<FormState> {

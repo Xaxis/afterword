@@ -139,6 +139,13 @@ and desktop widths; a trusted contact gets "not found" for an entry he may not s
 - "If you can no longer manage your own affairs": "Let my helpers and executor see it, so they can
   look after things for me".
 
+**A whole chapter at once.** Above "Written down" on a chapter, the planner has "Who sees this
+chapter" (`/plan/[id]/s/[section]/share`): the same three questions, "This sets who sees all 4
+entries in money and property at once", and **"Save for the whole chapter"**, then "Saved. Who
+sees all 4 entries in this chapter is changed." Each entry can still differ afterwards; entries
+added later start from their usual setting. Changing who sees an entry never marks it checked.
+Driven by `sharing-check.ts`.
+
 Primary: **"Save who sees this"**, then "Who sees this is changed." A helper can never widen sharing,
 an assistant can't reach it, and after a death nobody can change it. `/plan/[id]/release` lists what
 each person would receive, each line linking back here.

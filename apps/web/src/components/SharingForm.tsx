@@ -3,7 +3,7 @@
 import type { Sharing } from "@afterword/core";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { type FormState, saveSharing } from "@/app/(app)/plan/[id]/actions";
+import { type FormState, saveSectionSharing, saveSharing } from "@/app/(app)/plan/[id]/actions";
 import { Problem } from "./Problem";
 import { Submit } from "./Submit";
 
@@ -20,23 +20,34 @@ const AFTER = [
   { v: "none", label: "No one. It stays private." },
 ] as const;
 
+/** Who sees one entry, or (with `section`) every entry of a chapter at once. */
 export function SharingForm({
   planId,
   itemId,
+  section,
   sharing,
   people,
 }: {
   planId: string;
-  itemId: string;
+  itemId?: string;
+  section?: string;
   sharing: Sharing;
   people: { id: string; name: string; role: string; executor: boolean }[];
 }) {
-  const [state, action] = useActionState<FormState, FormData>(saveSharing, { turn: 0 });
+  const [state, action] = useActionState<FormState, FormData>(
+    section ? saveSectionSharing : saveSharing,
+    { turn: 0 },
+  );
   const [after, setAfter] = useState<string>(sharing.after);
+  const back = section ? `/plan/${planId}/s/${section}` : `/plan/${planId}/e/${itemId}`;
   return (
     <form action={action} key={state.turn}>
       <input type="hidden" name="plan" value={planId} />
-      <input type="hidden" name="item" value={itemId} />
+      {section ? (
+        <input type="hidden" name="section" value={section} />
+      ) : (
+        <input type="hidden" name="item" value={itemId} />
+      )}
       {state.problem ? <Problem items={[{ message: state.problem }]} /> : null}
 
       <fieldset className="mb-10">
@@ -105,8 +116,8 @@ export function SharingForm({
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-6">
-        <Submit>Save who sees this</Submit>
-        <Link href={`/plan/${planId}/e/${itemId}`} className="button-quiet">
+        <Submit>{section ? "Save for the whole chapter" : "Save who sees this"}</Submit>
+        <Link href={back} className="button-quiet">
           Cancel
         </Link>
       </div>

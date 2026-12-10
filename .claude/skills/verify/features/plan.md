@@ -3,7 +3,7 @@
 A planner writes down what their family will need, chapter by chapter, and decides who sees each
 entry now and who receives it later.
 
-<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file], api:GET /plan/[id]/download -->
+<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/s/[section]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file], api:GET /plan/[id]/download -->
 
 ## Sub-features
 
@@ -17,7 +17,10 @@ entry now and who receives it later.
 - chapter (`s/[section]`), add (`add/[kind]`), entry (`e/[item]`), edit, share: entries by kind;
   fields from the taxonomy (packages/core/src/taxonomy.ts); secrets refused before saving
   (`findSecrets`); sharing (now: me, helpers or circle; after: circle, executor, chosen people or
-  nobody; incapacity yes or no) set by the planner only.
+  nobody; incapacity yes or no) set by the planner only. A chapter groups its kinds as "Written
+  down", "Still to answer" (essentials) and "You could also add". "Who sees this chapter"
+  (`s/[section]/share`, planner only) sets every entry of the chapter at once (`shareSection`);
+  each entry can still differ after. Changing only who sees an entry never marks it checked.
 - needs checking: an entry an assistant added or changed shows "This needs checking" with
   "It's right" (one press, `checkItem`, people only) and "Change something".
 - papers and photos (`e/[item]`, "Papers and photos"): photos (shrunk on the device) and PDFs
@@ -49,7 +52,8 @@ entry now and who receives it later.
 
 ## How to check it
 
-Static: `test/plan.test.ts` (adding, sharing, secrets, removing), `test/mcp.test.ts` (drafts,
+Static: `test/plan.test.ts` (adding, sharing, secrets, removing), `test/sharing.test.ts` (a
+whole chapter at once, planner only, never after a death; a sharing change keeps "needs checking"), `test/mcp.test.ts` (drafts,
 `checkItem` refuses an assistant, `change_entry` refuses secrets), `test/export.test.ts` (a real ZIP, papers byte for byte, escaped
 text, a helper's archive without what isn't shared), `test/erase.test.ts` (nothing
 left: rows, history, stored bytes; planner and fresh only), `test/entry-files.test.ts` (sealed at rest, photos and PDFs
@@ -63,11 +67,14 @@ Runtime (from `apps/web`):
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/files-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/delete-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/export-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/sharing-check.ts $PORT
 for f in contents chapter entry next print; do
   ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/shots.ts $PORT $f; done
 ```
 
-Proves it when: flow-check prints `flow check passed` (a new person signs up, starts a plan,
+Proves it when: sharing-check prints `sharing check passed` (a throwaway plan's money chapter set
+to "Everyone in my circle" in one save, both entries changed, a doctor elsewhere untouched; it
+erases its plan); flow-check prints `flow check passed` (a new person signs up, starts a plan,
 answers the first question and finds the entry on the contents page, and a typed password is
 caught before saving); connector-check's last two steps show Claude's entry listed under "needs
 checking" on Margaret's contents page, "It's right" marking it checked, and the list empty after;

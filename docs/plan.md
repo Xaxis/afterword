@@ -18,7 +18,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 | Part | What a person can do | Proof |
 |---|---|---|
 | Sign-in | Get a six-number code by email, or use a passkey | `scripts/flow-check.ts` |
-| The plan | Nine chapters, guided start through the essentials, entries with plain fields, secrets refused, sharing per entry, removing and bringing back, print, deleting a plan for good | `test/plan.test.ts`, `test/erase.test.ts`, flow-check, delete-check, shots |
+| The plan | Nine chapters, guided start through the essentials, entries with plain fields, secrets refused, sharing per entry or a whole chapter at once, removing and bringing back, print, deleting a plan for good | `test/plan.test.ts`, `test/erase.test.ts`, flow-check, delete-check, shots |
 | Papers and photos | A scan or photo kept with an entry, sealed, following the entry's sharing and release | `test/entry-files.test.ts`, `scripts/files-check.ts` |
 | The circle | Invite helpers and trusted contacts, name an executor, approve, change, remove | `test/plan.test.ts`, shots |
 | Passing it on | Report, a second person's confirmation, a wait the planner can stop with one press (the same link in every email), incapacity and death releases, and a living planner taking a plan back | `test/release.test.ts`, `scripts/release-check.ts`, `scripts/takeback-check.ts` |
@@ -64,28 +64,26 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    to official forms and professionals and tracks each step (chosen, signed, witnessed, where the
    original is); it never drafts. Research in `docs/research/08-legal-pathways.md`, then the
    taxonomy, then the screens.
-4. **Who sees a whole chapter.** Set sharing for every entry in a chapter at once, with each
-   entry still free to differ.
-5. **Paying for it,** through Admission (the owner's billing service), on the research's terms:
+4. **Paying for it,** through Admission (the owner's billing service), on the research's terms:
    the essentials, the circle, the connectors and release are free forever; Keeper $59 a year or
    $179 once; Family $99 a year; no monthly plan. After a death, billing stops, nothing is deleted,
    and a released plan stays readable free for at least 10 years (`06-business.md`, section 2).
    Prices go live only after the owner sees them in test mode.
-6. **Closer to the research on passing a plan on** (`docs/research/03-trust-release-security.md`,
+5. **Closer to the research on passing a plan on** (`docs/research/03-trust-release-security.md`,
    sections 1 and 2): confirming kept to trusted contacts (today anyone in the circle for 30 days
    may confirm); a report
    nobody else can confirm asks for a death certificate or an obituary link; warnings reach the
    planner by text message as well as email; an incapacity release lapses after 90 days unless
    renewed.
-7. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`):
+6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`):
    review the essentials (debts, pensions, where the POLST form is, conditions and allergies,
    dependents and pets); a "Not sure" answer, a "last looked at" date and "Stop for today" on
    every step; a note's suggestions checked a few at a time, numbers confirmed one by one.
-8. **Smaller things:** a script that
+7. **Smaller things:** a script that
    checks passkeys with a virtual authenticator; MCP on SDK v2 (protocol 2026-07-28); a
    published ChatGPT app (consumer plans can't add custom connectors) and a Claude directory
    listing.
-9. **First partners,** once the product has a name it can keep: solo estate-planning attorneys
+8. **First partners,** once the product has a name it can keep: solo estate-planning attorneys
    (prepaid Keeper codes for clients), then hospices and Area Agencies on Aging as free
    distribution (`06-business.md`, section 3).
 
