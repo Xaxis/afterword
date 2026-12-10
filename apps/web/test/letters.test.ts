@@ -128,10 +128,15 @@ describe("letters for people outside the circle", () => {
     await passOn(f, "death");
     // The circle hears that letters will follow, so they can tell Jamie first.
     expect((await mailTo(f.tom.email)).at(-1)?.text).toContain("outside the circle");
-    expect(await mailTo(to)).toEqual([]);
-    await runRelease(later(8 + OUTSIDE_DELAY_DAYS - 1));
-    expect(await mailTo(to)).toEqual([]);
+    // runRelease serves every plan in the shared test database, and other test files run it with
+    // dates further ahead: so judge the wait by when the letter went, whoever sent it.
     await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 0.1));
+    const [when] = await pg()<{ sent_at: Date; released_at: Date }[]>`
+      select s.sent_at, p.released_at from afterword.letter_sends s
+      join afterword.plans p on p.id = s.plan_id where s.item_id = ${f.letterId}`;
+    expect(when!.sent_at.getTime() - when!.released_at.getTime()).toBeGreaterThanOrEqual(
+      OUTSIDE_DELAY_DAYS * DAY,
+    );
     const mails = await mailTo(to);
     expect(mails).toHaveLength(1);
     expect(mails[0]!.subject).toBe("A letter from Margaret Ellis");
