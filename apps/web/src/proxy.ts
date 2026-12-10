@@ -6,12 +6,14 @@
  *   and the crons authenticate themselves or need nothing, and pass through.
  * - A server action (a POST with a Next-Action header) must come from Afterword's own origin, on
  *   top of Next's own check.
+ * - /signin gives the browser its asker cookie (auth/browser.ts) before anything else asks for one.
  * - Every page gets a strict content security policy with a fresh nonce: only scripts Next itself
  *   renders run, so text someone typed (or a model read from a photo) can never execute.
  */
 import { type NextRequest, NextResponse } from "next/server";
+import { ASKER_COOKIE, askerCookie, readCookie } from "./server/auth/browser";
 import { COOKIE, findSession } from "./server/auth/sessions";
-import { sha256 } from "./server/crypto";
+import { randomToken, sha256 } from "./server/crypto";
 
 const PUBLIC: RegExp[] = [
   /^\/$/,
@@ -119,6 +121,17 @@ export async function proxy(req: NextRequest) {
   headers.set("content-security-policy", csp);
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("content-security-policy", csp);
+  // The sign-in page hands the browser its asker cookie before it asks for anything, so every
+  // request after it (a code, a passkey offer, the button) carries the same one. Minted by each
+  // request instead, two at once (a second tab, the page's own two passkey offers) got two, and
+  // the browser kept only one: the other's challenge then failed.
+  if (
+    req.method === "GET" &&
+    pathname === "/signin" &&
+    !/^[A-Za-z0-9_-]{43}$/.test(readCookie(req, ASKER_COOKIE) ?? "")
+  ) {
+    res.headers.append("set-cookie", askerCookie(randomToken(32)));
+  }
   return res;
 }
 

@@ -180,7 +180,11 @@ attack shows.
 
 **Passkeys** (`passkeys.ts`): user verification required, only Afterword's origin. Adding one needs a
 fresh sign-in and is emailed. Once a person has a working passkey, one added in a code sign-in waits
-a day, removing a working one needs a passkey sign-in, and every code sign-in is emailed.
+a day, removing a working one needs a passkey sign-in, and every code sign-in is emailed. Each
+passkey prompt has its own challenge, good once for its few minutes and kept with the browser that
+asked (the sign-in page gives it that asker cookie first). An answer made for another challenge is
+refused without spending the live one, so a second tab, or a stale or forged answer, can't stop
+the person's own (`passkey-check.ts`).
 
 **Sessions** (`sessions.ts`): the cookie holds 32 random bytes; only their SHA-256 is stored. 30 days
 idle, 90 at most, longer than research 03 suggested (section 4.3), because these people sign in

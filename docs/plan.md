@@ -17,7 +17,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 
 | Part | What a person can do | Proof |
 |---|---|---|
-| Sign-in | Get a six-number code by email, or use a passkey | `scripts/flow-check.ts` |
+| Sign-in | Get a six-number code by email, or use a passkey | `scripts/flow-check.ts`, `scripts/passkey-check.ts` |
 | The plan | Nine chapters, guided start through the essentials, entries with plain fields, secrets refused, sharing per entry or a whole chapter at once, removing and bringing back, print, deleting a plan for good | `test/plan.test.ts`, `test/erase.test.ts`, flow-check, delete-check, shots |
 | Papers and photos | A scan or photo kept with an entry, sealed, following the entry's sharing and release | `test/entry-files.test.ts`, `scripts/files-check.ts` |
 | The circle | Invite helpers and trusted contacts, name an executor, approve, change, remove | `test/plan.test.ts`, shots |
@@ -110,10 +110,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    long-term care, dependents, conditions and allergies, pensions and debts among the essentials
    (the POLST, insurance cards and the car stay optional); a note's suggestions checked three at a
    time, each number ticked as checked against the note.
-7. **Smaller things:** a script that
-   checks passkeys with a virtual authenticator; MCP on SDK v2 (protocol 2026-07-28); a
-   published ChatGPT app (consumer plans can't add custom connectors) and a Claude directory
-   listing.
+7. **Smaller things.** Built: `passkey-check.ts` drives passkeys with a virtual authenticator, and
+   found two sign-in bugs it now guards (a second passkey prompt or tab undid the first one's
+   challenge; two first requests got two asker cookies). Still to do: MCP on SDK v2 (protocol
+   2026-07-28); a published ChatGPT app (consumer plans can't add custom connectors) and a Claude
+   directory listing, both once the product has a name it can keep.
 8. **First partners,** once the product has a name it can keep: solo estate-planning attorneys
    (prepaid Keeper codes for clients), then hospices and Area Agencies on Aging as free
    distribution (`06-business.md`, section 3).

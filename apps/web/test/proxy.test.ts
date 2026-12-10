@@ -41,4 +41,19 @@ describe("the proxy", () => {
     );
     expect((await at("/api/auth/passkey/add", "POST")).status).toBe(401);
   });
+
+  it("gives the sign-in page its asker cookie once, so every request after carries the same one", async () => {
+    const first = await at("/signin");
+    const set = first.headers.get("set-cookie") ?? "";
+    expect(set).toMatch(
+      /^__Host-aw_signin=[A-Za-z0-9_-]{43}; Path=\/;.*HttpOnly; Secure; SameSite=Strict/,
+    );
+    const token = set.split(";")[0]!;
+    const again = await proxy(
+      new NextRequest(new URL("/signin", "http://localhost:3570"), { headers: { cookie: token } }),
+    );
+    expect(again.headers.get("set-cookie")).toBeNull();
+    // Other pages leave it alone.
+    expect((await at("/privacy")).headers.get("set-cookie")).toBeNull();
+  });
 });

@@ -56,6 +56,7 @@ curl -s -b $J -o /dev/null -w '%{http_code}\n' localhost:$PORT/settings
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/flow-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/notes-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/comfort-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/passkey-check.ts $PORT
 ```
 
 Proves it when: the code call answers `{"sent":true}`; verify answers 200 and sets the session
@@ -65,7 +66,9 @@ sees a short key refused inside it ("That doesn't look like a whole key."); with
 `.env`, `shots.ts $PORT settings` shows "Your plan: Free" with the four limits, read from the real
 Admission in test mode; comfort-check prints
 `comfort check passed` (Largest makes the root 20px on every page with nothing scrolling sideways
-at 390px, then back to Regular).
+at 390px, then back to Regular); passkey-check prints `passkey check passed` (a virtual
+authenticator sets up "this device" in Settings, the passkey works at once, and with the cookies
+cleared the passkey alone signs back in, with no refused request on the way).
 
 ## Gotchas
 
@@ -76,9 +79,14 @@ at 390px, then back to Regular).
   the person can ask for a new code. If it recurs, capture the request's cookies before changing
   the asker binding, which is what keeps a code asked for elsewhere from being spent.
 - POSTs from another origin are refused by the proxy; send `origin` as above.
-- Passkeys are not driven by any script yet. To check them, use Playwright with a CDP virtual
-  authenticator (`WebAuthn.enable`, `WebAuthn.addVirtualAuthenticator`, ctap2, internal, resident
-  keys, user verification) on `/settings` then `/signin`; report them unverified otherwise.
+- Chrome's virtual authenticator answers the sign-in page's passkey autofill offer at once, which
+  no person does; passkey-check lets that sign them in and presses the button only if it hasn't.
+  Turning automatic presence off makes the authenticator refuse at once, not wait. It clears the
+  local rate limits first: a dozen runs trip the passkey sign-in limit (429), which is right.
+- In development React runs the sign-in page's passkey offer twice, so `/signin` shows two
+  `options` calls. Each ceremony has its own challenge (migration 0008) and the proxy gives
+  `/signin` its asker cookie first, so neither undoes the other; a `verify` 410 means a challenge
+  really was missing.
 - Tests never reach the real Admission: `test/setup.ts` drops `ADMISSION_KEY`, and billing tests
   swap in the fake (`swapAdmission`). After a fake subscription, call `admission().forget(id)` as
   coming back from Checkout does: the client otherwise answers from its cached Free state.

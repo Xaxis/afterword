@@ -650,7 +650,9 @@
       "entry": "apps/web/src/app/(site)/privacy/page.tsx",
       "reach": "http://localhost:$PORT/privacy",
       "area": "privacy",
-      "tests": []
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
     },
     {
       "id": "page:/security",

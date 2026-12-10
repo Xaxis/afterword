@@ -69,6 +69,9 @@ export async function sweepChallenges(): Promise<number> {
   return rows.count;
 }
 
+/** How many passkey ceremonies one browser may have going at once (tabs, prompts). */
+const CHALLENGES_KEPT = 5;
+
 async function putChallenge(
   key: string,
   purpose: "signin" | "register",
@@ -78,21 +81,45 @@ async function putChallenge(
   const expiresAt = new Date(Date.now() + CHALLENGE_MS);
   await pg()`
     insert into afterword.webauthn_challenges (key, purpose, challenge, user_id, expires_at)
-    values (${key}, ${purpose}, ${challenge}, ${userId}, ${expiresAt})
-    on conflict (key, purpose) do update
-      set challenge = excluded.challenge, user_id = excluded.user_id, expires_at = excluded.expires_at`;
+    values (${key}, ${purpose}, ${challenge}, ${userId}, ${expiresAt})`;
+  // One per ceremony, so two tabs don't undo each other; but only the newest few per browser.
+  await pg()`
+    delete from afterword.webauthn_challenges
+    where key = ${key} and purpose = ${purpose} and challenge not in (
+      select challenge from afterword.webauthn_challenges
+      where key = ${key} and purpose = ${purpose}
+      order by expires_at desc limit ${CHALLENGES_KEPT})`;
 }
 
-/** The live challenge, removed as it's read: whatever the answer, it can't be used again. */
+/**
+ * The live challenge this answer was made for, removed as it's read, so it can't be used again.
+ * An answer made for another challenge (an older ceremony on the same page, or a forgery) is
+ * refused without spending the live one: the person's real answer still works.
+ */
 async function takeChallenge(
   key: string,
   purpose: "signin" | "register",
+  answered: string | null,
 ): Promise<{ challenge: string; userId: string | null } | undefined> {
+  if (!answered) return undefined;
   const [row] = await pg()<{ challenge: string; user_id: string | null; expires_at: Date }[]>`
-    delete from afterword.webauthn_challenges where key = ${key} and purpose = ${purpose}
+    delete from afterword.webauthn_challenges
+    where key = ${key} and purpose = ${purpose} and challenge = ${answered}
     returning challenge, user_id, expires_at`;
   if (!row || row.expires_at.getTime() <= Date.now()) return undefined;
   return { challenge: row.challenge, userId: row.user_id };
+}
+
+/** The challenge an answer was made for, from its clientDataJSON; null if it can't be read. */
+function answeredChallenge(clientDataJSON: string): string | null {
+  try {
+    const c = JSON.parse(Buffer.from(clientDataJSON, "base64url").toString("utf8")) as {
+      challenge?: unknown;
+    };
+    return typeof c.challenge === "string" ? c.challenge : null;
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -206,16 +233,20 @@ export async function addPasskey(
   name: string,
   waitsUntil: Date | null,
 ): Promise<Added> {
-  const challenge = await takeChallenge(`session:${sessionId}`, "register");
-  if (!challenge || challenge.userId !== user.id) {
-    return { kind: "no_challenge", message: "That took a little too long. Try again." };
-  }
   const parsed = Registration.safeParse(raw);
   if (!parsed.success) {
     return {
       kind: "bad_answer",
       message: "Your device's answer wasn't a passkey. Try again.",
     };
+  }
+  const challenge = await takeChallenge(
+    `session:${sessionId}`,
+    "register",
+    answeredChallenge(parsed.data.response.clientDataJSON),
+  );
+  if (!challenge || challenge.userId !== user.id) {
+    return { kind: "no_challenge", message: "That took a little too long. Try again." };
   }
   const rp = relyingParty();
   let info: Awaited<ReturnType<typeof verifyRegistrationResponse>>["registrationInfo"];
@@ -270,10 +301,6 @@ export type SignedIn =
     };
 
 export async function verifySignin(asker: string, raw: unknown): Promise<SignedIn> {
-  const challenge = await takeChallenge(asker, "signin");
-  if (!challenge) {
-    return { kind: "no_challenge", message: "That took a little too long. Try again." };
-  }
   const parsed = Authentication.safeParse(raw);
   if (!parsed.success) {
     return {
@@ -282,6 +309,14 @@ export async function verifySignin(asker: string, raw: unknown): Promise<SignedI
     };
   }
   const answer = parsed.data;
+  const challenge = await takeChallenge(
+    asker,
+    "signin",
+    answeredChallenge(answer.response.clientDataJSON),
+  );
+  if (!challenge) {
+    return { kind: "no_challenge", message: "That took a little too long. Try again." };
+  }
   const [passkey] = await pg()<Passkey[]>`
     select * from afterword.passkeys where credential_id = ${answer.id}`;
   const refused = {
