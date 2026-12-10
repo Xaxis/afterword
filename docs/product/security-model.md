@@ -76,7 +76,8 @@ puts on one or more helpers or trusted contacts.
 | Removes people, changes roles, marks executor | Yes | No | No |
 | Sets the release wait and notes by email | Yes | No | No |
 | Deletes the plan, or takes it back after a release | Yes | No | No |
-| Reports, confirms or objects to a release | No | Yes | Yes |
+| Reports or objects to a release | No | Yes | Yes |
+| Confirms a release (after 30 days in the circle) | No | No | Yes |
 | Sees during an incapacity release | - | Entries marked for it | Only if executor |
 | Receives after a death | - | What each entry names them for | Same |
 
@@ -102,8 +103,11 @@ cancellation can be fixed and a wrong release cannot, so stopping is easy and re
 
 1. **Report.** Anyone in the circle but the planner says the planner has died or can no longer
    manage. One report waits at a time.
-2. **Confirm.** Someone else in the circle confirms within 14 days, or it lapses. If nobody else
-   could, the wait is doubled instead (at least 14 days), and the reporter's page says so.
+2. **Confirm.** A trusted contact other than the reporter, in the circle for at least 30 days,
+   confirms within 14 days, or it lapses. If nobody else could, the wait is doubled instead (at
+   least 14 days), the reporter's page says so, and a report of a death needs an obituary link or
+   the funeral home's name, sealed and shown to the circle. Never a death certificate: it often
+   shows the Social Security number, and Afterword keeps no secrets.
 3. **Warn.** The planner is emailed at once, on days 2, 4 and 6 while it waits for a second
    person, the moment someone confirms it, and on days 2, 4 and 6 after that. Every email about
    one report carries the same "I'm here: stop this" link (`hereToken`, an HMAC of the report's
@@ -116,7 +120,8 @@ cancellation can be fixed and a wrong release cannot, so stopping is easy and re
    can't report again for 30 days.
 6. **Release.** Each person can open what the planner chose for them, with the papers and photos
    kept with it. After a death the plan is kept read-only. An incapacity release opens only entries
-   marked for it, to helpers and the executor, and ends when the planner signs in.
+   marked for it, to helpers and the executor, and ends when the planner signs in, or after 90
+   days unless a new, confirmed report from day 60 renews it (research 03, section 1.7).
 7. **Take back.** A living planner can undo a release after a death: "It's me: take my plan back"
    on the contents page. It needs a sign-in from the last 15 minutes and a press, never a mere
    visit, because someone else may be using her signed-in tablet after a real death
@@ -265,19 +270,16 @@ Overlook's cookieless script on public pages only (`apps/web/src/components/Visi
 - **A stranger can use up an address's guesses.** After 10 in a day, any browser that hasn't
   signed in as that address before must wait to enter a code, until the day's window ends. A
   browser that has, or a passkey, still works.
-- **One person can release a plan** when nobody else could confirm: no document is asked for, and
-  the doubled wait is the only check. Research 03 asked for a death certificate or obituary.
-- **Helpers can report and confirm,** where research 03 kept confirming for trusted contacts. Only
-  someone in the circle for at least 30 days may confirm (`canConfirm`, release.ts), but two
-  long-standing helpers together can still release a plan.
+- **One person can release a plan** when nobody else could confirm. For a death they must give an
+  obituary link or a funeral home's name, which nobody checks; the doubled wait and the planner's
+  emails are the real check. An incapacity report from one person needs nothing more.
 - **Warnings are email only,** with no text, call or letter. Reminders stop 6 days after the
   confirmation (or after the report, when nobody could confirm), so with a 14- or 30-day wait, or
   a doubled one, a release can come a week or more after the last email.
 - **Whoever can read the planner's email can sign in as her.** After a death release that includes
   taking the plan back, which closes it to the people it was passed to and lets it be changed
   again. The circle is emailed when it happens.
-- **Not built from research 03:** cooling-off on widening changes, a 90-day lapse for incapacity, a
-  second channel for recipients, a hash-chained log, and any page that shows the log.
+- **Not built from research 03:** cooling-off on widening changes, a second channel for recipients, a hash-chained log, and any page that shows the log.
 - **No page deletes an account;** the privacy page says to write to privacy@afterword.diy. A plan
   can't be deleted here once it was passed on after a death; the executor asks instead.
 - **A daily database backup keeps a deleted plan readable** to whoever holds it and the master key,

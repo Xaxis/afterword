@@ -29,10 +29,14 @@ async function family() {
   const sarah = await person("Sarah");
   await invite(p, true, { name: "Sarah", email: sarah.email, role: "helper" });
   await acceptInvitation(await inviteToken(sarah.email), sarah);
+  // A second trusted contact: only trusted contacts confirm a report.
+  const ann = await person("Ann");
+  await invite(p, true, { name: "Ann", email: ann.email, role: "trusted" });
+  await acceptInvitation(await inviteToken(ann.email), ann);
   // An established circle: they joined two months ago, so they may confirm a report.
   await pg()`update afterword.members set accepted_at = now() - interval '60 days'
              where plan_id = ${p.plan.id} and role <> 'planner'`;
-  return { mom, tom, sarah, planId: p.plan.id };
+  return { mom, tom, sarah, ann, planId: p.plan.id };
 }
 
 function linkIn(text: string): string {
@@ -41,7 +45,7 @@ function linkIn(text: string): string {
 
 describe("passing a plan on", () => {
   it("needs a second person, then the wait, then gives each person what was chosen", async () => {
-    const { mom, tom, sarah, planId } = await family();
+    const { mom, tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     expect(r.releaseAt).toBeNull();
     expect((await mailTo(mom.email)).at(-1)?.subject).toContain("Are you all right");
@@ -49,7 +53,7 @@ describe("passing a plan on", () => {
     // (runRelease covers every plan in the shared test database: judge this plan by its state.)
     await runRelease(later(8));
     expect((await open(tom, planId)).state).toBe("none");
-    await confirmReport(await open(sarah, planId), r.id);
+    await confirmReport(await open(ann, planId), r.id);
     await runRelease(later(6));
     expect((await open(tom, planId)).state).toBe("none");
     await runRelease(later(8));
@@ -69,9 +73,9 @@ describe("passing a plan on", () => {
   });
 
   it("stops the moment the planner opens their plan", async () => {
-    const { mom, tom, sarah, planId } = await family();
+    const { mom, tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
-    await confirmReport(await open(sarah, planId), r.id);
+    await confirmReport(await open(ann, planId), r.id);
     const mp = await open(mom, planId);
     expect(mp.stopped).toBe("report");
     expect(await waitingReport(mp)).toBeNull();
@@ -94,7 +98,7 @@ describe("passing a plan on", () => {
   });
 
   it("stops when anyone in the circle says it's a mistake", async () => {
-    const { tom, sarah, planId } = await family();
+    const { tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     await stopReport(await open(sarah, planId), r.id, "Mom is at the lake");
     expect(await waitingReport(await open(tom, planId))).toBeNull();
@@ -118,7 +122,7 @@ describe("passing a plan on", () => {
   });
 
   it("opens only what's marked for incapacity, and closes it when the planner returns", async () => {
-    const { mom, tom, sarah, planId } = await family();
+    const { mom, tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
     await confirmReport(await open(tom, planId), r.id);
     await runRelease(later(8));
@@ -150,7 +154,7 @@ describe("passing a plan on", () => {
   });
 
   it("keeps the first email's link working after reminders, and tells the planner of a confirmation", async () => {
-    const { mom, tom, sarah, planId } = await family();
+    const { mom, tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     const first = linkIn((await mailTo(mom.email)).at(-1)!.text);
     // runRelease covers every plan in the shared test database, so count this planner's mail.
@@ -162,8 +166,8 @@ describe("passing a plan on", () => {
     // Day 2: a reminder, with the same link, not a new one that kills the first.
     expect(await remindedHer(later(2.1))).toBe(1);
     expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
-    // Sarah confirms: the planner hears it, with the same link.
-    await confirmReport(await open(sarah, planId), r.id);
+    // Ann confirms: the planner hears it, with the same link.
+    await confirmReport(await open(ann, planId), r.id);
     const told = (await mailTo(mom.email)).at(-1)!;
     expect(told.subject).toContain("passed on unless you stop it");
     expect(linkIn(told.text)).toBe(first);
@@ -177,9 +181,9 @@ describe("passing a plan on", () => {
   });
 
   it("lets a living planner take back a plan passed on by mistake, but only deliberately", async () => {
-    const { mom, tom, sarah, planId } = await family();
+    const { mom, tom, sarah, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
-    await confirmReport(await open(sarah, planId), r.id);
+    await confirmReport(await open(ann, planId), r.id);
     await runRelease(later(8));
     // Opening the plan isn't enough: someone may be using her tablet after a real death.
     const mp = await open(mom, planId);
@@ -199,13 +203,13 @@ describe("passing a plan on", () => {
     });
   });
 
-  it("lets only someone in the circle for 30 days confirm, and doubles the wait when nobody can", async () => {
-    const { mom, tom, sarah, planId } = await family();
+  it("lets only a trusted contact of 30 days confirm, and doubles the wait when nobody can", async () => {
+    const { mom, tom, sarah, ann, planId } = await family();
     const newcomer = await person("Jamie");
     await invite(await open(mom, planId), true, {
       name: "Jamie",
       email: newcomer.email,
-      role: "helper",
+      role: "trusted",
     });
     await acceptInvitation(await inviteToken(newcomer.email), newcomer);
     const r = await makeReport(await open(tom, planId), { kind: "death" });
@@ -213,15 +217,75 @@ describe("passing a plan on", () => {
     await expect(confirmReport(await open(newcomer, planId), r.id)).rejects.toMatchObject({
       code: "too_new",
     });
-    // The newcomer can still say it's a mistake.
+    // A helper of long standing still isn't a trusted contact.
+    await expect(confirmReport(await open(sarah, planId), r.id)).rejects.toMatchObject({
+      code: "not_trusted",
+    });
+    // Anyone can still say it's a mistake.
     await stopReport(await open(newcomer, planId), r.id);
     expect(await waitingReport(await open(sarah, planId))).toBeNull();
 
-    // If only newcomers are left to confirm, the reporter is alone: the wait is doubled instead.
-    await pg()`update afterword.members set removed_at = now() where plan_id = ${planId} and user_id = ${sarah.id}`;
+    // If only newcomers and helpers are left, the reporter is alone: the wait is doubled, and a
+    // death needs an obituary link or the funeral home's name (never a death certificate).
+    await pg()`update afterword.members set removed_at = now() where plan_id = ${planId} and user_id = ${ann.id}`;
     await pg()`delete from afterword.reports where plan_id = ${planId}`;
-    const alone = await makeReport(await open(tom, planId), { kind: "death" });
+    await expect(makeReport(await open(tom, planId), { kind: "death" })).rejects.toMatchObject({
+      code: "evidence",
+    });
+    await expect(
+      makeReport(await open(tom, planId), { kind: "death", obituary: "my cousin said so" }),
+    ).rejects.toMatchObject({ code: "bad_link" });
+    const alone = await makeReport(await open(tom, planId), {
+      kind: "death",
+      obituary: "https://www.legacy.com/us/obituaries/name/margaret-ellis",
+    });
     expect(alone.confirmBy).toBeNull();
     expect(alone.releaseAt).not.toBeNull();
+    // Everyone in the circle sees what was given; it's sealed in the database.
+    expect((await waitingReport(await open(sarah, planId)))?.evidence).toEqual({
+      obituary: "https://www.legacy.com/us/obituaries/name/margaret-ellis",
+    });
+    const [row] = await pg()<{ evidence_sealed: string }[]>`
+      select evidence_sealed from afterword.reports where id = ${alone.id}`;
+    expect(row!.evidence_sealed).not.toContain("legacy.com");
+    // An incapacity report from a lone reporter needs no such thing: the doubled wait is enough.
+    await pg()`delete from afterword.reports where plan_id = ${planId}`;
+    const lone = await makeReport(await open(tom, planId), { kind: "incapacity" });
+    expect(lone.confirmBy).toBeNull();
+  });
+
+  it("ends an incapacity release after 90 days unless renewed from day 60", async () => {
+    const { mom, tom, sarah, ann, planId } = await family();
+    const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    await confirmReport(await open(ann, planId), r.id);
+    await runRelease(later(8));
+    expect((await open(tom, planId)).state).toBe("incapacity");
+    // Too early to renew: it's still open for weeks.
+    await expect(makeReport(await open(tom, planId), { kind: "incapacity" })).rejects.toMatchObject(
+      { code: "already" },
+    );
+    // Day 89 of the release: still open. Day 91: private to Margaret again, and everyone is told.
+    await pg()`update afterword.plans set released_at = now() - interval '89 days' where id = ${planId}`;
+    await runRelease(new Date());
+    expect((await open(tom, planId)).state).toBe("incapacity");
+    await pg()`update afterword.plans set released_at = now() - interval '91 days' where id = ${planId}`;
+    await runRelease(new Date());
+    expect((await open(tom, planId)).state).toBe("none");
+    expect((await mailTo(tom.email)).at(-1)?.subject).toContain("is private to Margaret again");
+    expect((await mailTo(mom.email)).at(-1)?.subject).toBe("Your plan is private to you again");
+
+    // Opened again, then renewed in time: it runs 90 more days from the renewal's release.
+    const again = await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    await confirmReport(await open(ann, planId), again.id);
+    await runRelease(later(8));
+    expect((await open(tom, planId)).state).toBe("incapacity");
+    await pg()`update afterword.plans set released_at = now() - interval '61 days' where id = ${planId}`;
+    const renewal = await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    await confirmReport(await open(tom, planId), renewal.id);
+    await runRelease(later(8));
+    const [plan] = await pg()<{ released_at: Date }[]>`
+      select released_at from afterword.plans where id = ${planId}`;
+    expect(plan!.released_at.getTime()).toBeGreaterThan(Date.now() + 7 * DAY);
+    expect((await open(tom, planId)).state).toBe("incapacity");
   });
 });

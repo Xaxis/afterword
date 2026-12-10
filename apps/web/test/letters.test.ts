@@ -54,15 +54,19 @@ async function family() {
   const sarah = await person("Sarah");
   await invite(p, true, { name: "Sarah", email: sarah.email, role: "helper" });
   await acceptInvitation(await inviteToken(sarah.email), sarah);
+  // A second trusted contact: only trusted contacts confirm a report.
+  const ann = await person("Ann");
+  await invite(p, true, { name: "Ann", email: ann.email, role: "trusted" });
+  await acceptInvitation(await inviteToken(ann.email), ann);
   await pg()`update afterword.members set accepted_at = now() - interval '60 days'
              where plan_id = ${p.plan.id} and role <> 'planner'`;
-  return { mom, tom, sarah, planId: p.plan.id, letterId: letter.id, bankId: bank.id };
+  return { mom, tom, sarah, ann, planId: p.plan.id, letterId: letter.id, bankId: bank.id };
 }
 
-/** Tom reports, Sarah confirms, and the plan's 7-day wait passes: released at `later(8)`. */
+/** Tom reports, Ann confirms, and the plan's 7-day wait passes: released at `later(8)`. */
 async function passOn(f: Awaited<ReturnType<typeof family>>, kind: "death" | "incapacity") {
   const r = await makeReport(await open(f.tom, f.planId), { kind });
-  await confirmReport(await open(f.sarah, f.planId), r.id);
+  await confirmReport(await open(f.ann, f.planId), r.id);
   await runRelease(later(8));
   expect((await open(f.tom, f.planId)).state).toBe(kind);
 }

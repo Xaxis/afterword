@@ -26,7 +26,7 @@ import { listMembers } from "@/server/plan/circle";
 import { countKinds, listItems, skippedKinds } from "@/server/plan/items";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
-import { waitingReport } from "@/server/plan/release";
+import { canConfirm, waitingReport } from "@/server/plan/release";
 import { nextSteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 import { takeBack } from "./release-actions";
@@ -82,7 +82,9 @@ export default async function Contents({
           <Link href={`/plan/${id}/report`} className="button button-secondary">
             {waiting.confirmer || waiting.reporter.name === "you"
               ? "See what happens next"
-              : "Confirm it, or say it's a mistake"}
+              : canConfirm(p)
+                ? "Confirm it, or say it's a mistake"
+                : "See it, or say it's a mistake"}
           </Link>
         </div>
       ) : null}

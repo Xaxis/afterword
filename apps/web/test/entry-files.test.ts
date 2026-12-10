@@ -184,8 +184,9 @@ describe("papers and photos on an entry", () => {
     await expect(listEntryFiles(await open(tom, planId), item.id)).rejects.toMatchObject({
       code: "not_found",
     });
-    const r = await makeReport(await open(tom, planId), { kind: "death" });
-    await confirmReport(await open(sarah, planId), r.id);
+    // Sarah reports; Tom, a trusted contact, confirms.
+    const r = await makeReport(await open(sarah, planId), { kind: "death" });
+    await confirmReport(await open(tom, planId), r.id);
     await runRelease(new Date(Date.now() + 30 * 86_400_000));
     const tp = await open(tom, planId);
     expect(tp.state).toBe("death");

@@ -44,8 +44,8 @@ export default async function ReleasePage({
       ) : null}
       <h1 className="text-h1 mb-4">How your plan is passed on</h1>
       <p className="text-lead mb-8 font-serif">
-        Nothing is passed on until Afterword is told, a second person confirms it, and a wait has
-        passed. If you sign in at any point, it stops.
+        Nothing is passed on until Afterword is told, one of your trusted contacts confirms it, and
+        a wait has passed. If you sign in at any point, it stops.
       </p>
 
       <section aria-labelledby="h-steps" className="card card-pad mb-6">
@@ -56,9 +56,9 @@ export default async function ReleasePage({
           {[
             "Someone in your circle tells Afterword that you have died, or can no longer manage.",
             "We email you straight away, and again on days 2, 4 and 6, with a link that stops it. Signing in stops it too.",
-            "Someone else in your circle confirms it within 14 days, or it lapses.",
+            "One of your trusted contacts, in your circle for at least 30 days, confirms it within 14 days, or it lapses.",
             "Then we wait the time you choose below. Anyone in your circle can say it's a mistake.",
-            "When the wait is over, each person can open what you chose for them, and nothing else.",
+            "When the wait is over, each person can open what you chose for them, and nothing else. If you can't manage, that lasts 90 days unless your trusted contacts renew it.",
           ].map((step, i) => (
             <li key={step} className="flex gap-4">
               <span
@@ -71,13 +71,15 @@ export default async function ReleasePage({
             </li>
           ))}
         </ol>
-        {reporters < 2 ? (
+        {reporters === 0 || shares.trusted < 2 ? (
           <p className="inset">
             <strong className="font-sans">Worth knowing: </strong>
             {reporters === 0
               ? "Nobody is in your circle yet, so nobody can tell Afterword. "
-              : "Only one person is in your circle, so nobody can confirm a report; instead we'd wait twice as long. "}
-            <Link href={`/plan/${id}/circle/invite`}>Invite someone you trust</Link>.
+              : shares.trusted === 0
+                ? "You have no trusted contacts yet, so nobody can confirm a report. Instead we'd wait twice as long, and a report of your death would need a link to an obituary or the funeral home's name. "
+                : "You have one trusted contact. If they make a report, nobody else can confirm it, so we'd wait twice as long. Two trusted contacts are safer. "}
+            <Link href={`/plan/${id}/circle/invite`}>Invite a trusted contact</Link>.
           </p>
         ) : null}
       </section>

@@ -286,8 +286,10 @@ Margaret checking Claude's entry on the site).
 ## 12. Reporting, and passing a plan on
 
 Rules: `apps/web/src/server/plan/release.ts` and `life.ts`. The planner reads them on
-`/plan/[id]/release`, "How your plan is passed on": "Nothing is passed on until Afterword is told, a
-second person confirms it, and a wait has passed. If you sign in at any point, it stops."
+`/plan/[id]/release`, "How your plan is passed on": "Nothing is passed on until Afterword is told, one
+of your trusted contacts confirms it, and a wait has passed. If you sign in at any point, it stops."
+With fewer than two trusted contacts, the page says what that means and offers "Invite a trusted
+contact".
 
 **Reporting (anyone in the circle but the planner).** "Tell Afterword that Margaret has died or can no
 longer manage" on the contents page opens `/plan/[id]/report`, "Let Afterword know about Margaret".
@@ -296,17 +298,26 @@ because of illness or injury". An optional note everyone sees. "What happens nex
 and a required tick, "I understand, and what I'm telling Afterword is true". Primary: **"Tell
 Afterword"**. One report waits at a time.
 
+When nobody else could confirm (no other trusted contact of 30 days), the form adds "If Margaret has
+died": "A link to the obituary" or "Or the name of the funeral home", one of which a report of a
+death needs ("Nobody else can confirm this yet, so add a link to the obituary, or the name of the
+funeral home."). It says "Please don't add a death certificate: it often shows a Social Security
+number", which Afterword never keeps. Both are sealed, and everyone in the circle sees them on the
+report page. A report that Margaret can't manage needs neither: its doubled wait is the safeguard.
+
 **Alerts to the planner, by email only.** At once (day 0): "Are you all right? Someone has contacted
 Afterword about you", with one button, **"I'm here: stop this"**. Again on days 2, 4 and 6 while it
 waits for a second person. The moment someone confirms it: "Are you all right? Your plan will be
 passed on unless you stop it", and again on days 2, 4 and 6 after that. Every email about one report
 carries the same link, so pressing an older one still works.
 
-**Confirming (a second person, within 14 days).** The others are emailed, and their contents page
-says "Tom Ellis told Afterword that Margaret has died." with "Confirm it, or say it's a mistake". The
-report page shows when, what was written, and what happens next. "Only confirm it if you know it to be
-true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report, and only
-someone in the circle for at least 30 days can confirm one: a newer member reads why, and can still
+**Confirming (a trusted contact, within 14 days).** The others are emailed, and their contents page
+says "Tom Ellis told Afterword that Margaret has died." with "Confirm it, or say it's a mistake" for a
+trusted contact, and "See it, or say it's a mistake" for anyone else. The report page shows when, what
+was written, the obituary or funeral home if given, and what happens next. "Only confirm it if you
+know it to be true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report,
+and only a trusted contact in the circle for at least 30 days can confirm one: a helper reads "Only
+Margaret's trusted contacts can confirm this", a newer trusted contact reads why, and both can still
 say it's a mistake. Unconfirmed, it lapses after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
 the planner's wait, at least 14 days), and the release page warns the planner of this. The reporter
 is told so too: "Nobody else in the circle can confirm it, so we'll wait twice as long before
@@ -338,7 +349,11 @@ your time: nothing in it will change." The plan is read-only for everyone, the p
 **Incapacity is different.** Helpers and the executor see what the planner marked "Let my helpers and
 executor see it" (health and money entries, by default). The plan stays editable, and it all closes
 the moment the planner signs in: "Welcome back. What was opened while you couldn't manage is private
-to you again."
+to you again." Otherwise it lasts 90 days: the report page says "Margaret's plan is open to the
+people who look after things until March 9, 2027", and from day 60 offers "Margaret still can't
+manage: keep the plan open for another 90 days", a new report that is confirmed like any other and
+starts 90 days again. On day 90 without one, it closes, and everyone in the circle and the planner
+are emailed: "... is private to Margaret again".
 
 **What the planner checks.** The release page's "What each person would receive" shows, after a death
 and on incapacity, what everyone gets, what only one person gets, and "Nobody yet": entries nobody
@@ -347,10 +362,12 @@ addresses. Each is named "Bank account: First
 Federal", or just "Will" for an entry called by its kind, with "(not yet checked)" after any entry
 nobody has checked.
 
-Driven by `release-check.ts` (the tick is required; Tom reports; Sarah confirms; Margaret stops it from
-the emailed link, once; her opening the plan stops a second report; the release page). The release
-after the wait, the reminders and the lapse are not driven by a script; `apps/web/test/release.test.ts`
-covers the reminders, the one link and the email on confirmation.
+Driven by `release-check.ts` (the tick is required; Tom, the only trusted contact, must name the funeral
+home; Sarah, a helper, sees it and can't confirm; Margaret stops it from the emailed link, once; Sarah
+reports that Margaret can't manage and Tom confirms; her opening the plan stops it; the release
+page). The release after the wait, the reminders and the lapses are not driven by a script;
+`apps/web/test/release.test.ts` covers the reminders, the one link, the email on confirmation,
+trusted-only confirming, the obituary or funeral home, and the 90-day end and renewal.
 
 ## 13. Taking a plan back (planner only)
 

@@ -87,11 +87,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    and a released plan stays readable free for at least 10 years (`06-business.md`, section 2).
    Prices go live only after the owner sees them in test mode.
 5. **Closer to the research on passing a plan on** (`docs/research/03-trust-release-security.md`,
-   sections 1 and 2): confirming kept to trusted contacts (today anyone in the circle for 30 days
-   may confirm); a report
-   nobody else can confirm asks for a death certificate or an obituary link; warnings reach the
-   planner by text message as well as email; an incapacity release lapses after 90 days unless
-   renewed.
+   sections 1 and 2). Built: only trusted contacts of 30 days confirm; a report of a death nobody
+   else can confirm needs an obituary link or the funeral home's name (not a death certificate,
+   which often shows the Social Security number); an incapacity release ends after 90 days unless
+   renewed. Still to do: warnings to the planner by text message as well as email, which needs a
+   text-message provider (the owner's account and money).
 6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`):
    review the essentials (debts, pensions, where the POLST form is, conditions and allergies,
    dependents and pets); a "Not sure" answer, a "last looked at" date and "Stop for today" on

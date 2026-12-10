@@ -1,8 +1,9 @@
 /**
  * Drives passing a plan on for real, in Chromium against the running app, on the demo plan
- * (scripts/demo.ts): Tom tells Afterword that Margaret has died, Sarah sees it and confirms it,
- * Margaret stops it from the link in her email without signing in, and when Sarah reports
- * again, Margaret opening her plan stops that too. Screenshots each step into .local/shots.
+ * (scripts/demo.ts): Tom, her only trusted contact, tells Afterword that Margaret has died and must
+ * name the funeral home; Sarah, a helper, sees it but can't confirm; Margaret stops it from the
+ * link in her email without signing in. Then Sarah reports that Margaret can't manage, Tom
+ * confirms it, and Margaret opening her plan stops that too. Screenshots each step into .local/shots.
  * Clears the demo plan's reports first, so it can run again. Local only.
  *   heavy pnpm exec tsx scripts/release-check.ts [port]
  */
@@ -85,6 +86,8 @@ try {
   await tom.page.goto(`${base}/plan/${planId}`);
   await tom.page.getByRole("link", { name: /Tell Afterword that Margaret has died/ }).click();
   await expectText(tom.page, "Let Afterword know about Margaret");
+  // Tom is Margaret's only trusted contact: nobody else could confirm, so a death needs more.
+  await expectText(tom.page, "Nobody else in Margaret's circle can confirm this yet");
   await shot(tom.page, "report-form");
   await tom.page.getByRole("button", { name: "Tell Afterword" }).click();
   await expectText(tom.page, "Tick the box");
@@ -92,21 +95,29 @@ try {
   await tom.page.getByLabel("Anything the others should know").fill("Mom died at home last night.");
   await tom.page.getByLabel(/I understand/).check();
   await tom.page.getByRole("button", { name: "Tell Afterword" }).click();
+  await expectText(tom.page, "add a link to the obituary, or the name of the funeral home");
+  await tom.page.getByLabel("Margaret has died").check();
+  await tom.page.getByLabel("Or the name of the funeral home").fill("Hillside Funeral Home");
+  await tom.page.getByLabel(/I understand/).check();
+  await tom.page.getByRole("button", { name: "Tell Afterword" }).click();
   await expectText(tom.page, "We've emailed Margaret");
+  await expectText(tom.page, "we'll wait twice as long");
   await shot(tom.page, "report-told");
-  step("Tom told Afterword (the box must be ticked first)");
+  step("Tom, the only trusted contact, told Afterword, and had to name the funeral home");
 
   const sarah = await as(SARAH);
   await sarah.page.goto(`${base}/plan/${planId}`);
   await expectText(sarah.page, "Tom Ellis told Afterword that Margaret has died");
   await shot(sarah.page, "contents-waiting");
-  await sarah.page.getByRole("link", { name: "Confirm it, or say it's a mistake" }).click();
-  await expectText(sarah.page, "Mom died at home last night.");
-  await shot(sarah.page, "report-confirm");
-  await sarah.page.getByRole("button", { name: "Yes, I confirm it" }).click();
-  await expectText(sarah.page, "We'll email everyone when the plan is passed on");
+  await sarah.page.getByRole("link", { name: "See it, or say it's a mistake" }).click();
+  await expectText(sarah.page, "Hillside Funeral Home");
+  // Nobody else could confirm it, so the doubled wait is already running.
   await expectText(sarah.page, "The plan will be passed on");
-  step("Sarah saw it on the contents page and confirmed it");
+  if (await sarah.page.getByRole("button", { name: "Yes, I confirm it" }).count()) {
+    throw new Error("a helper was offered to confirm");
+  }
+  await shot(sarah.page, "report-helper");
+  step("Sarah, a helper, sees it, the funeral home and the doubled wait, and can't confirm it");
 
   const link = await hereLink(started);
   const stranger = await as(null);
@@ -131,12 +142,19 @@ try {
   await sarah.page.getByLabel(/can no longer manage their own affairs/).check();
   await sarah.page.getByLabel(/I understand/).check();
   await sarah.page.getByRole("button", { name: "Tell Afterword" }).click();
-  await expectText(sarah.page, "We've emailed Margaret");
+  await expectText(sarah.page, "asked Margaret's trusted contacts to confirm it");
+  await tom.page.goto(`${base}/plan/${planId}`);
+  await tom.page.getByRole("link", { name: "Confirm it, or say it's a mistake" }).click();
+  await shot(tom.page, "report-confirm");
+  await tom.page.getByRole("button", { name: "Yes, I confirm it" }).click();
+  await expectText(tom.page, "We'll email everyone when the plan is passed on");
+  await expectText(tom.page, "The plan will be passed on");
+  step("Sarah reported that Margaret can't manage, and Tom, a trusted contact, confirmed it");
   const margaret = await as(MOM);
   await margaret.page.goto(`${base}/plan/${planId}`);
   await expectText(margaret.page, "Because you're here, we've stopped it");
   await shot(margaret.page, "contents-stopped");
-  step("Margaret opening her plan stopped Sarah's report");
+  step("Margaret opening her plan stopped it");
 
   const wide = await as(MOM, 1280);
   await wide.page.goto(`${base}/plan/${planId}/release`);

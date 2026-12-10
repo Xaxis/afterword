@@ -26,7 +26,12 @@ export async function tellAfterword(form: FormData): Promise<void> {
         `${back}?problem=${encodeURIComponent("Tick the box to say you understand what happens next.")}`,
       );
     }
-    await makeReport(p, { kind: str(form, "kind"), note: str(form, "note") });
+    await makeReport(p, {
+      kind: str(form, "kind"),
+      note: str(form, "note"),
+      obituary: str(form, "obituary"),
+      funeralHome: str(form, "funeral_home"),
+    });
   } catch (e) {
     if (isNextSignal(e)) throw e;
     redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);

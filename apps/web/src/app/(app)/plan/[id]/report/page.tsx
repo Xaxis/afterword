@@ -7,7 +7,14 @@ import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { firstName } from "@/server/plan/access";
 import { pagePlan } from "@/server/plan/page";
-import { canConfirm, waitingReport } from "@/server/plan/release";
+import {
+  CONFIRMER_DAYS,
+  canConfirm,
+  INCAPACITY_DAYS,
+  incapacityDates,
+  noOtherConfirmer,
+  waitingReport,
+} from "@/server/plan/release";
 import { reportAnswer, tellAfterword } from "../release-actions";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +34,9 @@ export default async function ReportPage({
   const owner = firstName(p.name);
   const r = await waitingReport(p);
   const mine = r && r.reporter.id === p.member.id;
+  const sole = r ? false : await noOtherConfirmer(p);
+  const open = incapacityDates(p);
+  const canRenew = !!open && open.renewFrom.getTime() <= Date.now();
 
   return (
     <Page>
@@ -37,7 +47,7 @@ export default async function ReportPage({
           {sp.told
             ? r && !r.confirmBy
               ? `Thank you. We've emailed ${owner}. Nobody else in the circle can confirm it, so we'll wait twice as long before anything is passed on.`
-              : `Thank you. We've emailed ${owner}, and asked the others in the circle to confirm it.`
+              : `Thank you. We've emailed ${owner}, and asked ${owner}'s trusted contacts to confirm it.`
             : sp.confirmed
               ? "Thank you. We'll email everyone when the plan is passed on."
               : "It's stopped. We've told everyone in the circle."}
@@ -69,6 +79,23 @@ export default async function ReportPage({
                 <dd className="writing">{r.note}</dd>
               </div>
             ) : null}
+            {r.evidence?.obituary ? (
+              <div>
+                <dt className="font-sans font-bold">The obituary</dt>
+                <dd>
+                  <a href={r.evidence.obituary} target="_blank" rel="noopener noreferrer nofollow">
+                    {r.evidence.obituary}
+                    <span className="sr-only"> (opens another website)</span>
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+            {r.evidence?.funeralHome ? (
+              <div>
+                <dt className="font-sans font-bold">The funeral home</dt>
+                <dd>{r.evidence.funeralHome}</dd>
+              </div>
+            ) : null}
             <div>
               <dt className="font-sans font-bold">What happens next</dt>
               <dd>
@@ -83,7 +110,7 @@ export default async function ReportPage({
                   </>
                 ) : (
                   <>
-                    Someone else in the circle needs to confirm it
+                    One of {owner}'s trusted contacts needs to confirm it
                     {r.confirmBy ? (
                       <>
                         {" "}
@@ -98,8 +125,10 @@ export default async function ReportPage({
           </dl>
           {!mine && !r.releaseAt && !canConfirm(p) ? (
             <p className="mb-10">
-              You joined {owner}'s circle less than 30 days ago, so someone who has been in it
-              longer needs to confirm this. You can still say it's a mistake, below.
+              {p.role === "trusted"
+                ? `You joined ${owner}'s circle less than ${CONFIRMER_DAYS} days ago, so someone who has been in it longer needs to confirm this.`
+                : `Only ${owner}'s trusted contacts can confirm this.`}{" "}
+              You can still say it's a mistake, below.
             </p>
           ) : null}
           {!mine && !r.releaseAt && canConfirm(p) ? (
@@ -133,6 +162,16 @@ export default async function ReportPage({
         <>
           <h1 className="text-h1 mb-4">Let Afterword know about {owner}</h1>
           <hr className="chapter-rule mb-6" />
+          {open ? (
+            <p className="inset mb-8">
+              {owner}'s plan is open to the people who look after things until{" "}
+              <LocalTime iso={open.ends.toISOString()} as="date" />, while {owner} can't manage.
+              {canRenew
+                ? ` If ${owner} still can't manage, you can tell Afterword again below to keep it open for another ${INCAPACITY_DAYS} days.`
+                : ""}{" "}
+              If {owner} signs in, it becomes private again.
+            </p>
+          ) : null}
           <p className="text-lead mb-8 font-serif">
             {owner} asked Afterword to pass parts of this plan to the people {owner} chose, after{" "}
             {owner} dies or if {owner} can no longer manage. Telling us starts that, carefully.
@@ -152,8 +191,42 @@ export default async function ReportPage({
                     {owner} can no longer manage their own affairs, because of illness or injury
                   </span>
                 </label>
+              ) : canRenew ? (
+                <label className="choice">
+                  <input type="radio" name="kind" value="incapacity" />
+                  <span>
+                    {owner} still can't manage: keep the plan open for another {INCAPACITY_DAYS}{" "}
+                    days
+                  </span>
+                </label>
               ) : null}
             </fieldset>
+            {sole ? (
+              <fieldset className="inset mb-8">
+                <legend className="mb-2 font-serif text-[1.375rem] font-bold">
+                  If {owner} has died
+                </legend>
+                <p className="mb-5">
+                  Nobody else in {owner}'s circle can confirm this yet, so we ask for one of these.
+                  Please don't add a death certificate: it often shows a Social Security number.
+                </p>
+                <label htmlFor="f-obituary" className="label">
+                  A link to the obituary
+                </label>
+                <input
+                  id="f-obituary"
+                  name="obituary"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  className="input mb-5"
+                />
+                <label htmlFor="f-funeral" className="label">
+                  Or the name of the funeral home
+                </label>
+                <input id="f-funeral" name="funeral_home" type="text" className="input" />
+              </fieldset>
+            ) : null}
             <div className="mb-8">
               <label htmlFor="f-note" className="label">
                 Anything the others should know
@@ -168,8 +241,9 @@ export default async function ReportPage({
                   We email {owner}, with a way to stop it. If {owner} signs in, it stops.
                 </li>
                 <li>
-                  We ask the others in the circle to confirm it. Someone else needs to, within 14
-                  days.
+                  {sole
+                    ? `Nobody else can confirm it yet, so we wait twice as long, at least 14 days.`
+                    : `We ask ${owner}'s trusted contacts to confirm it. One of them needs to, within 14 days.`}
                 </li>
                 <li>
                   Once confirmed, we wait {p.plan.wait_days} days. Then each person can open what{" "}

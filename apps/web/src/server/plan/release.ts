@@ -4,8 +4,10 @@
  *
  * - Anyone in the circle but the planner can tell Afterword that the planner has died, or can no
  *   longer manage their affairs. One report waits at a time.
- * - A second person in the circle confirms it within 14 days, or it lapses. When the reporter is the
- *   only one who could, the wait is doubled instead (at least 14 days).
+ * - A trusted contact other than the reporter, in the circle for at least 30 days, confirms it
+ *   within 14 days, or it lapses. When nobody else could, the wait is doubled instead (at least 14
+ *   days), and a report of a death needs an obituary link or the funeral home's name. Not a death
+ *   certificate: those often show the Social Security number, which Afterword never keeps.
  * - The planner is emailed at once with a link that stops it without signing in (the same link in
  *   every email about the report), again on days 2, 4 and 6, and when it is confirmed, after which
  *   the reminders count again from the confirmation. The planner opening their plan on the site
@@ -14,7 +16,7 @@
  * - Once confirmed, the plan's wait (7 days unless the planner chose 3 to 30) runs. When it is
  *   over, each person can open what the planner chose for them. After a death the plan is kept
  *   read-only unless the living planner takes it back (takeBackPlan); an incapacity release ends
- *   when the planner signs in.
+ *   when the planner signs in, or after 90 days unless a new report renews it (from day 60).
  * - Someone whose report the planner stopped can't report again for 30 days.
  */
 import { createHmac } from "node:crypto";
@@ -36,6 +38,10 @@ import {
 import { dateWords } from "./words";
 
 export const CONFIRM_DAYS = 14;
+/** An incapacity release lasts this long unless renewed (03-trust-release-security.md, 1.7). */
+export const INCAPACITY_DAYS = 90;
+/** From this day of an incapacity release, a new report can renew it. */
+export const RENEW_FROM_DAYS = 60;
 export const WAITS = [3, 7, 14, 30] as const;
 const DAY = 86_400_000;
 
@@ -45,6 +51,7 @@ export interface ReportRow {
   kind: "death" | "incapacity";
   reported_by: string;
   note_sealed: string | null;
+  evidence_sealed: string | null;
   status: "waiting" | "released" | "cancelled";
   confirmed_by: string | null;
   confirmed_at: Date | null;
@@ -64,6 +71,8 @@ export interface Report {
   reporter: { id: string; name: string };
   confirmer: { id: string; name: string } | null;
   note: string | null;
+  /** From a lone reporter of a death. */
+  evidence: Evidence | null;
   status: ReportRow["status"];
   createdAt: Date;
   confirmBy: Date | null;
@@ -72,7 +81,28 @@ export interface Report {
   cancelledAt: Date | null;
 }
 
+export interface Evidence {
+  obituary?: string;
+  funeralHome?: string;
+}
+
 const noteAad = (id: string) => `report:${id}:note`;
+const evidenceAad = (id: string) => `report:${id}:evidence`;
+
+/** An obituary link must be a web address; anything else is refused, never guessed at. */
+function obituaryUrl(raw: string): string | undefined {
+  const t = raw.trim();
+  if (!t) return undefined;
+  try {
+    const u = new URL(t);
+    if ((u.protocol === "https:" || u.protocol === "http:") && t.length <= 500) return u.toString();
+  } catch {}
+  throw new AppError(
+    400,
+    "bad_link",
+    "The obituary link should be a web address, starting with https://.",
+  );
+}
 
 async function names(p: OpenPlan): Promise<Map<string, MemberRow>> {
   const rows = await pg()<
@@ -92,6 +122,9 @@ function shape(p: OpenPlan, r: ReportRow, members: Map<string, MemberRow>): Repo
     reporter: who(r.reported_by) ?? { id: r.reported_by, name: "someone" },
     confirmer: who(r.confirmed_by),
     note: r.note_sealed ? unseal(p.key, r.note_sealed, noteAad(r.id)) : null,
+    evidence: r.evidence_sealed
+      ? (JSON.parse(unseal(p.key, r.evidence_sealed, evidenceAad(r.id))) as Evidence)
+      : null,
     status: r.status,
     createdAt: r.created_at,
     confirmBy: r.confirm_by,
@@ -118,23 +151,38 @@ export async function lastEnded(p: OpenPlan): Promise<Report | null> {
 
 /** The others in the circle who could confirm a report from this member. */
 /**
- * Who may confirm a report: someone in the circle for at least 30 days, so a person invited
- * yesterday can't confirm a false one (docs/research/03-trust-release-security.md, section 1.6).
- * Everyone else is still told, and can still say it's a mistake.
+ * Who may confirm a report: a trusted contact, in the circle for at least 30 days, so a person
+ * invited yesterday can't confirm a false one (docs/research/03-trust-release-security.md, sections
+ * 1.6 and 5). Helpers and everyone else are still told, and can still say it's a mistake.
  */
 export const CONFIRMER_DAYS = 30;
 
 async function mayConfirm(planId: string, except: string): Promise<{ id: string }[]> {
   return pg()<{ id: string }[]>`
     select id from afterword.members
-    where plan_id = ${planId} and role <> 'planner' and removed_at is null and approved_at is not null
+    where plan_id = ${planId} and role = 'trusted' and removed_at is null and approved_at is not null
       and accepted_at <= now() - make_interval(days => ${CONFIRMER_DAYS}) and id <> ${except}`;
+}
+
+/** Whether nobody but this person could confirm a report now. */
+export async function noOtherConfirmer(p: OpenPlan): Promise<boolean> {
+  return (await mayConfirm(p.plan.id, p.member.id)).length === 0;
+}
+
+/** When an incapacity release ends unless renewed, and when renewing opens. */
+export function incapacityDates(p: OpenPlan): { ends: Date; renewFrom: Date } | null {
+  if (p.state !== "incapacity" || !p.plan.released_at) return null;
+  const at = p.plan.released_at.getTime();
+  return {
+    ends: new Date(at + INCAPACITY_DAYS * DAY),
+    renewFrom: new Date(at + RENEW_FROM_DAYS * DAY),
+  };
 }
 
 /** Whether this person has been in the circle long enough to confirm a report. */
 export function canConfirm(p: OpenPlan): boolean {
   return (
-    !p.isPlanner &&
+    p.role === "trusted" &&
     !!p.member.accepted_at &&
     p.member.accepted_at.getTime() <= Date.now() - CONFIRMER_DAYS * DAY
   );
@@ -204,18 +252,19 @@ function plannerLetter(
 /** Someone in the circle tells Afterword. */
 export async function makeReport(
   p: OpenPlan,
-  input: { kind: string; note?: string },
+  input: { kind: string; note?: string; obituary?: string; funeralHome?: string },
 ): Promise<Report> {
   if (p.isPlanner)
     throw new AppError(400, "planner", "This is for the people around a plan, not its planner.");
   const kind = input.kind === "death" || input.kind === "incapacity" ? input.kind : null;
   if (!kind) throw new AppError(400, "bad_kind", "Choose what has happened.");
   if (p.state === "death") throw new AppError(409, "kept", "This plan has already been passed on.");
-  if (p.state === "incapacity" && kind === "incapacity") {
+  const open = incapacityDates(p);
+  if (open && kind === "incapacity" && open.renewFrom.getTime() > Date.now()) {
     throw new AppError(
       409,
       "already",
-      "This plan is already open to the people who look after things.",
+      `This plan is already open to the people who look after things, until ${dateWords(open.ends)}. From ${dateWords(open.renewFrom)}, you can tell Afterword again to keep it open.`,
     );
   }
   const [recent] = await pg()<{ id: string }[]>`
@@ -231,7 +280,20 @@ export async function makeReport(
   }
   const others = await confirmers(p.plan.id, p.member.id);
   // Only someone who could confirm it counts: when nobody can, the wait is doubled instead.
-  const sole = (await mayConfirm(p.plan.id, p.member.id)).length === 0;
+  const sole = await noOtherConfirmer(p);
+  const able = new Set((await mayConfirm(p.plan.id, p.member.id)).map((m) => m.id));
+  const evidence: Evidence = {};
+  const obituary = obituaryUrl(input.obituary ?? "");
+  if (obituary) evidence.obituary = obituary;
+  const funeralHome = input.funeralHome?.trim().slice(0, 200);
+  if (funeralHome) evidence.funeralHome = funeralHome;
+  if (sole && kind === "death" && !evidence.obituary && !evidence.funeralHome) {
+    throw new AppError(
+      400,
+      "evidence",
+      "Nobody else can confirm this yet, so add a link to the obituary, or the name of the funeral home.",
+    );
+  }
   const id = newId("r");
   const token = hereToken(id);
   const note = input.note?.trim().slice(0, 2000) || null;
@@ -243,12 +305,18 @@ export async function makeReport(
     await pg().begin(async (tx) => {
       await tx`
         insert into afterword.reports
-          (id, plan_id, kind, reported_by, note_sealed, confirm_by, release_at, cancel_hash)
+          (id, plan_id, kind, reported_by, note_sealed, evidence_sealed, confirm_by, release_at, cancel_hash)
         values (${id}, ${p.plan.id}, ${kind}, ${p.member.id}, ${note ? seal(p.key, note, noteAad(id)) : null},
+                ${Object.keys(evidence).length ? seal(p.key, JSON.stringify(evidence), evidenceAad(id)) : null},
                 ${sole ? null : new Date(now + CONFIRM_DAYS * DAY)}, ${releaseAt}, ${sha256(token)})`;
       await logEvent(
         p.actor,
-        { planId: p.plan.id, action: "release.reported", target: id, detail: { kind, sole } },
+        {
+          planId: p.plan.id,
+          action: "release.reported",
+          target: id,
+          detail: { kind, sole, renewal: !!open },
+        },
         tx,
       );
     });
@@ -274,11 +342,13 @@ export async function makeReport(
         subject: `${reporter} has told Afterword that ${planner} ${what}`,
         heading: `${reporter} has told Afterword that ${planner} ${what}`,
         body: [
-          `Before anything in ${planTitle(p.name)} is passed on, a second person needs to confirm it. If you can, open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`,
+          able.has(o.id)
+            ? `Before anything in ${planTitle(p.name)} is passed on, one of ${planner}'s trusted contacts needs to confirm it. If you can, open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`
+            : `Before anything in ${planTitle(p.name)} is passed on, one of ${planner}'s trusted contacts needs to confirm it. If it isn't true, you can say so in Afterword, and it stops.`,
           `We have emailed ${planner}. If ${planner} signs in, it stops at once.`,
         ],
         action: {
-          label: "Confirm, or say it's a mistake",
+          label: able.has(o.id) ? "Confirm, or say it's a mistake" : "Open Afterword",
           url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/report`,
         },
         key: `reported:${id}:${o.id}`,
@@ -296,6 +366,13 @@ export async function confirmReport(p: OpenPlan, reportId: string): Promise<void
     throw new AppError(403, "not_you", "Someone else in the circle needs to confirm this.");
   }
   if (r.confirmed_at) throw new AppError(409, "confirmed", "This has already been confirmed.");
+  if (p.role !== "trusted") {
+    throw new AppError(
+      403,
+      "not_trusted",
+      `Only ${firstName(p.name)}'s trusted contacts can confirm this. You can still say it's a mistake.`,
+    );
+  }
   if (!canConfirm(p)) {
     throw new AppError(
       403,
@@ -495,7 +572,7 @@ const named = (label: string, title: string) => (title === label ? label : `${la
 
 export async function preview(
   p: OpenPlan,
-): Promise<{ people: number; death: Received; incapacity: Received }> {
+): Promise<{ people: number; trusted: number; death: Received; incapacity: Received }> {
   const members = await pg()<MemberRow[]>`
     select * from afterword.members where plan_id = ${p.plan.id} and role <> 'planner'
       and removed_at is null and approved_at is not null order by created_at`;
@@ -541,13 +618,22 @@ export async function preview(
           : [],
     };
   };
-  return { people: members.length, death: group("death"), incapacity: group("incapacity") };
+  return {
+    people: members.length,
+    trusted: members.filter((m) => m.role === "trusted" && m.accepted_at).length,
+    death: group("death"),
+    incapacity: group("incapacity"),
+  };
 }
 
 /** Every 15 minutes: lapse, remind, release, and send letters outside the circle. Counts only. */
-export async function runRelease(
-  now = new Date(),
-): Promise<{ lapsed: number; reminded: number; released: number; letters: number }> {
+export async function runRelease(now = new Date()): Promise<{
+  lapsed: number;
+  reminded: number;
+  released: number;
+  letters: number;
+  ended: number;
+}> {
   const sys = systemActor("release");
   // Unconfirmed reports past their deadline lapse.
   const lapsed = await pg()<{ id: string; plan_id: string; reported_by: string }[]>`
@@ -622,7 +708,63 @@ export async function runRelease(
     await tellRecipients(r.plan_id, r.kind, r.id, now);
   }
   const letters = await sendOutsideLetters(now);
-  return { lapsed: lapsed.length, reminded, released, letters };
+  const ended = await endIncapacity(now);
+  return { lapsed: lapsed.length, reminded, released, letters, ended };
+}
+
+/**
+ * An incapacity release ends after 90 days unless a new report renewed it: the planner is alive
+ * and keeps their rights, so access by others doesn't run on forever (03, section 1.7). Everyone
+ * in the circle and the planner are told.
+ */
+async function endIncapacity(now: Date): Promise<number> {
+  const sys = systemActor("release");
+  const ended = await pg()<{ id: string; data_key: string; name_sealed: string }[]>`
+    update afterword.plans set release_state = 'none', released_at = null
+    where release_state = 'incapacity'
+      and released_at <= ${now}::timestamptz - make_interval(days => ${INCAPACITY_DAYS})
+    returning id, data_key, name_sealed`;
+  for (const plan of ended) {
+    await logEvent(sys, { planId: plan.id, action: "release.incapacity_lapsed" });
+    const { openPlanKey } = await import("../crypto");
+    const key = openPlanKey(plan.id, plan.data_key);
+    const name = unseal(key, plan.name_sealed, `plan:${plan.id}:name`);
+    const planner = firstName(name);
+    const members = await pg()<{ id: string; email: string }[]>`
+      select id, email from afterword.members where plan_id = ${plan.id} and role <> 'planner'
+        and removed_at is null and accepted_at is not null and approved_at is not null`;
+    for (const m of members) {
+      await sendQuietly(
+        letter({
+          to: m.email,
+          subject: `${planTitle(name)} is private to ${planner} again`,
+          heading: `${planTitle(name)} is private to ${planner} again`,
+          body: [
+            `It was open to the people who look after things for ${INCAPACITY_DAYS} days, while ${planner} couldn't manage. That time is over, so it's private again.`,
+            `If ${planner} still can't manage, one of ${planner}'s trusted contacts can tell Afterword again, and another can confirm it.`,
+          ],
+          action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${plan.id}/report` },
+          key: `incapacity-lapsed:${plan.id}:${m.id}:${now.toISOString().slice(0, 10)}`,
+        }),
+      );
+    }
+    const to = await plannerEmail(plan.id);
+    if (to) {
+      await sendQuietly(
+        letter({
+          to,
+          subject: "Your plan is private to you again",
+          heading: "Your plan is private to you again",
+          body: [
+            `Your circle could see the parts of your plan you chose for when you couldn't manage, for ${INCAPACITY_DAYS} days. That time is over, so it's private to you again.`,
+          ],
+          action: { label: "Open your plan", url: `${env().PUBLIC_ORIGIN}/plan/${plan.id}` },
+          key: `incapacity-lapsed:${plan.id}:planner:${now.toISOString().slice(0, 10)}`,
+        }),
+      );
+    }
+  }
+  return ended.length;
 }
 
 async function tellRecipients(
@@ -674,7 +816,7 @@ async function tellRecipients(
               ]
             : [
                 `${planner} chose to open some of their plan to you if they couldn't manage their own affairs, so you can look after things for them.`,
-                `When ${planner} signs in again, it becomes private to them again.`,
+                `When ${planner} signs in again, it becomes private to them again. Otherwise it stays open for ${INCAPACITY_DAYS} days, until ${dateWords(new Date(releasedAt.getTime() + INCAPACITY_DAYS * DAY))}, unless a trusted contact tells Afterword again and another confirms it.`,
               ],
         action: { label: `Open ${planTitle(name)}`, url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
         key: `released:${reportId}:${m.id}`,

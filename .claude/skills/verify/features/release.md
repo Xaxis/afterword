@@ -8,9 +8,12 @@ and after a wait the planner can stop with one press, each part goes to the peop
 ## Sub-features
 
 - report: a helper or trusted contact says the planner has died or can't manage their affairs.
-  It needs a second person's confirmation within 14 days, and only someone in the circle for at
-  least 30 days may confirm (`canConfirm`; newcomers see why, and can still say it's a mistake).
-  When nobody else could confirm, the wait doubles instead. Someone the planner stopped can't report again for 30 days.
+  It needs a trusted contact's confirmation within 14 days, and only a trusted contact in the
+  circle for at least 30 days may confirm (`canConfirm`; helpers and newcomers see why, and can
+  still say it's a mistake). When nobody else could confirm, the wait doubles instead, and a death
+  needs an obituary link or the funeral home's name (`evidence_sealed`, migration 0006; never a
+  death certificate, which often shows the SSN). Someone the planner stopped can't report again
+  for 30 days.
 - wait: 3, 7, 14 or 30 days (7 by default, set by the planner on `/plan/<id>/release`, with a
   preview of who receives what). The planner is mailed on days 0, 2, 4 and 6 with a
   `/here/<token>` link.
@@ -21,7 +24,8 @@ and after a wait the planner can stop with one press, each part goes to the peop
 - confirmation: the planner is mailed at once ("passed on unless you stop it"), and the
   reminders on days 2, 4 and 6 count again from the confirmation. The planner opening their plan on the site stops it too; an
   assistant's call does not.
-- release: incapacity opens only what the planner marked for it, and closes when they sign in; a
+- release: incapacity opens only what the planner marked for it, and closes when they sign in, or
+  after 90 days (the cron's `ended`) unless a new report from day 60 renewed it; a
   death release passes each entry to its receivers (unchecked ones too, named "not yet checked"
   in the preview) and makes the plan read-only.
 - take back: a living planner, after a death release, sees "Afterword was told that you had
@@ -34,7 +38,7 @@ and after a wait the planner can stop with one press, each part goes to the peop
   with only that letter and its photos (`/letter/<link>/file/<file id>`). Taking the plan back or
   removing the letter stops the link.
 - cron (`/api/cron/release`, every 15 minutes): lapses unconfirmed reports, sends reminders,
-  releases what's due, sends letters whose wait is over, then takes waiting email and reads
+  releases what's due, sends letters whose wait is over, ends incapacity releases at 90 days, then takes waiting email and reads
   waiting notes; pings Overlook's "Release cron" heartbeat.
 
 ## How to reach it
@@ -65,20 +69,23 @@ curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-se
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 ```
 
-Proves it when: release-check prints its pass line (Tom reports, Sarah confirms, Margaret stops it
-from the link in her mail without signing in; Sarah reports again and Margaret opening her plan
-stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
+Proves it when: release-check prints its pass line (Tom, the demo's only trusted contact, reports a
+death and is made to name the funeral home; Sarah, a helper, sees it and has no confirm button;
+Margaret stops it from the link in her mail without signing in; Sarah reports that Margaret can't
+manage, Tom confirms, and Margaret opening her plan stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
 is taken back with one press); letters-check prints `letters check passed` (a throwaway plan's
 letter gets an address, the plan is marked passed on four days ago, the cron sends the mail, and a
 signed-out browser reads the letter at both widths; it erases its plan); a made-up letter link
 answers 200 with "This link doesn't open a letter"; the cron answers
-`{"ok":true,"lapsed":…,"reminded":…,"released":…,"letters":…,"emails":…,"notes":…}` with the
+`{"ok":true,"lapsed":…,"reminded":…,"released":…,"letters":…,"ended":…,"emails":…,"notes":…}` with the
 secret and 401 without it.
 
 ## Gotchas
 
 - release-check clears the demo plan's reports first and backdates the demo circle to 60 days in
-  it (as `scripts/demo.ts` makes it), so Sarah may confirm; it never releases the demo plan.
+  it (as `scripts/demo.ts` makes it), so Tom may confirm; it never releases the demo plan.
+- A new migration (0006 added `reports.evidence_sealed`) needs the dev server restarted before
+  the release pages work.
 - `runRelease` covers every plan in the database: tests judge their own plan by its state or its
   planner's mail, never by the counts it returns.
 - Production: `tools/deploy.sh` doesn't run the cron. To prove the heartbeat, call it once with the
