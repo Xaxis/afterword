@@ -37,7 +37,7 @@ import {
   getItem,
   type Item,
   listItems,
-  skippedKinds,
+  skipsOf,
   updateItem,
 } from "../plan/items";
 import { stepsOf } from "../plan/steps";
@@ -212,13 +212,13 @@ export async function list_plans(c: Caller) {
 
 export async function plan_overview(c: Caller, a: Args<"plan_overview">) {
   const p = await open(c, a.plan_id);
-  const [counts, skipped, waiting, members] = await Promise.all([
+  const [counts, skips, waiting, members] = await Promise.all([
     countKinds(p),
-    skippedKinds(p),
+    skipsOf(p),
     listItems(p, { includeDrafts: true }).then((all) => all.filter((i) => i.status === "draft")),
     listMembers(p),
   ]);
-  const tally = { counts, skipped };
+  const tally = { counts, ...skips };
   const prog = progress(tally);
   return {
     plan_id: p.plan.id,
@@ -237,6 +237,16 @@ export async function plan_overview(c: Caller, a: Args<"plan_overview">) {
             why: k.why,
             ask: k.prompt,
           })),
+          // The planner said "I'm not sure": help them find out, never answer for them.
+          ...(prog.unsure.length
+            ? {
+                not_sure_yet: prog.unsure.map((k) => ({
+                  kind: k.key,
+                  label: k.label,
+                  ask: k.prompt,
+                })),
+              }
+            : {}),
         }
       : {}),
     sections: sectionStates(tally).map((s) => ({

@@ -44,7 +44,11 @@ describe("values", () => {
 
 describe("progress", () => {
   it("counts an essential done by an entry or by 'doesn't apply'", () => {
-    const t = { counts: { me: 1, will: 0 }, skipped: new Set(["military", "will"]) };
+    const t = {
+      counts: { me: 1, will: 0 },
+      skipped: new Set(["military", "will"]),
+      unsure: new Set<string>(),
+    };
     const all = essentials(t);
     expect(all.find((e) => e.kind.key === "me")!.state).toBe("done");
     expect(all.find((e) => e.kind.key === "will")!.state).toBe("skipped");
@@ -52,8 +56,22 @@ describe("progress", () => {
     expect(p.done).toBe(2);
     expect(p.next?.key).not.toBe("me");
   });
+  it("keeps 'not sure' as something to find out: never done, never asked again first", () => {
+    const t = { counts: {}, skipped: new Set<string>(), unsure: new Set(["will"]) };
+    expect(essentials(t).find((e) => e.kind.key === "will")!.state).toBe("unsure");
+    const p = progress(t);
+    expect(p.done).toBe(0);
+    expect(p.unsure.map((k) => k.key)).toEqual(["will"]);
+    expect(p.missing.map((k) => k.key)).not.toContain("will");
+    const legal = sections(t).find((s) => s.key === "papers")!;
+    expect(legal.essentialsDone).toBe(0);
+    // An entry settles it, whatever was said before.
+    const later = progress({ ...t, counts: { will: 1 } });
+    expect(later.unsure).toEqual([]);
+    expect(later.done).toBe(1);
+  });
   it("lists the sections in the order of the contents", () => {
-    const s = sections({ counts: {}, skipped: new Set() });
+    const s = sections({ counts: {}, skipped: new Set(), unsure: new Set() });
     expect(s.map((x) => x.key)).toEqual(SECTIONS.map((x) => x.key));
   });
 });

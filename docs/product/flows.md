@@ -55,7 +55,13 @@ Driven by `flow-check.ts`.
      reads "Add a person to tell" or "Add someone who depends on you"), opening
      `/plan/[id]/add/[kind]?then=next`.
    - "This doesn't apply to me": counts as done.
+   - "I'm not sure": moves on and isn't asked again, but never counts as done. It waits on the
+     contents page's essentials as "Not sure yet: to find out", and in its chapter with a "Not sure
+     yet" pill: "You weren't sure about this yet. When you find out, add it, or say it doesn't
+     apply." Adding an entry, or "This doesn't apply to me", settles it. An assistant sees it as
+     `not_sure_yet` in the plan overview.
    - "Come back to this later": moves on, marks nothing, asks again next time.
+   - "Stop for today": back to the contents, where it picks up next time.
 4. After saving: back on `/next` with "Saved." and, where it fits, "Add another doctor".
 5. At the end: "That's all for now" (with how many were left for later) or "Every essential is in
    place". Primary: "Back to the contents".
@@ -82,7 +88,7 @@ Driven by `flow-check.ts` (plan started, first question answered, "1 of the 21 e
 1. A chapter, `/plan/[id]/s/[section]`, shows each kind in its own card with its entries as rows
    that open them, or its question when empty, and on a computer the nine chapters down the side; with "Add a pet", "Add your will", "Add someone who depends on you" or "Add another pet"
    (`addWords()`). Empty essentials also offer "This doesn't apply to me" ("Actually, it does" undoes
-   it).
+   it) and "I'm not sure".
 2. `/plan/[id]/add/[kind]`: heading, why it matters, any caution as "Note: ...", then each field with
    its label above and hint below. Rarer fields wait behind "More details, if you know them".
    Primary: **"Save this"** ("Save my details" for kinds named "My ..."); "Cancel". A "Good to know"
@@ -91,7 +97,12 @@ Driven by `flow-check.ts` (plan started, first question answered, "1 of the 21 e
    is called by its kind ("Will", "Facts for the death certificate"), except "My details", which
    takes her name. Each answer beside its question with "Change"; a secondary "Add more details" or
    "Change this"; "Papers and photos" (section 4); "Who sees this" in three sentences; "Last changed
-   ... by Sarah, first added by you."; "Remove this entry".
+   ... by Sarah, first added by you."; for anyone who may change it, **"It's still right"**, which
+   changes nothing in the entry and says "Thank you. We'll remember you looked at it today." and
+   then "Last looked at ..., and still right."; "Remove this entry". An entry nobody has changed or
+   looked at for a year is listed on the planner's contents page under "Worth a look again", with
+   "Last looked at ..." (the National Institute on Aging advises a yearly review). Only a person on
+   the site says it's still right, never an assistant.
 4. `/plan/[id]/e/[item]/edit`, primary **"Save changes"**. If someone saved first: "Someone changed
    this entry while you had it open. Your changes weren't saved. Look at it again."
 

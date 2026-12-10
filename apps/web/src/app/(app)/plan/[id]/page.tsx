@@ -6,9 +6,11 @@ import {
   ChevronRight,
   Circle,
   CircleCheck,
+  CircleHelp,
   CircleMinus,
   ClipboardCheck,
   Download,
+  History,
   Printer,
   Scale,
   Send,
@@ -23,7 +25,7 @@ import { Submit } from "@/components/Submit";
 import { Avatar, ChapterIcon, Pill, ProgressBar } from "@/components/ui";
 import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
-import { countKinds, listItems, skippedKinds } from "@/server/plan/items";
+import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/server/plan/items";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { canConfirm, waitingReport } from "@/server/plan/release";
@@ -45,16 +47,25 @@ export default async function Contents({
   const { id } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id);
-  const [counts, skipped, members, waiting, toCheck, drafts, legal] = await Promise.all([
+  const [counts, skips, members, waiting, toCheck, all, legal] = await Promise.all([
     countKinds(p),
-    skippedKinds(p),
+    skipsOf(p),
     listMembers(p),
     p.isPlanner ? null : waitingReport(p),
     notesWaiting(p),
-    listItems(p, { includeDrafts: true }).then((all) => all.filter((i) => i.status === "draft")),
+    listItems(p, { includeDrafts: true }),
     p.isPlanner && p.state !== "death" ? nextSteps(p) : Promise.resolve([]),
   ]);
-  const tally = { counts, skipped };
+  const drafts = all.filter((i) => i.status === "draft");
+  // Entries nobody has changed or looked at in a year: worth a look again (NIA: review yearly).
+  const lookAgainBefore = Date.now() - LOOK_AGAIN_DAYS * 86_400_000;
+  const stale =
+    p.isPlanner && p.state !== "death"
+      ? all
+          .filter((i) => i.status === "done" && lastLooked(i).getTime() < lookAgainBefore)
+          .sort((a, b) => lastLooked(a).getTime() - lastLooked(b).getTime())
+      : [];
+  const tally = { counts, ...skips };
   const prog = progress(tally);
   const rows = sections(tally);
   const ess = essentials(tally);
@@ -317,6 +328,41 @@ export default async function Contents({
           )}
         </section>
 
+        {stale.length ? (
+          <section aria-labelledby="h-again" className="card card-pad">
+            <h2 id="h-again" className="mb-1 flex items-center gap-3 text-h2">
+              <span className="icon-chip" aria-hidden="true">
+                <History className="size-6" strokeWidth={1.75} />
+              </span>
+              Worth a look again
+            </h2>
+            <p className="note mb-4">
+              Nobody has changed or looked at these for a year. Things change: open each one, and if
+              it's still right, say so.
+            </p>
+            <ul className="rows list-none p-0">
+              {stale.slice(0, 6).map((i) => (
+                <li key={i.id}>
+                  <Link href={`/plan/${id}/e/${i.id}`} className="row-link">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {i.title === i.kind.label ? i.kind.label : `${i.kind.label}: ${i.title}`}
+                      </span>
+                      <span className="block text-[1.0625rem] text-ink-soft">
+                        Last looked at {dateWords(lastLooked(i))}
+                      </span>
+                    </span>
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {stale.length > 6 ? (
+              <p className="note mt-2">And {stale.length - 6} more, in their chapters.</p>
+            ) : null}
+          </section>
+        ) : null}
+
         {legal.length ? (
           <section aria-labelledby="h-legal" className="card card-pad">
             <h2 id="h-legal" className="mb-1 flex items-center gap-3 text-h2">
@@ -381,6 +427,12 @@ export default async function Contents({
                           className="size-6 shrink-0 text-ink-soft"
                           strokeWidth={2}
                         />
+                      ) : e.state === "unsure" ? (
+                        <CircleHelp
+                          aria-hidden="true"
+                          className="size-6 shrink-0 text-amber"
+                          strokeWidth={2}
+                        />
                       ) : (
                         <Circle
                           aria-hidden="true"
@@ -395,6 +447,10 @@ export default async function Contents({
                         ) : e.state === "skipped" ? (
                           <span className="block text-[1.0625rem] text-ink-soft">
                             Doesn't apply
+                          </span>
+                        ) : e.state === "unsure" ? (
+                          <span className="block text-[1.0625rem] text-ink-soft">
+                            Not sure yet: to find out
                           </span>
                         ) : null}
                       </span>

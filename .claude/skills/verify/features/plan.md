@@ -12,8 +12,12 @@ entry now and who receives it later.
   missing one, entries that need checking (added by an assistant or from a note) with links,
   notes waiting, the circle, and a report waiting (for helpers).
 - next: the guided start, one question per essential ("Do you have a bank account?"), with "This
-  doesn't apply to me", "Come back to this later" and "Stop for today" (back to the contents:
-  "That's plenty for today... Next time, we'll pick up at ..."). Planner only.
+  doesn't apply to me", "I'm not sure" (kept as "Not sure yet: to find out", `skips.unsure`,
+  migration 0007; never counted as done), "Come back to this later" and "Stop for today" (back to
+  the contents: "That's plenty for today... Next time, we'll pick up at ..."). Planner only.
+- still right: "It's still right" on an entry (`markReviewed`, people on the site only) sets
+  `items.reviewed_at` without changing the entry; the contents page lists entries untouched for
+  365 days under "Worth a look again" (`lastLooked`, `LOOK_AGAIN_DAYS`).
 - chapter (`s/[section]`), add (`add/[kind]`), entry (`e/[item]`), edit, share: entries by kind;
   fields from the taxonomy (packages/core/src/taxonomy.ts); secrets refused before saving
   (`findSecrets`); sharing (now: me, helpers or circle; after: circle, executor, chosen people or
@@ -71,11 +75,15 @@ Runtime (from `apps/web`):
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/export-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/sharing-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/pathway-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/answers-check.ts $PORT
 for f in contents chapter entry next print; do
   ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/shots.ts $PORT $f; done
 ```
 
-Proves it when: pathway-check prints `pathway check passed` (a throwaway plan's will shows its
+Proves it when: answers-check prints `answers check passed` (a throwaway plan's first question
+answered "I'm not sure" moves on and shows as "Not sure yet: to find out" and in its chapter; a
+doctor last changed 400 days ago is under "Worth a look again" until "It's still right"; it erases
+its plan); pathway-check prints `pathway check passed` (a throwaway plan's will shows its
 next step on the front page; on its page "Done" on "Sign it at the end" reads back as "You marked
 this done on ..." and "Not done after all" takes it back; the not-legal-advice notice and its help
 links show; "Which state do you live in?" set to Texas shows "The rule in Texas" with "Each witness must be at

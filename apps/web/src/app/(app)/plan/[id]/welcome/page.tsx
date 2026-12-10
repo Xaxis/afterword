@@ -5,7 +5,7 @@ import { AddPasskey } from "@/components/AddPasskey";
 import { Page } from "@/components/Page";
 import { listPasskeys } from "@/server/auth/passkeys";
 import { firstName } from "@/server/plan/access";
-import { countKinds, skippedKinds } from "@/server/plan/items";
+import { countKinds, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Welcome" };
 export default async function Welcome({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { p, viewer } = await pagePlan(id, `/plan/${id}/welcome`);
-  const prog = progress({ counts: await countKinds(p), skipped: await skippedKinds(p) });
+  const prog = progress({ counts: await countKinds(p), ...(await skipsOf(p)) });
   const hasPasskey = (await listPasskeys(viewer.user.id)).length > 0;
   return (
     <Page>

@@ -7,7 +7,7 @@ import { BackLink } from "@/components/BackLink";
 import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon, ProgressBar } from "@/components/ui";
-import { countKinds, skippedKinds } from "@/server/plan/items";
+import { countKinds, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { skipKind } from "../actions";
 
@@ -31,7 +31,7 @@ export default async function Next({
   // The guided start is the planner's: a helper sees only part of the plan, so "what's missing"
   // would ask them about things the planner already wrote down.
   if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}`);
-  const tally = { counts: await countKinds(p), skipped: await skippedKinds(p) };
+  const tally = { counts: await countKinds(p), ...(await skipsOf(p)) };
   const missing = essentials(tally)
     .filter((e) => e.state === "missing")
     .map((e) => e.kind);
@@ -119,6 +119,15 @@ export default async function Next({
             <input type="hidden" name="back" value="next" />
             <Submit kind="secondary" busy="Saving…">
               This doesn't apply to me
+            </Submit>
+          </form>
+          <form action={skipKind} className="contents">
+            <input type="hidden" name="plan" value={id} />
+            <input type="hidden" name="kind" value={next.key} />
+            <input type="hidden" name="answer" value="not_sure" />
+            <input type="hidden" name="back" value="next" />
+            <Submit kind="secondary" busy="Saving…">
+              I'm not sure
             </Submit>
           </form>
         </div>

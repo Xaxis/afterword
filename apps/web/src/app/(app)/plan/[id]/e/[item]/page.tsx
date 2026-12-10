@@ -31,7 +31,7 @@ import { getItem } from "@/server/plan/items";
 import { listOutside, OUTSIDE_DELAY_DAYS } from "@/server/plan/letters";
 import { orNotFound, pagePlan } from "@/server/plan/page";
 import { stepsOf } from "@/server/plan/steps";
-import { checkEntry, removeEntry } from "../../actions";
+import { checkEntry, removeEntry, stillRight } from "../../actions";
 import { AddPapers } from "./AddPapers";
 import { bringBackEntryFile, dropEntryFile } from "./file-actions";
 
@@ -62,6 +62,7 @@ export default async function Entry({
     shared?: string;
     restored?: string;
     checked?: string;
+    looked?: string;
     problem?: string;
     filed?: string;
     fileRemoved?: string;
@@ -104,7 +105,7 @@ export default async function Entry({
     <Page wide>
       <BackLink href={`/plan/${id}/s/${section.key}#k-${item.kind.key}`}>{section.title}</BackLink>
       {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
-      {sp.saved || sp.shared || sp.restored || sp.checked ? (
+      {sp.saved || sp.shared || sp.restored || sp.checked || sp.looked ? (
         <p
           role="status"
           className="inset inset-ok mb-8 flex items-center gap-3 font-sans text-[1.1875rem]"
@@ -121,7 +122,9 @@ export default async function Entry({
                 ? "It's back."
                 : sp.checked
                   ? "Thank you. It's checked."
-                  : "Saved."}{" "}
+                  : sp.looked
+                    ? "Thank you. We'll remember you looked at it today."
+                    : "Saved."}{" "}
             <span className="text-ink-soft">
               <LocalTime iso={new Date().toISOString()} />
             </span>
@@ -383,6 +386,22 @@ export default async function Entry({
               {updatedBy ? ` by ${updatedBy}` : ""}
               {addedBy ? `, first added by ${addedBy}` : ""}.
             </p>
+            {item.reviewedAt && item.reviewedAt > item.updatedAt ? (
+              <p className="note mt-2">
+                Last looked at <LocalTime iso={item.reviewedAt.toISOString()} as="date" />, and
+                still right.
+              </p>
+            ) : null}
+            {canSaveOrChange && item.status === "done" ? (
+              <form action={stillRight} className="no-print mt-3">
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="item" value={item.id} />
+                <Submit kind="secondary" busy="Saving…">
+                  <CircleCheck aria-hidden="true" className="size-5" />
+                  It's still right
+                </Submit>
+              </form>
+            ) : null}
             {canSaveOrChange ? (
               <form action={removeEntry} className="no-print mt-4">
                 <input type="hidden" name="plan" value={id} />

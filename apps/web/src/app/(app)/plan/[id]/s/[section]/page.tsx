@@ -8,7 +8,7 @@ import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
-import { listItems, skippedKinds } from "@/server/plan/items";
+import { listItems, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { restoreEntry, skipKind } from "../../actions";
 
@@ -37,9 +37,9 @@ export default async function Chapter({
   if (n < 0) notFound();
   const sec = SECTIONS[n]!;
   const { p } = await pagePlan(id, `/plan/${id}/s/${section}`);
-  const [items, skipped] = await Promise.all([
+  const [items, { skipped, unsure }] = await Promise.all([
     listItems(p, { section, includeDrafts: true }),
-    skippedKinds(p),
+    skipsOf(p),
   ]);
   const canWrite = p.role !== "trusted" && p.state !== "death";
   const owner = firstName(p.name);
@@ -51,6 +51,7 @@ export default async function Chapter({
 
   const mineOf = (key: string) => items.filter((i) => i.kind.key === key);
   const isSkipped = (key: string) => skipped.has(key) && mineOf(key).length === 0;
+  const isUnsure = (key: string) => unsure.has(key) && mineOf(key).length === 0;
   // Three groups, so what's done, what matters next and what's optional read apart.
   const written = kinds.filter((k) => mineOf(k.key).length > 0 || isSkipped(k.key));
   const toAnswer = canWrite ? kinds.filter((k) => k.essential && !written.includes(k)) : [];
@@ -60,6 +61,7 @@ export default async function Chapter({
   const full = (k: (typeof kinds)[number]) => {
     const mine = mineOf(k.key);
     const skippedHere = isSkipped(k.key);
+    const unsureHere = isUnsure(k.key);
     return (
       <section
         key={k.key}
@@ -77,6 +79,8 @@ export default async function Chapter({
             </Pill>
           ) : skippedHere ? (
             <Pill>Doesn't apply</Pill>
+          ) : unsureHere ? (
+            <Pill tone="check">Not sure yet</Pill>
           ) : null}
         </div>
         {mine.length ? (
@@ -94,6 +98,11 @@ export default async function Chapter({
         ) : skippedHere ? (
           <p className="mb-3 text-ink-soft">
             {p.isPlanner ? "You said" : `${owner} said`} this doesn't apply.
+          </p>
+        ) : unsureHere ? (
+          <p className="mb-5 text-ink-soft">
+            {p.isPlanner ? "You weren't" : `${owner} wasn't`} sure about this yet. When{" "}
+            {p.isPlanner ? "you find" : "it's found"} out, add it, or say it doesn't apply.
           </p>
         ) : (
           <p className="mb-5 text-ink-soft">{p.isPlanner ? k.prompt : k.why}</p>
@@ -113,6 +122,16 @@ export default async function Chapter({
                 {skippedHere ? <input type="hidden" name="undo" value="1" /> : null}
                 <Submit kind="quiet" busy="Saving…">
                   {skippedHere ? "Actually, it does" : "This doesn't apply to me"}
+                </Submit>
+              </form>
+            ) : null}
+            {mine.length === 0 && k.essential && !skippedHere && !unsureHere ? (
+              <form action={skipKind}>
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="kind" value={k.key} />
+                <input type="hidden" name="answer" value="not_sure" />
+                <Submit kind="quiet" busy="Saving…">
+                  I'm not sure
                 </Submit>
               </form>
             ) : null}

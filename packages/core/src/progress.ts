@@ -1,7 +1,9 @@
 /**
  * How far along a plan is, and what is still missing, from the essentials (taxonomy.ts). An
  * essential counts as done when there is at least one finished entry of it, or the person said
- * it doesn't apply to them ("I don't have one"). Never a score or a streak: a list of what's
+ * it doesn't apply to them ("I don't have one"). "I'm not sure" is an answer too: the guided start
+ * moves on, and it waits on the contents page as something to find out, never counted as done
+ * (01-domain.md: "Not sure" should create a follow-up task, not block progress). Never a score or a streak: a list of what's
  * there and what isn't, like a contents page with ticks.
  */
 import { KINDS, type Kind, SECTIONS, type SectionKey } from "./taxonomy";
@@ -11,9 +13,11 @@ export interface Tally {
   counts: Record<string, number>;
   /** kind keys the planner said don't apply. */
   skipped: ReadonlySet<string>;
+  /** kind keys the planner wasn't sure about: to find out. */
+  unsure: ReadonlySet<string>;
 }
 
-export type EssentialState = "done" | "skipped" | "missing";
+export type EssentialState = "done" | "skipped" | "unsure" | "missing";
 
 export interface Essential {
   kind: Kind;
@@ -25,7 +29,13 @@ export function essentials(t: Tally): Essential[] {
   return KINDS.filter((k) => k.essential).map((kind) => {
     const count = t.counts[kind.key] ?? 0;
     const state: EssentialState =
-      count > 0 ? "done" : t.skipped.has(kind.key) ? "skipped" : "missing";
+      count > 0
+        ? "done"
+        : t.skipped.has(kind.key)
+          ? "skipped"
+          : t.unsure.has(kind.key)
+            ? "unsure"
+            : "missing";
     return { kind, state, count };
   });
 }
@@ -34,17 +44,23 @@ export interface Progress {
   done: number;
   of: number;
   missing: Kind[];
+  /** Essentials the planner wasn't sure about: to find out, not asked again. */
+  unsure: Kind[];
   /** The first missing essential, in the order of the contents: where "Pick up where you left off" goes. */
   next: Kind | null;
 }
+
+/** In place: written down, or said not to apply. */
+const inPlace = (e: Essential) => e.state === "done" || e.state === "skipped";
 
 export function progress(t: Tally): Progress {
   const all = essentials(t);
   const missing = all.filter((e) => e.state === "missing").map((e) => e.kind);
   return {
-    done: all.length - missing.length,
+    done: all.filter(inPlace).length,
     of: all.length,
     missing,
+    unsure: all.filter((e) => e.state === "unsure").map((e) => e.kind),
     next: missing[0] ?? null,
   };
 }
@@ -71,7 +87,7 @@ export function sections(t: Tally): SectionState[] {
       title: s.title,
       intro: s.intro,
       entries,
-      essentialsDone: mine.filter((e) => e.state !== "missing").length,
+      essentialsDone: mine.filter(inPlace).length,
       essentialsOf: mine.length,
     };
   });

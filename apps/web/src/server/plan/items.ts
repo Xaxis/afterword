@@ -42,6 +42,7 @@ export interface ItemRow {
   updated_by: string | null;
   created_at: Date;
   updated_at: Date;
+  reviewed_at: Date | null;
   rev: number;
   deleted_at: Date | null;
   deleted_by: string | null;
@@ -59,8 +60,18 @@ export interface Item {
   updatedBy: string | null;
   createdAt: Date;
   updatedAt: Date;
+  /** When someone last looked at it and said it's still right, if ever. */
+  reviewedAt: Date | null;
   rev: number;
   canEdit: boolean;
+}
+
+/** An entry nobody has changed or looked at for this long is worth a look again (NIA: yearly). */
+export const LOOK_AGAIN_DAYS = 365;
+
+/** When the entry was last known to be right: changed, or looked at and kept. */
+export function lastLooked(i: Pick<Item, "updatedAt" | "reviewedAt">): Date {
+  return i.reviewedAt && i.reviewedAt > i.updatedAt ? i.reviewedAt : i.updatedAt;
 }
 
 const titleAad = (id: string) => `item:${id}:title`;
@@ -81,6 +92,7 @@ function open(p: OpenPlan, row: ItemRow): Item | null {
     updatedBy: row.updated_by,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    reviewedAt: row.reviewed_at,
     rev: row.rev,
     canEdit: canEdit(p.viewer, row.sharing, p.state),
   };
@@ -128,10 +140,14 @@ export async function countKinds(p: OpenPlan): Promise<Record<string, number>> {
   return counts;
 }
 
-export async function skippedKinds(p: OpenPlan): Promise<Set<string>> {
-  const rows = await pg()<{ kind: string }[]>`
-    select kind from afterword.skips where plan_id = ${p.plan.id}`;
-  return new Set(rows.map((r) => r.kind));
+/** The essentials the planner said don't apply, and the ones they weren't sure about. */
+export async function skipsOf(p: OpenPlan): Promise<{ skipped: Set<string>; unsure: Set<string> }> {
+  const rows = await pg()<{ kind: string; unsure: boolean }[]>`
+    select kind, unsure from afterword.skips where plan_id = ${p.plan.id}`;
+  return {
+    skipped: new Set(rows.filter((r) => !r.unsure).map((r) => r.kind)),
+    unsure: new Set(rows.filter((r) => r.unsure).map((r) => r.kind)),
+  };
 }
 
 /** A full SSN, card number or recovery phrase is never saved, by anyone, on any path. */
@@ -450,23 +466,56 @@ export async function removedItems(p: OpenPlan): Promise<(Item & { deletedAt: Da
     .filter((i): i is Item & { deletedAt: Date } => i !== null);
 }
 
-/** "I don't have one": an essential that doesn't apply. Only the planner or a helper says so. */
-export async function setSkipped(p: OpenPlan, kindKey: string, skipped: boolean): Promise<void> {
+/**
+ * "I don't have one" (an essential that doesn't apply), or "I'm not sure" (one to find out), or
+ * taking either back. Only the planner or a helper says so.
+ */
+export async function setSkipped(
+  p: OpenPlan,
+  kindKey: string,
+  answer: "doesnt_apply" | "not_sure" | "undo",
+): Promise<void> {
   requireNotReleased(p);
   if (p.role === "trusted") throw new AppError(403, "read_only", "You can't change this plan.");
   if (!kindOf(kindKey)) throw new AppError(400, "bad_kind", "No such kind of entry.");
-  if (skipped) {
-    await pg()`insert into afterword.skips (plan_id, kind, by_user)
-               values (${p.plan.id}, ${kindKey}, ${p.actor.id}) on conflict do nothing`;
-  } else {
+  if (answer === "undo") {
     await pg()`delete from afterword.skips where plan_id = ${p.plan.id} and kind = ${kindKey}`;
+  } else {
+    const unsure = answer === "not_sure";
+    await pg()`insert into afterword.skips (plan_id, kind, by_user, unsure)
+               values (${p.plan.id}, ${kindKey}, ${p.actor.id}, ${unsure})
+               on conflict (plan_id, kind) do update set unsure = excluded.unsure,
+                 by_user = excluded.by_user, at = now()`;
   }
   await logEvent(p.actor, {
     planId: p.plan.id,
-    action: skipped ? "kind.skipped" : "kind.unskipped",
+    action:
+      answer === "undo" ? "kind.unskipped" : answer === "not_sure" ? "kind.unsure" : "kind.skipped",
     detail: { kind: kindKey },
   });
   await touchPlan(p.plan.id);
+}
+
+/**
+ * "It's still right": someone who may change the entry looked at it and kept it as it is. Only a
+ * person on the site says so; it changes nothing in the entry, only when it was last looked at.
+ */
+export async function markReviewed(p: OpenPlan, id: string): Promise<void> {
+  requireNotReleased(p);
+  if (p.actor.via !== "site") {
+    throw new AppError(403, "person_only", "Only a person says an entry is still right.");
+  }
+  const item = await getItem(p, id);
+  if (!item.canEdit)
+    throw new AppError(403, "read_only", "You can read this entry but not change it.");
+  await pg()`update afterword.items set reviewed_at = now()
+             where id = ${id} and plan_id = ${p.plan.id} and deleted_at is null`;
+  await logEvent(p.actor, {
+    planId: p.plan.id,
+    action: "item.reviewed",
+    target: id,
+    detail: { kind: item.kind.key },
+  });
 }
 
 /** Daily: entries removed more than 30 days ago are deleted for good. */

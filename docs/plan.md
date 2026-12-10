@@ -92,10 +92,12 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    which often shows the Social Security number); an incapacity release ends after 90 days unless
    renewed. Still to do: warnings to the planner by text message as well as email, which needs a
    text-message provider (the owner's account and money).
-6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`):
-   review the essentials (debts, pensions, where the POLST form is, conditions and allergies,
-   dependents and pets); a "Not sure" answer, a "last looked at" date and "Stop for today" on
-   every step; a note's suggestions checked a few at a time, numbers confirmed one by one.
+6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`).
+   Built: "I'm not sure" on every essential, kept as something to find out; "It's still right" and
+   "Worth a look again" for entries untouched in a year; "Stop for today" on every question; pets
+   and long-term care among the essentials. Still to do: review the rest of the essentials (debts,
+   pensions, where the POLST form is, conditions and allergies); a note's suggestions checked a few
+   at a time, numbers confirmed one by one.
 7. **Smaller things:** a script that
    checks passkeys with a virtual authenticator; MCP on SDK v2 (protocol 2026-07-28); a
    published ChatGPT app (consumer plans can't add custom connectors) and a Claude directory

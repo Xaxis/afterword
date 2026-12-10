@@ -19,6 +19,7 @@ import { erasePlan } from "@/server/plan/erase";
 import {
   addItem,
   checkItem,
+  markReviewed,
   removeItem,
   restoreItem,
   setSkipped,
@@ -123,6 +124,21 @@ export async function checkEntry(form: FormData): Promise<void> {
   redirect(`/plan/${planId}/e/${itemId}?checked=1`);
 }
 
+/** "It's still right": the entry was looked at today and kept as it is. */
+export async function stillRight(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const itemId = str(form, "item");
+  const { p } = await pagePlan(planId);
+  try {
+    await markReviewed(p, itemId);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/plan/${planId}/e/${itemId}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`/plan/${planId}/e/${itemId}?looked=1`);
+}
+
 export async function restoreEntry(form: FormData): Promise<void> {
   const planId = str(form, "plan");
   const itemId = str(form, "item");
@@ -137,7 +153,15 @@ export async function skipKind(form: FormData): Promise<void> {
   const kindKey = str(form, "kind");
   const back = str(form, "back");
   const { p } = await pagePlan(planId);
-  await setSkipped(p, kindKey, str(form, "undo") !== "1");
+  await setSkipped(
+    p,
+    kindKey,
+    str(form, "undo") === "1"
+      ? "undo"
+      : str(form, "answer") === "not_sure"
+        ? "not_sure"
+        : "doesnt_apply",
+  );
   revalidatePath(`/plan/${planId}`, "layout");
   if (back === "next") redirect(`/plan/${planId}/next?after=${kindKey}`);
   redirect(`/plan/${planId}/s/${kindOf(kindKey)?.section ?? ""}#k-${kindKey}`);
