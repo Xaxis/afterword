@@ -26,6 +26,8 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 | Notes by email | The planner gives the plan an address and chooses who may send | `test/notes-email.test.ts` (production waits on the owner, below) |
 | Own AI key | Read notes with your own Anthropic or OpenAI account | notes-check |
 | Claude and ChatGPT | Connect over MCP: read, and add entries that wait as "needs checking" | `test/mcp.test.ts`, `scripts/connector-check.ts` |
+| Letters outside the circle | A letter emailed, three days after a death, to someone with no account: a link to a page with only that letter | `test/letters.test.ts`, `scripts/letters-check.ts` |
+| The look | Cards, real buttons, a progress bar, an icon per chapter, light and dark, phone and computer (`docs/product/design-direction.md`) | `scripts/shots.ts`, every check script |
 | Getting it out | Download everything you can see as one file: the plan as a page that opens offline, and every paper | `test/export.test.ts`, `scripts/export-check.ts`, live-check |
 | Monitoring | Overlook watches health, both crons, errors and (cookieless) visits to public pages | `scripts/overlook-check.ts`, a recorded release-cron beat |
 
@@ -55,10 +57,13 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
 2. **Sit with the first user.** Watch the founder's mom start her plan on her own device, without
    help, and write down every place she pauses. Fix those before anything new. This is the test
    the whole product answers to.
-3. **Letters for people outside the circle.** A letter to someone in the circle already reaches
-   them alone after a death. A letter to someone who isn't (a grandchild with no account) reaches
-   nobody today; the release preview says so. Next: send them a one-time link after the release,
-   to a page with just their letter.
+3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Each entry should end
+   in the step that makes it count: the state's advance directive or POLST form, beneficiary and
+   payable-on-death designations, a transfer-on-death deed, the providers' own legacy-contact
+   tools, a guardian named in the will, the will signed with the right witnesses. Afterword points
+   to official forms and professionals and tracks each step (chosen, signed, witnessed, where the
+   original is); it never drafts. Research in `docs/research/08-legal-pathways.md`, then the
+   taxonomy, then the screens.
 4. **Who sees a whole chapter.** Set sharing for every entry in a chapter at once, with each
    entry still free to differ.
 5. **Paying for it,** through Admission (the owner's billing service), on the research's terms:
@@ -75,8 +80,7 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
 7. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`):
    review the essentials (debts, pensions, where the POLST form is, conditions and allergies,
    dependents and pets); a "Not sure" answer, a "last looked at" date and "Stop for today" on
-   every step; a note's suggestions checked a few at a time, numbers confirmed one by one; one
-   press for larger text in Settings; screenshots of dark pages in the checks.
+   every step; a note's suggestions checked a few at a time, numbers confirmed one by one.
 8. **Smaller things:** a script that
    checks passkeys with a virtual authenticator; MCP on SDK v2 (protocol 2026-07-28); a
    published ChatGPT app (consumer plans can't add custom connectors) and a Claude directory

@@ -3,7 +3,7 @@
 When the planner dies or can no longer manage, the circle reports it, a second person confirms,
 and after a wait the planner can stop with one press, each part goes to the people chosen.
 
-<!-- covers: page:/plan/[id]/report, page:/plan/[id]/release, page:/here/[token], api:GET /api/cron/release -->
+<!-- covers: page:/plan/[id]/report, page:/plan/[id]/release, page:/here/[token], api:GET /api/cron/release, page:/letter/[token], api:GET /letter/[token]/file/[file] -->
 
 ## Sub-features
 
@@ -28,9 +28,14 @@ and after a wait the planner can stop with one press, each part goes to the peop
   died" on their contents page and presses "It's me: take my plan back" (fresh sign-in needed,
   never just a visit: someone may be using their tablet after a real death). The plan is theirs
   again, the circle is mailed, and the reporter can't report again for 30 days.
+- letters outside the circle (`server/plan/letters.ts`): on a letter's "Who sees this" page the
+  planner adds up to 5 email addresses ("Send it to them after I die"). Three days after a death
+  release (never an incapacity one) the cron emails each a link, `/letter/<43 chars>`, to a page
+  with only that letter and its photos (`/letter/<link>/file/<file id>`). Taking the plan back or
+  removing the letter stops the link.
 - cron (`/api/cron/release`, every 15 minutes): lapses unconfirmed reports, sends reminders,
-  releases what's due, then takes waiting email and reads waiting notes; pings Overlook's
-  "Release cron" heartbeat.
+  releases what's due, sends letters whose wait is over, then takes waiting email and reads
+  waiting notes; pings Overlook's "Release cron" heartbeat.
 
 ## How to reach it
 
@@ -38,18 +43,24 @@ and after a wait the planner can stop with one press, each part goes to the peop
   Margaret" (`/plan/<id>/report`).
 - Planner: contents, in the "More" card -> "How your plan is passed on" (`/plan/<id>/release`).
 - The `/here/<token>` link in the planner's alert mail.
+- The `/letter/<link>` link in "A letter from ..." mail to someone outside the circle; signed out.
 - Vercel cron, or `curl` with the cron secret.
 
 ## How to check it
 
 Static: `test/release.test.ts` (reports, confirmation, waits, stops, lapse, release, read-only,
-the first link still working after reminders, the planner told of a confirmation, taking back).
+the first link still working after reminders, the planner told of a confirmation, taking back);
+`test/letters.test.ts` (planner only, letters only, sealed address, sent once after the wait,
+never on incapacity, the link opens that letter and its files alone, stopped by taking back or
+removing); `test/proxy.test.ts` (both letter routes get past the sign-in door).
 
 Runtime (from `apps/web`):
 
 ```sh
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/release-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/takeback-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/letters-check.ts $PORT
+curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/letter/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-secret-0123456789'
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 ```
@@ -57,8 +68,12 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 Proves it when: release-check prints its pass line (Tom reports, Sarah confirms, Margaret stops it
 from the link in her mail without signing in; Sarah reports again and Margaret opening her plan
 stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
-is taken back with one press); the cron answers `{"ok":true,"lapsed":…,"reminded":…,"released":…,"emails":…,"notes":…}`
-with the secret and 401 without it.
+is taken back with one press); letters-check prints `letters check passed` (a throwaway plan's
+letter gets an address, the plan is marked passed on four days ago, the cron sends the mail, and a
+signed-out browser reads the letter at both widths; it erases its plan); a made-up letter link
+answers 200 with "This link doesn't open a letter"; the cron answers
+`{"ok":true,"lapsed":…,"reminded":…,"released":…,"letters":…,"emails":…,"notes":…}` with the
+secret and 401 without it.
 
 ## Gotchas
 
@@ -69,3 +84,5 @@ with the secret and 401 without it.
 - Production: `tools/deploy.sh` doesn't run the cron. To prove the heartbeat, call it once with the
   production `CRON_SECRET` through the protection bypass and read the beat in Overlook.
 - Never test a release on a plan someone uses: a death release can't be undone.
+- A new migration reaches the local database only when `scripts/dev.ts` starts: restart your dev
+  server after adding one, or pages touching the new table fail with "relation does not exist".

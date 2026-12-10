@@ -1,6 +1,7 @@
 import { describeSharing, kindsIn, SECTIONS, type SectionKey } from "@afterword/core";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PrintButton } from "@/components/PrintButton";
 import { Leaf } from "@/components/Wordmark";
 import { firstName } from "@/server/plan/access";
 import { memberNames } from "@/server/plan/circle";
@@ -8,7 +9,6 @@ import { entryFileNames } from "@/server/plan/entry-files";
 import { listItems } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { dateWords } from "@/server/plan/words";
-import { PrintButton } from "./PrintButton";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Printed plan" };

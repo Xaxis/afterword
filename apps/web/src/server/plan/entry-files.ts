@@ -51,10 +51,10 @@ interface FileRow {
   created_by: string | null;
 }
 
-function shown(p: OpenPlan, r: FileRow): EntryFile {
+function shown(key: Buffer, r: FileRow): EntryFile {
   return {
     id: r.id,
-    name: unseal(p.key, r.name_sealed, nameAad(r.id)),
+    name: unseal(key, r.name_sealed, nameAad(r.id)),
     mime: r.mime,
     size: r.size,
     createdAt: r.created_at,
@@ -74,11 +74,19 @@ async function editable(p: OpenPlan, itemId: string) {
 /** The files kept with an entry, oldest first, for anyone who may see the entry. */
 export async function listEntryFiles(p: OpenPlan, itemId: string): Promise<EntryFile[]> {
   await getItem(p, itemId);
+  return filesOf(p.key, p.plan.id, itemId);
+}
+
+/**
+ * The files of an entry the caller has already been allowed to see: through getItem() for a
+ * person in the circle, or a letter's own link (letters.ts) for the one person it was sent to.
+ */
+export async function filesOf(key: Buffer, planId: string, itemId: string): Promise<EntryFile[]> {
   const rows = await pg()<FileRow[]>`
     select * from afterword.files
-    where item_id = ${itemId} and plan_id = ${p.plan.id} and capture_id is null and deleted_at is null
+    where item_id = ${itemId} and plan_id = ${planId} and capture_id is null and deleted_at is null
     order by created_at`;
-  return rows.map((r) => shown(p, r));
+  return rows.map((r) => shown(key, r));
 }
 
 /** The names of the files kept with each entry, for the printed plan. Ask only about entries this
@@ -170,17 +178,27 @@ export async function entryFile(
   fileId: string,
 ): Promise<{ name: string; mime: string; bytes: Buffer }> {
   await getItem(p, itemId);
+  return fileBytes(p.key, p.plan.id, itemId, fileId);
+}
+
+/** A file's bytes, for a caller already allowed to see its entry (see filesOf). */
+export async function fileBytes(
+  key: Buffer,
+  planId: string,
+  itemId: string,
+  fileId: string,
+): Promise<{ name: string; mime: string; bytes: Buffer }> {
   const [f] = await pg()<FileRow[]>`
     select * from afterword.files
-    where id = ${fileId} and item_id = ${itemId} and plan_id = ${p.plan.id} and capture_id is null
+    where id = ${fileId} and item_id = ${itemId} and plan_id = ${planId} and capture_id is null
       and deleted_at is null`;
   if (!f) throw new AppError(404, "not_found", "We couldn't find that file.");
   const bytes = decryptBytes(
-    openFileKey(p.key, f.id, f.file_key),
+    openFileKey(key, f.id, f.file_key),
     f.id,
-    await getObject(p.plan.id, f.id),
+    await getObject(planId, f.id),
   );
-  return { name: unseal(p.key, f.name_sealed, nameAad(f.id)), mime: f.mime, bytes };
+  return { name: unseal(key, f.name_sealed, nameAad(f.id)), mime: f.mime, bytes };
 }
 
 async function setRemoved(

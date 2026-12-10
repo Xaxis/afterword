@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   HeartPulse,
+  Mail,
   Paperclip,
   Pencil,
   Plus,
@@ -25,6 +26,7 @@ import { firstName } from "@/server/plan/access";
 import { actorNames, memberNames } from "@/server/plan/circle";
 import { listEntryFiles } from "@/server/plan/entry-files";
 import { getItem } from "@/server/plan/items";
+import { listOutside, OUTSIDE_DELAY_DAYS } from "@/server/plan/letters";
 import { orNotFound, pagePlan } from "@/server/plan/page";
 import { checkEntry, removeEntry } from "../../actions";
 import { AddPapers } from "./AddPapers";
@@ -67,10 +69,11 @@ export default async function Entry({
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}`);
   const item = await orNotFound(getItem(p, itemId));
-  const [names, actors, files] = await Promise.all([
+  const [names, actors, files, sends] = await Promise.all([
     memberNames(p),
     actorNames(p),
     listEntryFiles(p, itemId),
+    item.kind.key === "letter" ? listOutside(p, itemId) : Promise.resolve([]),
   ]);
   const canChange = item.canEdit && p.state !== "death";
   const fileUrl = (f: { id: string }) => `/plan/${id}/e/${item.id}/file/${f.id}`;
@@ -315,6 +318,15 @@ export default async function Entry({
                 <li className="flex gap-3">
                   <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
                   <span>{sharing.incapacity}</span>
+                </li>
+              ) : null}
+              {sends.length ? (
+                <li className="flex gap-3">
+                  <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
+                  <span className="[overflow-wrap:anywhere]">
+                    We also email it to {sends.map((s) => s.email).join(", ")}, {OUTSIDE_DELAY_DAYS}{" "}
+                    days after your plan is passed on.
+                  </span>
                 </li>
               ) : null}
             </ul>

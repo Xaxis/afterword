@@ -143,6 +143,23 @@ Primary: **"Save who sees this"**, then "Who sees this is changed." A helper can
 an assistant can't reach it, and after a death nobody can change it. `/plan/[id]/release` lists what
 each person would receive, each line linking back here.
 
+**Letters outside the circle.** On a letter's page only, a second card, "Someone outside your
+circle": "If this letter is for someone who isn't in your circle, like a grandchild without an
+account, we can email it to them. We send it 3 days after your plan is passed on, so your family has
+time to tell them the news first. They get a link to a page with this letter and its photos, and
+nothing else." Label "Their email address", button **"Send it to them after I die"**, then "Added.
+It goes to them after you die." Each address has "Don't send it"; up to 5 per letter. The entry's
+"Who sees this" card adds "We also email it to ..., 3 days after your plan is passed on."
+
+After a death, the circle's email says letters will follow and on what date. Three days after the
+release, the person gets "A letter from Margaret Ellis" with **"Read the letter"**. `/letter/[link]`
+shows "A letter from Margaret Ellis", "For Jamie", the letter on its own white page, any photos kept
+with it ("Save a copy"), and "Print it, or save it as a PDF": no header links, no sign-in, nothing
+else of the plan. A wrong or stopped link says "This link doesn't open a letter".
+
+Driven by `letters-check.ts`; `apps/web/test/letters.test.ts` covers the planner-only rule, the
+wait, the once-only email, the incapacity case, removed letters and taking the plan back.
+
 ## 6. Secrets caught before saving
 
 `findSecrets()` (`packages/core/src/sensitive.ts`) checks every value for a password, PIN, full Social
@@ -318,7 +335,8 @@ to you again."
 
 **What the planner checks.** The release page's "What each person would receive" shows, after a death
 and on incapacity, what everyone gets, what only one person gets, and "Nobody yet": entries nobody
-would receive, like a letter to someone outside the circle. Each is named "Bank account: First
+would receive; and, after a death, "Emailed to people outside your circle", each letter with its
+addresses. Each is named "Bank account: First
 Federal", or just "Will" for an entry called by its kind, with "(not yet checked)" after any entry
 nobody has checked.
 

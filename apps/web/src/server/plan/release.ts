@@ -26,6 +26,14 @@ import { type Actor, logEvent, systemActor } from "../events";
 import { AppError } from "../http";
 import { letter, sendQuietly } from "../mail";
 import { firstName, type MemberRow, memberName, type OpenPlan, planTitle } from "./access";
+import {
+  outsideByItem,
+  outsideSendDate,
+  outsideWaiting,
+  resetOutside,
+  sendOutsideLetters,
+} from "./letters";
+import { dateWords } from "./words";
 
 export const CONFIRM_DAYS = 14;
 export const WAITS = [3, 7, 14, 30] as const;
@@ -424,6 +432,8 @@ export async function takeBackPlan(p: OpenPlan, fresh: boolean): Promise<void> {
       update afterword.reports set status = 'cancelled', cancelled_at = now(), cancelled_by = ${p.actor.id},
         cancel_reason = 'planner'
       where plan_id = ${p.plan.id} and status = 'released' and kind = 'death'`;
+    // Letters to people outside the circle: links stop working, and nothing more goes out.
+    await resetOutside(p.plan.id, tx);
     await logEvent(p.actor, { planId: p.plan.id, action: "release.undone" }, tx);
     return true;
   });
@@ -467,6 +477,8 @@ export interface Received {
   only: { id: string; name: string; items: PreviewItem[] }[];
   /** What nobody would ever see. */
   nobody: PreviewItem[];
+  /** Letters emailed to people outside the circle (after a death only), with their addresses. */
+  outside: (PreviewItem & { to: string[] })[];
 }
 export interface PreviewItem {
   id: string;
@@ -500,6 +512,7 @@ export async function preview(
     label: `${named(kindOf(i.kind)?.label ?? i.kind, unseal(p.key, i.title_sealed, `item:${i.id}:title`))}${i.status === "draft" ? " (not yet checked)" : ""}`,
   }));
   const strip = ({ id, label }: PreviewItem) => ({ id, label });
+  const emailed = await outsideByItem(p);
   const group = (state: ReleaseState): Received => {
     const sees = members.map((m) => {
       const v = { memberId: m.id, role: m.role, executor: m.executor };
@@ -516,16 +529,25 @@ export async function preview(
           items: items.filter((i) => ids.has(i.id) && !common.has(i.id)).map(strip),
         }))
         .filter((x) => x.items.length),
-      nobody: items.filter((i) => !sees.some((x) => x.ids.has(i.id))).map(strip),
+      nobody: items
+        .filter((i) => !sees.some((x) => x.ids.has(i.id)))
+        .filter((i) => state !== "death" || !emailed.has(i.id))
+        .map(strip),
+      outside:
+        state === "death"
+          ? items
+              .filter((i) => emailed.has(i.id))
+              .map((i) => ({ ...strip(i), to: emailed.get(i.id) ?? [] }))
+          : [],
     };
   };
   return { people: members.length, death: group("death"), incapacity: group("incapacity") };
 }
 
-/** Every 15 minutes: lapse, remind, and release. Returns counts only. */
+/** Every 15 minutes: lapse, remind, release, and send letters outside the circle. Counts only. */
 export async function runRelease(
   now = new Date(),
-): Promise<{ lapsed: number; reminded: number; released: number }> {
+): Promise<{ lapsed: number; reminded: number; released: number; letters: number }> {
   const sys = systemActor("release");
   // Unconfirmed reports past their deadline lapse.
   const lapsed = await pg()<{ id: string; plan_id: string; reported_by: string }[]>`
@@ -597,12 +619,18 @@ export async function runRelease(
     });
     if (!done) continue;
     released++;
-    await tellRecipients(r.plan_id, r.kind, r.id);
+    await tellRecipients(r.plan_id, r.kind, r.id, now);
   }
-  return { lapsed: lapsed.length, reminded, released };
+  const letters = await sendOutsideLetters(now);
+  return { lapsed: lapsed.length, reminded, released, letters };
 }
 
-async function tellRecipients(planId: string, kind: "death" | "incapacity", reportId: string) {
+async function tellRecipients(
+  planId: string,
+  kind: "death" | "incapacity",
+  reportId: string,
+  releasedAt: Date,
+) {
   const [plan] = await pg()<{ data_key: string; name_sealed: string }[]>`
     select data_key, name_sealed from afterword.plans where id = ${planId}`;
   if (!plan) return;
@@ -615,6 +643,13 @@ async function tellRecipients(planId: string, kind: "death" | "incapacity", repo
       and accepted_at is not null and approved_at is not null`;
   const items = await pg()<{ sharing: Sharing }[]>`
     select sharing from afterword.items where plan_id = ${planId} and deleted_at is null`;
+  // So the family can tell them the news first: the letters go out a few days later.
+  const outside = kind === "death" ? await outsideWaiting(planId) : 0;
+  const outsideNote = outside
+    ? [
+        `${planner} also asked us to email ${outside === 1 ? "a letter" : `${outside} letters`} to people outside the circle. We'll send ${outside === 1 ? "it" : "them"} on ${dateWords(outsideSendDate(releasedAt))}, so there's time to tell them the news first.`,
+      ]
+    : [];
   for (const m of members) {
     const v = { memberId: m.id, role: m.role, executor: m.executor };
     const n = items.filter((i) => receives(v, i.sharing, kind)).length;
@@ -635,6 +670,7 @@ async function tellRecipients(planId: string, kind: "death" | "incapacity", repo
             ? [
                 `${name} used Afterword to write down what the people close to them would need, and chose some of it for you.`,
                 "You can read it whenever you're ready. There's no rush, and nothing in it will change.",
+                ...outsideNote,
               ]
             : [
                 `${planner} chose to open some of their plan to you if they couldn't manage their own affairs, so you can look after things for them.`,

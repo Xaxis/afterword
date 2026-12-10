@@ -1,4 +1,4 @@
-import { ChevronRight, UserRound, Users } from "lucide-react";
+import { ChevronRight, Mail, UserRound, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -140,7 +140,7 @@ export default async function ReleasePage({
               planId={id}
               heading="After you die"
               r={shares.death}
-              nobodyNote="Nobody in your circle would receive these. A letter to someone who isn't in your circle, for example, needs someone to pass it on: choose who."
+              nobodyNote="Nobody would receive these. To send a letter to someone outside your circle, open it, choose Change who sees this, and add their email address."
             />
             <Received
               planId={id}
@@ -180,7 +180,7 @@ function Received({
   r: ReceivedShape;
   nobodyNote?: string;
 }) {
-  const none = r.everyone.length === 0 && r.only.length === 0;
+  const none = r.everyone.length === 0 && r.only.length === 0 && r.outside.length === 0;
   return (
     <div className="mt-8 border-t border-rule pt-6">
       <h3 className="text-h3 mb-4">{heading}</h3>
@@ -203,6 +203,29 @@ function Received({
           <Entries planId={planId} items={m.items} />
         </div>
       ))}
+      {r.outside.length ? (
+        <div>
+          <p className="mb-1 flex items-center gap-2 font-sans font-bold">
+            <Mail aria-hidden="true" className="size-5 text-press" />
+            Emailed to people outside your circle
+          </p>
+          <ul className="rows mb-6 list-none p-0">
+            {r.outside.map((i) => (
+              <li key={i.id}>
+                <Link href={`/plan/${planId}/e/${i.id}/share#outside`} className="row-link">
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    {i.label}
+                    <span className="block text-[1.0625rem] text-ink-soft">
+                      To {i.to.join(", ")}
+                    </span>
+                  </span>
+                  <ChevronRight aria-hidden="true" className="chev size-5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {nobodyNote && r.nobody.length ? (
         <div className="inset">
           <p className="mb-2 font-sans font-bold">Nobody yet</p>

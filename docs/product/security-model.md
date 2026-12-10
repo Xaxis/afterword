@@ -138,8 +138,17 @@ and answers "not found" whether or not the plan exists. It opens the plan key, r
 visit, and returns the viewer that `@afterword/core/sharing` judges every entry against. Inside an
 opened plan, an entry, note or file the person may not see answers "not found" too, never an error
 page (`orNotFound`, `apps/web/src/server/plan/page.ts`). A few system paths open a key directly
-for one job each: the release cron, the email webhook, the note reader, and the invitation and
-"I'm here" links.
+for one job each: the release cron, the email webhook, the note reader, the invitation and
+"I'm here" links, and a letter's link (below).
+
+**A letter's link.** A letter can be emailed to someone outside the circle (`letters.ts`). Only the
+planner adds the address, only to a letter, never after a death; the address is sealed with the
+plan's key. The email goes out three days after a release on death, never on an incapacity one,
+with a link of 32 random bytes made at that moment; only its hash is kept. The link opens that one
+letter and its files, read-only, by the hash alone: no session, no membership, nothing else of the
+plan. It stops working when the planner takes the plan back (`resetOutside`, in the same
+transaction) or the letter is removed. The page is `noindex`, outside `robots.txt`, and the
+`same-origin` referrer policy keeps the link from leaking to other sites.
 
 ## Signing in
 
@@ -173,7 +182,7 @@ plan back after a release, or delete a plan. Changing an entry's sharing doesn't
 only name people already in the circle, and adding someone does (`sessions.ts`).
 
 **The proxy** (`apps/web/src/proxy.ts`) refuses requests without a live session except its `PUBLIC`
-list: public pages, sign-in, invitation and "I'm here" links, the crons (`CRON_SECRET`), the health
+list: public pages, sign-in, invitation, "I'm here" and letter links, the crons (`CRON_SECRET`), the health
 probe, Resend's webhook (its own signature), `/mcp` and OAuth's discovery, registration and token
 endpoints (their own tokens), as `apps/web/test/proxy.test.ts` checks. Pages check the session
 again. Server actions and JSON posts must

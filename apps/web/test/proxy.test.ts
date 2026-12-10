@@ -24,6 +24,8 @@ describe("the proxy", () => {
       ["/.well-known/oauth-protected-resource/mcp", "GET"],
       ["/.well-known/oauth-authorization-server", "GET"],
       ["/here/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG", "GET"],
+      ["/letter/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG", "GET"],
+      ["/letter/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG/file/f_abcdefghijklmn", "GET"],
       ["/invite/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG", "GET"],
     ] as const) {
       const res = await at(path, method);
