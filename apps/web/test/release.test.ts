@@ -184,11 +184,17 @@ describe("passing a plan on", () => {
     // Ann confirms: the planner hears it, with the same link.
     await confirmReport(await open(ann, planId), r.id);
     const told = (await mailTo(mom.email)).at(-1)!;
-    expect(told.subject).toContain("passed on unless you stop it");
+    // With the date it opens, never "passed on", which reads as a death.
+    expect(told.subject).toMatch(/opens to your circle on \w+ \d+, \d{4} unless you stop it/);
+    expect(told.text).toContain("Ann");
     expect(linkIn(told.text)).toBe(first);
-    // Reminders count again from the confirmation (2, 4 and 6 days after it), through the wait.
+    // Reminders count again from the confirmation (2, 4 and 6 days after it), through the wait,
+    // and say it was confirmed, and when it opens.
     expect(await remindedHer(later(1))).toBe(0);
     expect(await remindedHer(later(2.1))).toBe(1);
+    expect((await mailTo(mom.email)).at(-1)!.text).toMatch(
+      /One of your trusted contacts has confirmed it\. Unless you stop it, on \w+ \d+, \d{4}/,
+    );
     expect(await remindedHer(later(4.1))).toBe(1);
     expect(linkIn((await mailTo(mom.email)).at(-1)!.text)).toBe(first);
     expect(await stopByLink(first)).toMatchObject({ planName: "Margaret Ellis" });

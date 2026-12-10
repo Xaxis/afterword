@@ -128,6 +128,24 @@ export function canShare(v: Viewer, state: ReleaseState): boolean {
   return v.role === "planner" && state !== "death";
 }
 
+/**
+ * Once a plan is passed on, who an entry was for, said to the people reading it: "June chose this
+ * for Sarah Parker." Never the "now" and "after" of a living plan, which read wrongly then.
+ */
+export function describeChosen(
+  s: Sharing,
+  names: (memberIds: string[]) => string,
+  owner: string,
+): string {
+  return s.after === "circle"
+    ? `${owner} chose this for everyone in the circle.`
+    : s.after === "executor"
+      ? `${owner} chose this for the executor.`
+      : s.after === "people" && s.people.length
+        ? `${owner} chose this for ${names(s.people)}.`
+        : `${owner} shared this with the circle.`;
+}
+
 /** What a planner reads, in their own words, for an item's sharing. */
 export function describeSharing(
   s: Sharing,

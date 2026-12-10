@@ -347,9 +347,10 @@ contact".
 
 **Reporting (anyone in the circle but the planner).** "Tell Afterword that Margaret has died or can no
 longer manage" on the contents page opens `/plan/[id]/report`, "Let Afterword know about Margaret".
-"What has happened?": "Margaret has died" or "Margaret can no longer manage their own affairs,
-because of illness or injury". An optional note everyone sees. "What happens next" in three steps,
-and a required tick, "I understand, and what I'm telling Afterword is true". Primary: **"Tell
+"What has happened?": "Margaret has died" or "Margaret can no longer manage, because of illness or
+injury". An optional note everyone sees. "What happens next" in four steps, the first "We email
+everyone in Margaret's circle now. If they don't know yet, you may want to tell them yourself
+first.", the second why Margaret is emailed ("In case it's a mistake"); and a required tick, "I understand, and what I'm telling Afterword is true". Primary: **"Tell
 Afterword"**. One report waits at a time.
 
 When nobody else could confirm (no other trusted contact of 30 days), the form adds "If Margaret has
@@ -360,22 +361,28 @@ number", which Afterword never keeps. Both are sealed, and everyone in the circl
 report page. A report that Margaret can't manage needs neither: its doubled wait is the safeguard.
 
 **Alerts to the planner, by email only.** At once (day 0): "Are you all right? Someone has contacted
-Afterword about you", with one button, **"I'm here: stop this"**. Again on days 2, 4 and 6 while it
-waits for a second person. The moment someone confirms it: "Are you all right? Your plan will be
-passed on unless you stop it", and again on days 2, 4 and 6 after that. Every email about one report
+Afterword about you" ("Margaret, if you're reading this, it's a mistake", and "If you're reading
+this email for Margaret, you don't need to do anything"), with one button, **"I'm here: stop
+this"**. Again on days 2, 4 and 6 while it waits for a second person. The moment someone confirms
+it: "Are you all right? Your plan opens to your circle on December 17, 2026 unless you stop it",
+and again on days 2, 4 and 6 after that, each saying it was confirmed and the date. Never "passed
+on" with a date, which reads as a date of death. Every email about one report
 carries the same link, so pressing an older one still works.
 
 **Confirming (a trusted contact, within 14 days).** The others are emailed, and their contents page
 says "Tom Ellis told Afterword that Margaret has died." with "Confirm it, or say it's a mistake" for a
-trusted contact, and "See it, or say it's a mistake" for anyone else. The report page shows when, what
-was written, the obituary or funeral home if given, and what happens next. "Only confirm it if you
-know it to be true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report,
+trusted contact, and "See it, or say it's a mistake" for anyone else. The report page shows "Told Afterword on" (never a bare "When", which reads as when she died),
+what was written, the obituary or funeral home if given, and what happens next. "Only confirm it if
+you know it to be true. Then we wait 7 days, and on December 17, 2026 each person can open what
+Margaret chose for them." Primary: **"Yes, I confirm it"**. Nobody is thanked for reporting or
+confirming a death. The reporter can't confirm their own report,
 and only a trusted contact in the circle for at least 30 days can confirm one: a helper reads "Only
 Margaret's trusted contacts can confirm this", a newer trusted contact reads why, and both can still
 say it's a mistake. Unconfirmed, it ends after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
 the planner's wait, at least 14 days), and the release page warns the planner of this. The reporter
 is told so too: "Nobody else in the circle can confirm it, so we'll wait twice as long before
-anything is passed on."
+anyone can open what Margaret chose for them." While a report waits, "I'm worried about Margaret"
+isn't offered.
 
 **The wait (planner only).** From confirmation: 3, 7 ("most people choose this"), 14 or 30 days, set
 with "Save the wait" (fresh sign-in). Everyone is told the date.
@@ -395,9 +402,16 @@ with "Save the wait" (fresh sign-in). Everyone is told the date.
 A person whose report the planner stopped can't report again for 30 days.
 
 **Release.** A job every 15 minutes releases what is due. After a death, each person who receives
-something, and the executor, is emailed "Margaret left some things for you in Afterword". They see
-only the chapters holding what they receive, with the papers and photos kept with each entry: "Take
-your time: nothing in it will change." The plan is read-only for everyone, the planner included:
+something, and the executor, is emailed "Margaret left some things for you in Afterword"; the
+executor's also says "Margaret named you executor. What Margaret wrote down about money, property
+and papers is a good place to start.", as does their contents page. They see only the chapters
+holding what they receive, each saying "These are what Margaret chose to show you.", with the papers
+and photos kept with each entry: "Margaret wrote these down for the family, and chose these for you.
+Take your time: nothing in it will change." Each entry says who it was for ("Margaret chose this for
+Sarah Ellis."), never the "now" and "after" of a living plan; a letter is headed "A letter from
+Margaret", "For Sarah", and ends "Margaret wrote this on ...". "Make it count" isn't offered: its
+steps were Margaret's, to take while alive. A letter outside the circle goes three days later,
+opening "We're writing because Margaret Ellis has died." The plan is read-only for everyone, the planner included:
 "This plan is now kept as it was." Only a living planner can undo it (section 13).
 
 **Incapacity is different.** Helpers and the executor see what the planner marked "Let my helpers and
@@ -426,9 +440,11 @@ trusted-only confirming, the obituary or funeral home, and the 90-day end and re
 ## 13. Taking a plan back (planner only)
 
 If a plan was passed on after a report of her death and Margaret is alive, her contents page says
-"Afterword was told that you had died": "Your plan was passed to the people you chose on ... If
-you're reading this, it was a mistake. You can take your plan back: it becomes private to you
-again, and we tell your circle." Primary: **"It's me: take my plan back"**.
+"Afterword was told that you had died": "What you chose for each person was opened to them on ...
+If you're reading this, it was a mistake. You can take your plan back: it becomes private to you
+again, and we tell your circle." If letters outside the circle already went, it names who: "Your
+letter to carol@... was already emailed, on ... We can't call it back, so you may want to get in
+touch yourself." Primary: **"It's me: take my plan back"**.
 
 1. Without a sign-in from the last 15 minutes, pressing it sends her to "Confirm it's you" first,
    then back to the contents page to press it again.

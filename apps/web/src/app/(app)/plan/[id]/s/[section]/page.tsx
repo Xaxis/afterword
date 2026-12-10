@@ -208,6 +208,9 @@ export default async function Chapter({
           {sectionIntro(sec, p.isPlanner ? undefined : owner)}
         </p>
 
+        {p.state === "death" && !p.isPlanner ? (
+          <p className="note -mt-6 mb-8">These are what {owner} chose to show you.</p>
+        ) : null}
         {sec.key === "money" && p.role !== "trusted" && p.state !== "death" ? (
           // The scariest thing to type into a website, so say what it never asks for first.
           <p className="inset mb-8 flex items-start gap-3 font-sans text-[1.125rem]">

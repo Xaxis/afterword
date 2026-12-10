@@ -29,6 +29,7 @@ import { Avatar, ChapterIcon, Pill, ProgressBar } from "@/components/ui";
 import { firstName, planTitle } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/server/plan/items";
+import { outsideSent } from "@/server/plan/letters";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { canConfirm, waitingReport } from "@/server/plan/release";
@@ -51,7 +52,7 @@ export default async function Contents({
   const { id } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id);
-  const [counts, skips, members, waiting, toCheck, all, legal] = await Promise.all([
+  const [counts, skips, members, waiting, toCheck, all, legal, sentOutside] = await Promise.all([
     countKinds(p),
     skipsOf(p),
     listMembers(p),
@@ -59,6 +60,7 @@ export default async function Contents({
     notesWaiting(p),
     listItems(p, { includeDrafts: true }),
     p.role !== "trusted" && p.state !== "death" ? entrySteps(p) : Promise.resolve([]),
+    p.isPlanner && p.state === "death" ? outsideSent(p) : Promise.resolve([]),
   ]);
   // "Make it count", a few lines: each kind once, with the next step most of its entries share.
   const unfinished = legal.filter((l) => l.next);
@@ -91,6 +93,12 @@ export default async function Contents({
   const paused = p.role === "helper" ? null : pausedUntil(p);
   const notices = (
     <>
+      {p.state === "death" && !p.isPlanner && p.member.executor ? (
+        <p className="inset mb-6 font-sans text-[1.1875rem]">
+          {owner} named you executor. What {owner} wrote down about money, property and papers is a
+          good place to start.
+        </p>
+      ) : null}
       {sp.joined && !p.isPlanner ? (
         <div role="status" className="inset inset-ok mb-6 space-y-3 font-sans text-[1.1875rem]">
           <p>
@@ -163,11 +171,18 @@ export default async function Contents({
           <input type="hidden" name="plan" value={id} />
           <h2 className="text-h3 mb-2 font-serif">Afterword was told that you had died</h2>
           <p className="mb-4 font-sans text-[1.1875rem]">
-            Your plan was passed to the people you chose
+            What you chose for each person was opened to them
             {p.plan.released_at ? <> on {dateWords(p.plan.released_at)}</> : null}. If you're
             reading this, it was a mistake. You can take your plan back: it becomes private to you
             again, and we tell your circle.
           </p>
+          {sentOutside.length ? (
+            <p className="mb-4 font-sans text-[1.1875rem]">
+              {sentOutside.length === 1
+                ? `Your letter to ${sentOutside[0]!.email} was already emailed, on ${dateWords(sentOutside[0]!.sentAt)}. We can't call it back, so you may want to get in touch yourself.`
+                : `Your letters to ${sentOutside.map((x) => x.email).join(", ")} were already emailed, from ${dateWords(sentOutside[0]!.sentAt)}. We can't call them back, so you may want to get in touch with each of them yourself.`}
+            </p>
+          ) : null}
           <Submit busy="Taking it back…">It's me: take my plan back</Submit>
         </form>
       ) : null}
@@ -176,13 +191,15 @@ export default async function Contents({
 
   const lead =
     p.state === "death" && !p.isPlanner
-      ? `${owner} wrote these down for the people close to them, and chose these for you. Take your time: nothing in it will change.`
+      ? `${owner} wrote these down for the family, and chose these for you. Take your time: nothing in it will change.`
       : p.state === "incapacity" && !p.isPlanner
         ? `${owner} chose to open these to you while ${owner} can't manage. When ${owner} signs in again, these become private again.`
         : p.role === "helper"
           ? `This is what ${owner} has shared with you so far. Add what you know: ${owner} decides who sees it.`
           : !p.isPlanner
-            ? `${owner} has shared these with everyone in the circle. The rest of the plan stays private for now.`
+            ? visibleRows.length
+              ? `${owner} has shared these with everyone in the circle. The rest of the plan stays private for now.`
+              : `${owner} hasn't shared anything with you yet. What ${owner} chose for you opens after ${owner} dies.`
             : null;
 
   return (
@@ -472,7 +489,9 @@ export default async function Contents({
             <p className="note mb-3">
               {p.isPlanner
                 ? "The people who help you now, and who receive what you chose for them after you die."
-                : `The people who help ${owner} now, and who receive what ${owner} chose for them.`}
+                : p.state === "death"
+                  ? `The people ${owner} chose, each for their own part of the plan.`
+                  : `The people who help ${owner} now, and who receive what ${owner} chose for them.`}
             </p>
             <ul className="mb-4 list-none space-y-3 p-0">
               {members.map((m) => (
@@ -514,20 +533,24 @@ export default async function Contents({
               More
             </h2>
             <ul className="rows list-none p-0">
-              <li>
-                <Link href={`/plan/${id}/print`} className="row-link">
-                  <Printer aria-hidden="true" className="size-5 shrink-0 text-press" />
-                  Print it, or save a PDF
-                  <ChevronRight aria-hidden="true" className="chev size-5" />
-                </Link>
-              </li>
-              <li>
-                {/* A plain link: the browser saves the file, no page in between. */}
-                <a href={`/plan/${id}/download`} className="row-link">
-                  <Download aria-hidden="true" className="size-5 shrink-0 text-press" />
-                  {p.isPlanner ? "Download everything" : "Download what you can see"}
-                </a>
-              </li>
+              {p.isPlanner || all.length ? (
+                <>
+                  <li>
+                    <Link href={`/plan/${id}/print`} className="row-link">
+                      <Printer aria-hidden="true" className="size-5 shrink-0 text-press" />
+                      Print it, or save a PDF
+                      <ChevronRight aria-hidden="true" className="chev size-5" />
+                    </Link>
+                  </li>
+                  <li>
+                    {/* A plain link: the browser saves the file, no page in between. */}
+                    <a href={`/plan/${id}/download`} className="row-link">
+                      <Download aria-hidden="true" className="size-5 shrink-0 text-press" />
+                      {p.isPlanner ? "Download everything" : "Download what you can see"}
+                    </a>
+                  </li>
+                </>
+              ) : null}
               {p.isPlanner ? (
                 <>
                   <li>
@@ -555,7 +578,7 @@ export default async function Contents({
                   </Link>
                 </li>
               ) : null}
-              {p.role === "trusted" && p.state !== "death" ? (
+              {p.role === "trusted" && p.state !== "death" && !waiting ? (
                 <li>
                   <Link href={`/plan/${id}/worried`} className="row-link">
                     <HeartHandshake aria-hidden="true" className="size-5 shrink-0 text-press" />

@@ -10,7 +10,14 @@ import { CHAPTER_ICONS } from "./ui";
  * The plan's own navigation, down the left on a computer: the contents, the nine chapters, and the
  * plan's other places. Always words beside each icon; the page you're on is marked.
  */
-export function PlanNav({ planId }: { planId: string }) {
+export function PlanNav({
+  planId,
+  places,
+}: {
+  planId: string;
+  /** Which of the plan's other places are this person's: the rest aren't offered. */
+  places: { count: boolean; notes: boolean; release: boolean };
+}) {
   const path = usePathname();
   const base = `/plan/${planId}`;
   const item = (href: string, label: string, Icon: typeof BookOpen, exact = false) => {
@@ -44,9 +51,9 @@ export function PlanNav({ planId }: { planId: string }) {
         <p className="mt-6 mb-2 px-3 text-[1rem] font-semibold text-ink-soft">Around the plan</p>
         <ul className="list-none space-y-0.5 p-0">
           {item(`${base}/circle`, "The circle", Users)}
-          {item(`${base}/count`, "Make it count", Scale)}
-          {item(`${base}/notes`, "Notes and photos", Camera)}
-          {item(`${base}/release`, "Passing it on", Send)}
+          {places.count ? item(`${base}/count`, "Make it count", Scale) : null}
+          {places.notes ? item(`${base}/notes`, "Notes and photos", Camera) : null}
+          {places.release ? item(`${base}/release`, "Passing it on", Send) : null}
           {item(`${base}/print`, "Print or save a PDF", Printer)}
         </ul>
       </nav>

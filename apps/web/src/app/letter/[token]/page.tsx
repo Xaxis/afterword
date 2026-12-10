@@ -70,9 +70,8 @@ export default async function LetterForYou({ params }: { params: Promise<{ token
               <PrintButton secondary>Print it, or save it as a PDF</PrintButton>
             </div>
             <p className="note no-print mt-8">
-              {l.from} wrote this in Afterword, where people gather what their family will need, and
-              asked us to send it to you. This page shows only this letter. Keep the email to find
-              it again, or print it or save it as a PDF to keep a copy of your own.
+              Keep the email to find this letter again, or print it or save it as a PDF to keep a
+              copy of your own.
             </p>
           </>
         ) : (

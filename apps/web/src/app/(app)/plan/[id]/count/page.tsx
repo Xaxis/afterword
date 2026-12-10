@@ -2,6 +2,7 @@ import { LEGAL_HELP, NOT_ADVICE, pathwayOf } from "@afterword/core";
 import { ChevronRight, CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Links } from "@/components/MakeItCount";
 import { Page } from "@/components/Page";
 import { ChapterIcon, ProgressBar } from "@/components/ui";
@@ -19,6 +20,9 @@ export const metadata: Metadata = { title: "Make it count" };
 export default async function CountPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { p } = await pagePlan(id, `/plan/${id}/count`);
+  // Its steps are the planner's, to take while alive ("Ask the bank for its payable-on-death
+  // form"). Once a plan is passed on they no longer apply, so the page isn't offered.
+  if (p.state === "death") redirect(`/plan/${id}`);
   const steps = await entrySteps(p);
   const owner = firstName(p.name);
   const your = p.isPlanner ? "your" : `${owner}'s`;

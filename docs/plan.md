@@ -85,7 +85,13 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    first read found a son sent to the form for reporting her death when he opened "how it's
    passed on", her own questions shown to her daughter as if they were the daughter's ("This
    doesn't apply to me"), "the words June'd like said", and an email warning "we'll never ask for
-   a sign-in code" just before asking them to type one; all fixed.
+   a sign-in code" just before asking them to type one; all fixed. `scripts/after-visit.ts` walks
+   a death, from the report to each person's view and a letter outside the circle. Its first read
+   found an executor shown the planner's own steps ("Ask the bank for its payable-on-death form"),
+   "Only June can see this now. After June dies, it goes to Sarah" above the letter Sarah was
+   reading, "the plan will be passed on December 17" read as a date of death, a sister told of the
+   death in a side clause, and a planner taking her plan back never told her sister had already
+   been sent a letter; all fixed.
 3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Built: "Make it
    count" on every entry that needs signing, filing or a company's form, its steps tracked, and
    the next step of each on the front page; the plan's state, and that state's own rule on the

@@ -46,17 +46,17 @@ export default async function ReportPage({
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
           {sp.told
             ? r && !r.confirmBy
-              ? `Thank you. We've emailed ${owner}. Nobody else in the circle can confirm it, so we'll wait twice as long before anything is passed on.`
-              : `Thank you. We've emailed ${owner}, and asked ${owner}'s trusted contacts to confirm it.`
+              ? `We've emailed ${owner}, in case it's a mistake, and the rest of ${owner}'s circle. Nobody else in the circle can confirm it, so we'll wait twice as long before anyone can open what ${owner} chose for them.`
+              : `We've emailed ${owner}, in case it's a mistake, and the rest of ${owner}'s circle, asking ${owner}'s trusted contacts to confirm it.`
             : sp.confirmed
-              ? "Thank you. We'll email everyone when the plan is passed on."
+              ? `We'll email everyone on the day they can open what ${owner} chose for them.`
               : "It's stopped. We've told everyone in the circle."}
         </p>
       ) : null}
 
       {p.state === "death" ? (
         <>
-          <h1 className="text-h1 mb-6">{owner}'s plan has been passed on</h1>
+          <h1 className="text-h1 mb-6">What {owner} chose for you is open now</h1>
           <p>What {owner} left for you is in the plan, from the contents page.</p>
         </>
       ) : r ? (
@@ -67,7 +67,7 @@ export default async function ReportPage({
           </h1>
           <dl className="mb-10 space-y-3">
             <div>
-              <dt className="font-sans font-bold">When</dt>
+              <dt className="font-sans font-bold">Told Afterword on</dt>
               <dd>
                 <LocalTime iso={r.createdAt.toISOString()} as="both" />
               </dd>
@@ -103,9 +103,9 @@ export default async function ReportPage({
                     {r.confirmer
                       ? `${r.confirmer.name === "you" ? "You" : r.confirmer.name} confirmed it. `
                       : ""}
-                    The plan will be passed on{" "}
-                    <LocalTime iso={r.releaseAt.toISOString()} as="date" />, unless {owner} signs in
-                    or someone says it's a mistake.
+                    On <LocalTime iso={r.releaseAt.toISOString()} as="date" />, each person can open
+                    what {owner} chose for them, unless {owner} signs in or someone says it's a
+                    mistake.
                   </>
                 ) : (
                   <>
@@ -116,7 +116,7 @@ export default async function ReportPage({
                         by <LocalTime iso={r.confirmBy.toISOString()} as="date" />
                       </>
                     ) : null}
-                    . We've emailed {owner}: if {owner} signs in, it stops.
+                    . In case it's a mistake, we've emailed {owner}: if {owner} signs in, it stops.
                   </>
                 )}
               </dd>
@@ -136,7 +136,15 @@ export default async function ReportPage({
               <input type="hidden" name="report" value={r.id} />
               <input type="hidden" name="what" value="confirm" />
               <h2 className="text-h3 mb-3">Can you confirm it?</h2>
-              <p className="mb-5">Only confirm it if you know it to be true.</p>
+              <p className="mb-5">
+                Only confirm it if you know it to be true. Then we wait {p.plan.wait_days} days, and
+                on{" "}
+                <LocalTime
+                  iso={new Date(Date.now() + p.plan.wait_days * 86_400_000).toISOString()}
+                  as="date"
+                />{" "}
+                each person can open what {owner} chose for them.
+              </p>
               <Submit busy="Confirming…">Yes, I confirm it</Submit>
             </form>
           ) : null}
@@ -234,7 +242,12 @@ export default async function ReportPage({
               <h2 className="mb-2 font-serif text-[1.375rem] font-bold">What happens next</h2>
               <ol className="mb-4 list-decimal space-y-2 pl-6">
                 <li>
-                  We email {owner}, with a way to stop it. If {owner} signs in, it stops.
+                  We email everyone in {owner}'s circle now. If they don't know yet, you may want to
+                  tell them yourself first.
+                </li>
+                <li>
+                  In case it's a mistake, we email {owner} too, with a way to stop it. If {owner}{" "}
+                  signs in, it stops.
                 </li>
                 <li>
                   {sole

@@ -5,6 +5,7 @@ import {
   canSee,
   canSeeEntry,
   canShare,
+  describeChosen,
   receives,
   type Sharing,
   seesNow,
@@ -133,5 +134,25 @@ describe("what widens access", () => {
       ),
     ).toBe(false);
     expect(widens(share({ incapacity: true }), share({ incapacity: false }))).toBe(false);
+  });
+});
+
+describe("who an entry was for, once a plan is passed on", () => {
+  const names = (ids: string[]) =>
+    ids.map((i) => (i === helper.memberId ? "Sarah" : "Tom")).join(" and ");
+  it("says what she chose, never the now and after of a living plan", () => {
+    expect(
+      describeChosen(share({ after: "people", people: [helper.memberId] }), names, "June"),
+    ).toBe("June chose this for Sarah.");
+    expect(describeChosen(share({ after: "executor" }), names, "June")).toBe(
+      "June chose this for the executor.",
+    );
+    expect(describeChosen(share({ after: "circle" }), names, "June")).toBe(
+      "June chose this for everyone in the circle.",
+    );
+    const all = [share({ after: "people", people: [] }), share({ after: "none" })].map((x) =>
+      describeChosen(x, names, "June"),
+    );
+    for (const line of all) expect(line).not.toMatch(/\bnow\b|after|dies/i);
   });
 });

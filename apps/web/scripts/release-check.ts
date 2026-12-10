@@ -112,7 +112,7 @@ try {
   await sarah.page.getByRole("link", { name: "See it, or say it's a mistake" }).click();
   await expectText(sarah.page, "Hillside Funeral Home");
   // Nobody else could confirm it, so the doubled wait is already running.
-  await expectText(sarah.page, "The plan will be passed on");
+  await expectText(sarah.page, "each person can open what Margaret chose for them");
   if (await sarah.page.getByRole("button", { name: "Yes, I confirm it" }).count()) {
     throw new Error("a helper was offered to confirm");
   }
@@ -142,13 +142,13 @@ try {
   await sarah.page.getByLabel(/can no longer manage, because of illness/).check();
   await sarah.page.getByLabel(/I understand/).check();
   await sarah.page.getByRole("button", { name: "Tell Afterword" }).click();
-  await expectText(sarah.page, "asked Margaret's trusted contacts to confirm it");
+  await expectText(sarah.page, "asking Margaret's trusted contacts to confirm it");
   await tom.page.goto(`${base}/plan/${planId}`);
   await tom.page.getByRole("link", { name: "Confirm it, or say it's a mistake" }).click();
   await shot(tom.page, "report-confirm");
   await tom.page.getByRole("button", { name: "Yes, I confirm it" }).click();
-  await expectText(tom.page, "We'll email everyone when the plan is passed on");
-  await expectText(tom.page, "The plan will be passed on");
+  await expectText(tom.page, "We'll email everyone on the day they can open what Margaret chose");
+  await expectText(tom.page, "each person can open what Margaret chose for them");
   step("Sarah reported that Margaret can't manage, and Tom, a trusted contact, confirmed it");
   const margaret = await as(MOM);
   await margaret.page.goto(`${base}/plan/${planId}`);

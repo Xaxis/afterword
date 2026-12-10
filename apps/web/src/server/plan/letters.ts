@@ -88,6 +88,21 @@ export async function listOutside(p: OpenPlan, itemId: string): Promise<OutsideS
   }));
 }
 
+/**
+ * The letters already emailed outside the circle: when a planner takes their plan back after a
+ * mistaken report, they need to know who was told they had died. Only the planner sees these.
+ */
+export async function outsideSent(p: OpenPlan): Promise<{ email: string; sentAt: Date }[]> {
+  if (!p.isPlanner) return [];
+  const rows = await pg()<SendRow[]>`
+    select * from afterword.letter_sends
+    where plan_id = ${p.plan.id} and sent_at is not null order by sent_at`;
+  return rows.map((r) => ({
+    email: unseal(p.key, r.email_sealed, emailAad(r.id)),
+    sentAt: r.sent_at!,
+  }));
+}
+
 /** Every letter that goes outside the circle, with its addresses: for the release preview. */
 export async function outsideByItem(p: OpenPlan): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
@@ -200,7 +215,7 @@ export async function sendOutsideLetters(
         subject: `A letter from ${name}`,
         heading: `${name} left a letter for you`,
         body: [
-          `Before ${first} died, ${first} wrote a letter for you and asked Afterword to send it to you.`,
+          `We're writing because ${name} has died. Before then, ${first} wrote a letter for you and asked Afterword to send it to you.`,
           "You can read it whenever you're ready. You don't need an account, and the link opens only this letter.",
         ],
         action: { label: "Read the letter", url: `${env().PUBLIC_ORIGIN}/letter/${token}` },

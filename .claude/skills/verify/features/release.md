@@ -86,6 +86,13 @@ curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-se
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 ```
 
+`scripts/after-visit.ts $PORT` walks a death end to end on a phone, for reading as the family would:
+a son reports it, the planner and the circle are emailed, a friend confirms, the wait passes
+(`runRelease` with a later clock, twice: the release, then the letters outside three days on), and
+each person opens what was chosen for them, a sister her letter from the email. Every email and
+screen is shot in order into `.local/shots/after/`. It moves the release clock for every plan on
+that server, so don't run it beside release-check.
+
 Proves it when: release-check prints its pass line (Tom, the demo's only trusted contact, reports a
 death and is made to name the funeral home; Sarah, a helper, sees it and has no confirm button;
 Margaret stops it from the link in her mail without signing in; Sarah reports that Margaret can't

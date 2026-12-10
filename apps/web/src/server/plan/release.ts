@@ -136,6 +136,11 @@ function shape(p: OpenPlan, r: ReportRow, members: Map<string, MemberRow>): Repo
   };
 }
 
+/** When a confirmed report opens the plan: the planner's wait from now, as a date to say. */
+function opensOn(p: OpenPlan): Date {
+  return new Date(Date.now() + p.plan.wait_days * DAY);
+}
+
 export async function waitingReport(p: OpenPlan): Promise<Report | null> {
   const [r] = await pg()<ReportRow[]>`
     select * from afterword.reports where plan_id = ${p.plan.id} and status = 'waiting'`;
@@ -222,32 +227,31 @@ function plannerLetter(
   reporter: string,
   token: string,
   again: boolean,
-  confirmedBy?: string,
+  /** When it opens, once that's set: confirmed by someone, or a report nobody else could confirm. */
+  confirmed?: { by?: string; opens: Date },
 ) {
   const planner = firstName(p.name);
   return letter({
     to: "",
-    subject: confirmedBy
-      ? "Are you all right? Your plan will be passed on unless you stop it"
+    subject: confirmed
+      ? `Are you all right? Your plan opens to your circle on ${dateWords(confirmed.opens)} unless you stop it`
       : again
         ? "Reminder: are you all right?"
         : "Are you all right? Someone has contacted Afterword about you",
     heading: `${planner}, are you all right?`,
     body: [
       kind === "death"
-        ? `${reporter} told Afterword that you have died. If you're reading this, it's a mistake, and you can stop it with one click.`
+        ? `${reporter} told Afterword that you have died. ${planner}, if you're reading this, it's a mistake, and you can stop it with one click.`
         : `${reporter} told Afterword that you can no longer manage your own affairs. If that's not so, you can stop it with one click.`,
-      ...(confirmedBy
-        ? [
-            `${confirmedBy} has now confirmed it, so the wait you chose has started. When it ends, your plan will be passed to the people you chose.`,
-          ]
-        : []),
-      `If nobody stops it, your plan will be passed to the people you chose once the wait you set is over. Signing in to Afterword stops it too.`,
+      confirmed
+        ? `${confirmed.by ? `${confirmed.by} has confirmed it. ` : ""}Unless you stop it, on ${dateWords(confirmed.opens)} each person you chose can open what you chose for them. Signing in to Afterword stops it too.`
+        : `If one of your trusted contacts confirms it, each person you chose can open what you chose for them ${p.plan.wait_days} days later. Signing in to Afterword stops it too.`,
+      `If you're reading this email for ${planner}, you don't need to do anything.`,
     ],
     action: { label: "I'm here: stop this", url: `${env().PUBLIC_ORIGIN}/here/${token}` },
     footnote:
       "This link only stops the report. It doesn't sign you in or show your plan to anyone.",
-    key: `planner-alert:${sha256(token).slice(0, 16)}:${confirmedBy ? "confirmed" : again ? Date.now() : 0}`,
+    key: `planner-alert:${sha256(token).slice(0, 16)}:${confirmed?.by && !again ? "confirmed" : again ? Date.now() : 0}`,
   });
 }
 
@@ -335,7 +339,19 @@ export async function makeReport(
   const reporter = memberName(p.key, p.member);
   const planner = firstName(p.name);
   const to = await plannerEmail(p.plan.id);
-  if (to) await sendQuietly({ ...plannerLetter(p, kind, reporter, token, false), to });
+  if (to) {
+    await sendQuietly({
+      ...plannerLetter(
+        p,
+        kind,
+        reporter,
+        token,
+        false,
+        releaseAt ? { opens: releaseAt } : undefined,
+      ),
+      to,
+    });
+  }
   const what = kind === "death" ? "has died" : "can no longer manage their own affairs";
   for (const o of others) {
     await sendQuietly(
@@ -345,9 +361,9 @@ export async function makeReport(
         heading: `${reporter} has told Afterword that ${planner} ${what}`,
         body: [
           able.has(o.id)
-            ? `Before anything in ${planTitle(p.name)} is passed on, one of ${planner}'s trusted contacts needs to confirm it. If you can, open Afterword and confirm it. If it isn't true, you can say so there, and it stops.`
-            : `Before anything in ${planTitle(p.name)} is passed on, one of ${planner}'s trusted contacts needs to confirm it. If it isn't true, you can say so in Afterword, and it stops.`,
-          `We have emailed ${planner}. If ${planner} signs in, it stops at once.`,
+            ? `Before anyone can open what ${planner} chose for them, one of ${planner}'s trusted contacts needs to confirm it. You can: open Afterword to confirm it, or to say it isn't true, and it stops.`
+            : `Before anyone can open what ${planner} chose for them, one of ${planner}'s trusted contacts needs to confirm it. If it isn't true, you can say so in Afterword, and it stops.`,
+          `In case this is a mistake, we have emailed ${planner} too. If ${planner} signs in, it stops at once.`,
         ],
         action: {
           label: able.has(o.id) ? "Confirm, or say it's a mistake" : "Open Afterword",
@@ -398,7 +414,10 @@ export async function confirmReport(p: OpenPlan, reportId: string): Promise<void
   >`select * from afterword.members where id = ${r.reported_by}`;
   if (plannerTo && rep) {
     await sendQuietly({
-      ...plannerLetter(p, r.kind, memberName(p.key, rep), hereToken(reportId), false, who),
+      ...plannerLetter(p, r.kind, memberName(p.key, rep), hereToken(reportId), false, {
+        by: who,
+        opens: opensOn(p),
+      }),
       to: plannerTo,
     });
   }
@@ -407,11 +426,11 @@ export async function confirmReport(p: OpenPlan, reportId: string): Promise<void
     await sendQuietly(
       letter({
         to: o.email,
-        subject: `${who} has confirmed it. ${planTitle(p.name)} will be passed on in ${p.plan.wait_days} days`,
+        subject: `${who} has confirmed it`,
         heading: `${who} has confirmed it`,
         body: [
-          `${planTitle(p.name)} will be passed on in ${p.plan.wait_days} days, unless ${planner} signs in or someone in the circle says it's a mistake.`,
-          "When it is, we'll email you, and you'll be able to read what was left for you.",
+          `On ${dateWords(opensOn(p))}, each person can open what ${planner} chose for them, unless ${planner} signs in or someone in the circle says it's a mistake.`,
+          "We'll email you then.",
         ],
         action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/report` },
         key: `confirmed:${reportId}:${o.id}`,
@@ -674,8 +693,10 @@ export async function runRelease(
   }
   // Reminders to the planner on days 2, 4 and 6 of a waiting report, counted again from its
   // confirmation, so the planner hears all through the wait that matters. The same link each time.
-  const due = await pg()<(ReportRow & { data_key: string; name_sealed: string })[]>`
-    select r.*, p.data_key, p.name_sealed from afterword.reports r join afterword.plans p on p.id = r.plan_id
+  const due = await pg()<
+    (ReportRow & { data_key: string; name_sealed: string; wait_days: number })[]
+  >`
+    select r.*, p.data_key, p.name_sealed, p.wait_days from afterword.reports r join afterword.plans p on p.id = r.plan_id
     where r.status = 'waiting' and r.reminders < 3
       ${only ? pg()`and r.plan_id = any(${only as string[]})` : pg()``}
       and coalesce(r.confirmed_at, r.created_at)
@@ -695,8 +716,19 @@ export async function runRelease(
     >`select * from afterword.members where id = ${r.reported_by}`;
     const to = await plannerEmail(r.plan_id);
     if (!to || !rep) continue;
-    const fake = { key, name, plan: { id: r.plan_id } } as unknown as OpenPlan;
-    await sendQuietly({ ...plannerLetter(fake, r.kind, memberName(key, rep), token, true), to });
+    const fake = {
+      key,
+      name,
+      plan: { id: r.plan_id, wait_days: r.wait_days },
+    } as unknown as OpenPlan;
+    // Once confirmed, the reminder says so, and the date it opens.
+    const confirmed = r.release_at
+      ? { by: r.confirmed_at ? "One of your trusted contacts" : undefined, opens: r.release_at }
+      : undefined;
+    await sendQuietly({
+      ...plannerLetter(fake, r.kind, memberName(key, rep), token, true, confirmed),
+      to,
+    });
     reminded++;
   }
   // Release what's due.
@@ -833,7 +865,12 @@ async function tellRecipients(
         body:
           kind === "death"
             ? [
-                `${name} used Afterword to write down what the people close to them would need, and chose some of it for you.`,
+                `${name} used Afterword to write down what the people close to ${planner} would need, and chose some of it for you.`,
+                ...(m.executor
+                  ? [
+                      `${planner} named you executor. What ${planner} wrote down about money, property and papers is a good place to start.`,
+                    ]
+                  : []),
                 "You can read it whenever you're ready. There's no rush, and nothing in it will change.",
                 ...outsideNote,
               ]
