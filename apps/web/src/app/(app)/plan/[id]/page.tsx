@@ -140,7 +140,7 @@ export default async function Contents({
       {notices}
 
       <div className="space-y-10">
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
           {p.isPlanner && p.state !== "death" ? (
             <section aria-labelledby="h-progress" className="card card-pad">
               <h2 id="h-progress" className="mb-1 font-serif text-[1.625rem] leading-tight">
@@ -231,7 +231,7 @@ export default async function Contents({
             Contents
           </h2>
           {visibleRows.length ? (
-            <ol className="grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <ol className="grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
               {visibleRows.map((r) => {
                 const n = SECTIONS.findIndex((s) => s.key === r.key) + 1;
                 // In words, and only what's true for this reader: someone who sees part of the
@@ -265,15 +265,29 @@ export default async function Contents({
                         ) : null}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                          Chapter {n}
+                        <p className="text-[1rem] font-semibold text-ink-soft">Chapter {n}</p>
+                        <p className="text-[1.25rem] font-bold leading-snug tracking-[-0.005em]">
+                          {r.title}
                         </p>
-                        <p className="font-serif text-[1.375rem] leading-snug">{r.title}</p>
-                        <p className="note mt-1 hidden sm:block">
+                        <p className="note mt-1 line-clamp-2 max-sm:hidden">
                           {p.isPlanner
                             ? r.intro
                             : r.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
                         </p>
+                        {p.isPlanner && r.essentialsOf > 0 ? (
+                          <div className="mt-4 hidden sm:block">
+                            <ProgressBar
+                              done={r.essentialsDone}
+                              of={r.essentialsOf}
+                              label={`Essentials in ${r.title}`}
+                              thin
+                            />
+                            <p className="mt-1.5 text-[1rem] text-ink-soft">
+                              {r.essentialsDone} of {r.essentialsOf}{" "}
+                              {r.essentialsOf === 1 ? "essential" : "essentials"}
+                            </p>
+                          </div>
+                        ) : null}
                         {status ? (
                           <span className="mt-2 inline-flex sm:hidden">
                             <Pill
@@ -299,7 +313,7 @@ export default async function Contents({
         </section>
 
         {p.isPlanner ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="space-y-6">
             <section aria-labelledby="h-essentials" className="card card-pad">
               <h2 id="h-essentials" className="text-h2 mb-1">
                 The essentials
@@ -307,7 +321,7 @@ export default async function Contents({
               <p className="note mb-4">
                 If someone only does a little, these are what families say they needed most.
               </p>
-              <ul className="grid list-none gap-x-6 p-0 sm:grid-cols-2">
+              <ul className="grid list-none gap-x-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
                 {ess.map((e) => (
                   <li key={e.kind.key}>
                     <Link
@@ -348,7 +362,7 @@ export default async function Contents({
                 ))}
               </ul>
             </section>
-            <div className="space-y-6">
+            <div className="grid items-start gap-6 md:grid-cols-2">
               <section aria-labelledby="h-circle" className="card card-pad">
                 <h2 id="h-circle" className="mb-1 text-h3">
                   {p.isPlanner ? "Your circle" : `${owner}'s circle`}

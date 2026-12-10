@@ -4,6 +4,7 @@ import {
   CircleCheck,
   Download,
   Eye,
+  FileText,
   HeartPulse,
   Mail,
   Paperclip,
@@ -133,7 +134,7 @@ export default async function Entry({
         </div>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-6">
           {item.status === "draft" ? (
             <div className="inset inset-press font-sans">
@@ -179,18 +180,24 @@ export default async function Entry({
                 {filled.map((f) => (
                   <div
                     key={f.key}
-                    className="grid gap-x-6 gap-y-1 border-b border-rule py-4 first:pt-0 last:border-b-0 sm:grid-cols-[13rem_1fr_auto] sm:items-baseline"
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-b border-rule py-4 first:pt-0 last:border-b-0"
                   >
-                    <dt className="font-sans text-[1.0625rem] font-bold text-ink-soft">
-                      {f.label}
-                    </dt>
-                    <dd
-                      className={f.type === "long" ? "writing" : f.type === "last4" ? "code" : ""}
-                    >
-                      {f.type === "last4" ? `ending ${item.values[f.key]}` : item.values[f.key]}
-                    </dd>
+                    <div className="min-w-0">
+                      <dt className="text-[1rem] font-semibold text-ink-soft">{f.label}</dt>
+                      <dd
+                        className={`mt-0.5 text-[1.1875rem] [overflow-wrap:anywhere] ${f.type === "long" ? "writing" : ""}`}
+                      >
+                        {f.type === "last4" ? (
+                          <>
+                            ending <span className="code">{item.values[f.key]}</span>
+                          </>
+                        ) : (
+                          item.values[f.key]
+                        )}
+                      </dd>
+                    </div>
                     {canSaveOrChange ? (
-                      <dd className="no-print -ml-4 sm:ml-0">
+                      <dd className="no-print -mr-2">
                         <Link
                           href={`/plan/${id}/e/${item.id}/edit#f-${f.key}`}
                           className="button-quiet"
@@ -249,37 +256,47 @@ export default async function Entry({
               </form>
             ) : null}
             {files.length ? (
-              <ul className="rows mb-6 list-none p-0">
+              <ul className="mb-6 grid list-none gap-4 p-0 sm:grid-cols-2">
                 {files.map((f) => (
-                  <li key={f.id} className="py-4 first:pt-0">
+                  <li key={f.id} className="rounded-xl border border-rule p-3">
                     {f.mime.startsWith("image/") ? (
-                      <a href={fileUrl(f)} className="mb-3 block w-fit">
+                      <a href={fileUrl(f)} className="mb-3 block">
                         {/* biome-ignore lint/performance/noImgElement: a private, decrypted photo; next/image would cache it */}
-                        <img src={fileUrl(f)} alt={f.name} className="entry-photo" />
+                        <img src={fileUrl(f)} alt={f.name} className="entry-thumb" />
                       </a>
-                    ) : null}
-                    <p className="mb-2 font-sans text-[1.125rem]">
-                      <strong className="[overflow-wrap:anywhere]">{f.name}</strong>
-                      <span className="block text-ink-soft">
-                        {f.mime === "application/pdf" ? "PDF" : "Photo"}, {sizeWords(f.size)}, added{" "}
+                    ) : (
+                      <a
+                        href={fileUrl(f)}
+                        className="mb-3 grid h-40 place-items-center rounded-lg bg-paper text-ink-soft"
+                      >
+                        <FileText aria-hidden="true" className="size-10" strokeWidth={1.5} />
+                        <span className="sr-only">Open {f.name}</span>
+                      </a>
+                    )}
+                    <p className="mb-2 px-1 text-[1.0625rem] leading-snug">
+                      <strong className="block font-semibold [overflow-wrap:anywhere]">
+                        {f.name}
+                      </strong>
+                      <span className="text-ink-soft">
+                        {f.mime === "application/pdf" ? "PDF" : "Photo"}, {sizeWords(f.size)},{" "}
                         <LocalTime iso={f.createdAt.toISOString()} />
                       </span>
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <a href={fileUrl(f)} className="link-button">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <a href={fileUrl(f)} className="button-quiet px-3">
                         <Eye aria-hidden="true" className="size-5" />
                         Open<span className="sr-only"> {f.name}</span>
                       </a>
-                      <a href={`${fileUrl(f)}?download=1`} className="link-button">
+                      <a href={`${fileUrl(f)}?download=1`} className="button-quiet px-3">
                         <Download aria-hidden="true" className="size-5" />
-                        Save a copy<span className="sr-only"> of {f.name}</span>
+                        Save<span className="sr-only"> a copy of {f.name}</span>
                       </a>
                       {canChange ? (
                         <form action={dropEntryFile}>
                           <input type="hidden" name="plan" value={id} />
                           <input type="hidden" name="item" value={item.id} />
                           <input type="hidden" name="file" value={f.id} />
-                          <Submit kind="link-warning" busy="Removing…">
+                          <Submit kind="quiet-warning" busy="Removing…">
                             <Trash2 aria-hidden="true" className="size-5" />
                             Remove<span className="sr-only"> {f.name}</span>
                           </Submit>

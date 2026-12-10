@@ -8,73 +8,76 @@
  * the person's own choice.
  */
 :root {
-  --paper: #f5f0e6;
-  --paper-deep: #ece4d4;
-  --card: #fffdf9;
+  --paper: #f6f5f2;
+  --paper-deep: #eeece7;
+  --card: #ffffff;
   --field: #ffffff;
-  --ink: #221e19;
-  --ink-soft: #4e463b;
-  --blue-black: #234a78;
-  --blue-black-deep: #183659;
-  --press-wash: #e6edf6;
-  --sage: #22573f;
-  --sage-wash: #e1efe5;
-  --sage-fill: #2f7a57;
-  --amber: #6f480c;
-  --amber-wash: #f6e9cd;
-  --oxblood: #7e2a22;
-  --oxblood-wash: #f7e8e2;
-  --line: #7a6f60;
-  --rule: #e0d6c4;
+  --ink: #1c1a17;
+  --ink-soft: #57524b;
+  --blue-black: #1f4f8f;
+  --blue-black-deep: #173e72;
+  --press-wash: #ebf1f9;
+  --sage: #1d6a46;
+  --sage-wash: #e3f3e9;
+  --sage-fill: #2b8a5c;
+  --amber: #85560a;
+  --amber-wash: #fbf0da;
+  --oxblood: #9b2c22;
+  --oxblood-wash: #fbebe7;
+  --line: #8b857a;
+  --edge: #d9d4cb;
+  --rule: #e7e3dc;
   --on-press: #ffffff;
-  --shadow: 60 45 25;
+  --shadow: 28 25 23;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-pages="light"]) {
-    --paper: #181613;
-    --paper-deep: #2a2621;
-    --card: #221f1b;
-    --field: #14130f;
-    --ink: #ece5d8;
-    --ink-soft: #c4baa8;
-    --blue-black: #a8c2e3;
-    --blue-black-deep: #c3d5ec;
-    --press-wash: #233040;
-    --sage: #a3d9b9;
-    --sage-wash: #1e3128;
-    --sage-fill: #6cc196;
-    --amber: #ecc684;
-    --amber-wash: #3a2f1c;
-    --oxblood: #eda79c;
-    --oxblood-wash: #3a2622;
-    --line: #8e8474;
-    --rule: #3a352e;
+    --paper: #141311;
+    --paper-deep: #23211e;
+    --card: #1c1a18;
+    --field: #11100e;
+    --ink: #eeeae3;
+    --ink-soft: #bfb8ad;
+    --blue-black: #9dbde6;
+    --blue-black-deep: #bcd2ee;
+    --press-wash: #1f2b3b;
+    --sage: #9fdcb8;
+    --sage-wash: #1b2f24;
+    --sage-fill: #5fbf8c;
+    --amber: #efc77f;
+    --amber-wash: #352a17;
+    --oxblood: #f0a99d;
+    --oxblood-wash: #3a2420;
+    --line: #8a847a;
+    --edge: #3a3631;
+    --rule: #2e2b27;
     --on-press: #14130f;
     --shadow: 0 0 0;
     color-scheme: dark;
   }
 }
 :root[data-pages="dark"] {
-  --paper: #181613;
-  --paper-deep: #2a2621;
-  --card: #221f1b;
-  --field: #14130f;
-  --ink: #ece5d8;
-  --ink-soft: #c4baa8;
-  --blue-black: #a8c2e3;
-  --blue-black-deep: #c3d5ec;
-  --press-wash: #233040;
-  --sage: #a3d9b9;
-  --sage-wash: #1e3128;
-  --sage-fill: #6cc196;
-  --amber: #ecc684;
-  --amber-wash: #3a2f1c;
-  --oxblood: #eda79c;
-  --oxblood-wash: #3a2622;
-  --line: #8e8474;
-  --rule: #3a352e;
+  --paper: #141311;
+  --paper-deep: #23211e;
+  --card: #1c1a18;
+  --field: #11100e;
+  --ink: #eeeae3;
+  --ink-soft: #bfb8ad;
+  --blue-black: #9dbde6;
+  --blue-black-deep: #bcd2ee;
+  --press-wash: #1f2b3b;
+  --sage: #9fdcb8;
+  --sage-wash: #1b2f24;
+  --sage-fill: #5fbf8c;
+  --amber: #efc77f;
+  --amber-wash: #352a17;
+  --oxblood: #f0a99d;
+  --oxblood-wash: #3a2420;
+  --line: #8a847a;
+  --edge: #3a3631;
+  --rule: #2e2b27;
   --on-press: #14130f;
   --shadow: 0 0 0;
   color-scheme: dark;
@@ -100,7 +103,7 @@
   --color-rule: var(--rule);
 
   --font-serif: var(--font-literata), Georgia, serif;
-  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
 }
 
@@ -108,20 +111,20 @@
   /* Sizes in rem, so they follow the person's own browser setting. Nothing is under 17px. */
   --text-meta: 1.0625rem;
   --text-meta--line-height: 1.4;
-  --text-note: 1.125rem;
+  --text-note: 1.0625rem;
   --text-note--line-height: 1.55;
-  --text-body: 1.25rem;
-  --text-body--line-height: 1.6;
-  --text-lead: 1.5rem;
-  --text-lead--line-height: 1.5;
-  --text-h3: 1.375rem;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.65;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.55;
+  --text-h3: 1.25rem;
   --text-h3--line-height: 1.35;
   --text-h2: 1.75rem;
   --text-h2--line-height: 1.25;
   --text-h1: 2.5rem;
   --text-h1--line-height: 1.15;
-  --text-title: 3rem;
-  --text-title--line-height: 1.1;
+  --text-title: 3.25rem;
+  --text-title--line-height: 1.08;
 }
 
 @layer base {
@@ -138,31 +141,27 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.6;
+    line-height: 1.65;
     min-height: 100dvh;
     font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  @media (max-width: 40rem) {
-    body {
-      font-size: 1.1875rem;
-    }
-  }
+  /* Titles in Literata, for warmth; everything you read and do in Figtree. */
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
-  h1 {
-    font-weight: 500;
-  }
-  h2 {
-    font-weight: 600;
-  }
   h3 {
+    font-family: var(--font-sans);
     font-weight: 700;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
   }
   p,
   li {
@@ -211,11 +210,10 @@
 
   /* Running heads over a title: Literata small capitals, never shouty capitals. */
   .running {
-    font-family: var(--font-serif);
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    font-size: 1.125rem;
-    font-weight: 500;
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    font-size: 1.0625rem;
+    font-weight: 600;
     color: var(--ink-soft);
   }
 
@@ -235,7 +233,7 @@
   /* Cards: white paper lifted a little off the page. Most of a signed-in page sits in them. */
   .card {
     background: var(--card);
-    border: 1px solid var(--rule);
+    border: 1px solid var(--edge);
     border-radius: 1rem;
     box-shadow:
       0 1px 2px rgb(var(--shadow) / 0.06),
@@ -273,9 +271,9 @@
     display: inline-grid;
     place-items: center;
     flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
     background: var(--press-wash);
     color: var(--blue-black);
   }
@@ -290,9 +288,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.2rem 0.7rem;
+    padding: 0.15rem 0.65rem;
     border-radius: 999px;
-    font: 700 1.0625rem / 1.3 var(--font-sans);
+    font: 600 1rem / 1.4 var(--font-sans);
     white-space: nowrap;
     background: var(--paper-deep);
     color: var(--ink-soft);
@@ -390,16 +388,16 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 3.5rem;
-    padding: 0.75rem 1.625rem;
-    border: 2px solid transparent;
-    border-radius: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
     background: var(--blue-black);
     color: var(--on-press);
     box-shadow:
-      0 1px 2px rgb(var(--shadow) / 0.12),
-      0 6px 16px -8px rgb(35 74 120 / 0.55);
-    font: 700 1.1875rem / 1.2 var(--font-sans);
+      0 1px 2px rgb(var(--shadow) / 0.14),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    font: 600 1.125rem / 1.2 var(--font-sans);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -418,7 +416,7 @@
     min-height: 3.25rem;
     background: var(--card);
     color: var(--ink);
-    border: 2px solid var(--line);
+    border: 1px solid var(--line);
     box-shadow: 0 1px 2px rgb(var(--shadow) / 0.08);
   }
   .button-secondary:hover {
@@ -500,11 +498,17 @@
     background: var(--press-wash);
     text-decoration: none;
   }
+  .button-quiet-warning {
+    color: var(--oxblood);
+  }
+  .button-quiet-warning:hover {
+    background: var(--oxblood-wash);
+  }
 
   /* Fields: the label always shows, above the box. */
   .label {
     display: block;
-    font: 700 1.25rem / 1.4 var(--font-sans);
+    font: 600 1.125rem / 1.4 var(--font-sans);
     margin-bottom: 0.5rem;
   }
   .hint {
@@ -516,13 +520,14 @@
   .input {
     display: block;
     width: 100%;
-    min-height: 3.375rem;
+    min-height: 3.25rem;
     padding: 0.625rem 0.875rem;
     background: var(--field);
     color: var(--ink);
-    border: 2px solid var(--line);
+    border: 1px solid var(--line);
     border-radius: 0.625rem;
-    font: 400 1.25rem / 1.4 var(--font-sans);
+    box-shadow: inset 0 1px 2px rgb(var(--shadow) / 0.05);
+    font: 400 1.125rem / 1.4 var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
     transition:
       border-color 150ms ease-out,
@@ -531,8 +536,8 @@
   .input:focus-visible {
     border-color: var(--blue-black);
     box-shadow: 0 0 0 4px var(--press-wash);
-    outline: 3px solid var(--blue-black);
-    outline-offset: 2px;
+    outline: 2px solid var(--blue-black);
+    outline-offset: 0;
   }
   .input[aria-invalid="true"] {
     border: 3px solid var(--oxblood);
@@ -560,12 +565,12 @@
     align-items: flex-start;
     gap: 0.875rem;
     min-height: 3.5rem;
-    padding: 0.75rem 1rem;
+    padding: 0.875rem 1rem;
     margin-bottom: 0.5rem;
     background: var(--field);
-    border: 2px solid var(--rule);
+    border: 1px solid var(--edge);
     border-radius: 0.75rem;
-    font: 400 1.25rem / 1.4 var(--font-sans);
+    font: 400 1.125rem / 1.4 var(--font-sans);
     cursor: pointer;
     transition:
       border-color 150ms ease-out,
@@ -577,12 +582,13 @@
   .choice:has(input:checked) {
     border-color: var(--blue-black);
     background: var(--press-wash);
+    box-shadow: inset 0 0 0 1px var(--blue-black);
   }
   .choice input {
     appearance: none;
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.5rem;
+    height: 1.5rem;
     margin: 0;
     background: var(--field);
     border: 2px solid var(--line);
@@ -598,8 +604,8 @@
   }
   .choice input[type="radio"]:checked::before {
     content: "";
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 0.75rem;
+    height: 0.75rem;
     border-radius: 50%;
     background: var(--blue-black);
   }
@@ -612,8 +618,8 @@
   }
   .choice input[type="checkbox"]:checked::before {
     content: "";
-    width: 0.95rem;
-    height: 0.5rem;
+    width: 0.8rem;
+    height: 0.45rem;
     border-left: 3px solid var(--on-press);
     border-bottom: 3px solid var(--on-press);
     transform: translateY(-0.12rem) rotate(-45deg);
@@ -740,6 +746,17 @@
     border: 1px solid var(--rule);
     border-radius: 0.625rem;
     background: var(--field);
+  }
+  /* A paper or photo in a grid of them: the same size each, cropped to fill. */
+  .entry-thumb {
+    display: block;
+    width: 100%;
+    height: 10rem;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 0.5rem;
+    background: var(--field);
+    border: 1px solid var(--rule);
   }
   /* A photo of a note, shown beside what was read from it. */
   .note-photo {

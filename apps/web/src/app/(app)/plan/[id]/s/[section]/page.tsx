@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
-import { CHAPTER_ICONS, ChapterIcon, Pill } from "@/components/ui";
+import { ChapterIcon, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
 import { listItems, skippedKinds } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
@@ -49,181 +49,198 @@ export default async function Chapter({
   const prev = SECTIONS[n - 1];
   const next = SECTIONS[n + 1];
 
+  const mineOf = (key: string) => items.filter((i) => i.kind.key === key);
+  const isSkipped = (key: string) => skipped.has(key) && mineOf(key).length === 0;
+  // Three groups, so what's done, what matters next and what's optional read apart.
+  const written = kinds.filter((k) => mineOf(k.key).length > 0 || isSkipped(k.key));
+  const toAnswer = canWrite ? kinds.filter((k) => k.essential && !written.includes(k)) : [];
+  const more = canWrite ? kinds.filter((k) => !k.essential && !written.includes(k)) : [];
+
+  /** One kind in full: its entries, or its question, and what can be done. */
+  const full = (k: (typeof kinds)[number]) => {
+    const mine = mineOf(k.key);
+    const skippedHere = isSkipped(k.key);
+    return (
+      <section
+        key={k.key}
+        id={`k-${k.key}`}
+        aria-labelledby={`h-${k.key}`}
+        className="card card-pad scroll-mt-6"
+      >
+        <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <h3 id={`h-${k.key}`} className="text-h3">
+            {k.plural}
+          </h3>
+          {mine.length ? (
+            <Pill tone="done">
+              {k.many ? `${mine.length} ${mine.length === 1 ? "entry" : "entries"}` : "Done"}
+            </Pill>
+          ) : skippedHere ? (
+            <Pill>Doesn't apply</Pill>
+          ) : null}
+        </div>
+        {mine.length ? (
+          <ul className="rows mb-4 list-none p-0">
+            {mine.map((i) => (
+              <li key={i.id}>
+                <Link href={`/plan/${id}/e/${i.id}`} className="row-link">
+                  <span className="min-w-0 flex-1 text-[1.125rem] font-medium">{i.title}</span>
+                  {i.status === "draft" ? <Pill tone="check">Needs checking</Pill> : null}
+                  <ChevronRight aria-hidden="true" className="chev size-5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : skippedHere ? (
+          <p className="mb-3 text-ink-soft">
+            {p.isPlanner ? "You said" : `${owner} said`} this doesn't apply.
+          </p>
+        ) : (
+          <p className="mb-5 text-ink-soft">{p.isPlanner ? k.prompt : k.why}</p>
+        )}
+        {canWrite ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+            {mine.length === 0 || k.many ? (
+              <Link href={`/plan/${id}/add/${k.key}`} className="button button-secondary">
+                <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
+                {addWords(k, mine.length > 0)}
+              </Link>
+            ) : null}
+            {mine.length === 0 && k.essential ? (
+              <form action={skipKind}>
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="kind" value={k.key} />
+                {skippedHere ? <input type="hidden" name="undo" value="1" /> : null}
+                <Submit kind="quiet" busy="Saving…">
+                  {skippedHere ? "Actually, it does" : "This doesn't apply to me"}
+                </Submit>
+              </form>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+    );
+  };
+
   return (
     <Page wide>
-      <div className="grid items-start gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <nav aria-label="Chapters" className="no-print sticky top-6 hidden lg:block">
-          <p className="running mb-2 px-3">Contents</p>
-          <ol className="list-none space-y-0.5 p-0">
-            {SECTIONS.map((s, i) => {
-              const here = s.key === sec.key;
-              const Icon = CHAPTER_ICONS[s.key];
-              return (
-                <li key={s.key}>
-                  <Link
-                    href={`/plan/${id}/s/${s.key}`}
-                    aria-current={here ? "page" : undefined}
-                    className={`flex min-h-[3rem] items-center gap-3 rounded-[0.625rem] px-3 py-2 font-sans text-[1.0625rem] leading-snug no-underline ${
-                      here ? "bg-press-wash font-bold text-press" : "text-ink hover:bg-paper-deep"
-                    }`}
-                  >
-                    <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-                    <span>
-                      <span className="sr-only">Chapter {i + 1}: </span>
-                      {s.title}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-          <Link href={`/plan/${id}`} className="button-quiet mt-3">
-            <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={2.25} />
-            All of the plan
-          </Link>
-        </nav>
-
-        <div className="min-w-0 max-w-[50rem]">
-          <div className="lg:hidden">
-            <BackLink href={`/plan/${id}`}>Contents</BackLink>
+      <div className="mx-auto min-w-0 max-w-[52rem]">
+        <div className="lg:hidden">
+          <BackLink href={`/plan/${id}`}>Contents</BackLink>
+        </div>
+        {sp.removed ? (
+          <form
+            action={restoreEntry}
+            className="inset mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans"
+          >
+            <input type="hidden" name="plan" value={id} />
+            <input type="hidden" name="item" value={sp.removed} />
+            <span className="text-[1.1875rem]">Removed. You can bring it back for 30 days.</span>
+            <Submit kind="link" busy="Bringing it back…">
+              <Undo2 aria-hidden="true" className="size-5" />
+              Undo
+            </Submit>
+          </form>
+        ) : null}
+        <header className="mb-8 flex items-start gap-4">
+          <ChapterIcon section={sec.key} large />
+          <div>
+            <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
+              Chapter {n + 1}
+            </p>
+            <h1 className="text-h1">{sec.title}</h1>
           </div>
-          {sp.removed ? (
-            <form
-              action={restoreEntry}
-              className="inset mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans"
-            >
-              <input type="hidden" name="plan" value={id} />
-              <input type="hidden" name="item" value={sp.removed} />
-              <span className="text-[1.1875rem]">Removed. You can bring it back for 30 days.</span>
-              <Submit kind="link" busy="Bringing it back…">
-                <Undo2 aria-hidden="true" className="size-5" />
-                Undo
-              </Submit>
-            </form>
-          ) : null}
-          <header className="mb-8 flex items-start gap-4">
-            <ChapterIcon section={sec.key} large />
-            <div>
-              <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                Chapter {n + 1}
-              </p>
-              <h1 className="text-h1">{sec.title}</h1>
-            </div>
-          </header>
-          <p className="text-lead mb-10 font-serif">
-            {p.isPlanner
-              ? sec.intro
-              : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
-          </p>
+        </header>
+        <p className="text-lead mb-10 font-serif">
+          {p.isPlanner
+            ? sec.intro
+            : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
+        </p>
 
-          <div className="space-y-5">
-            {kinds.map((k) => {
-              const mine = items.filter((i) => i.kind.key === k.key);
-              const isSkipped = skipped.has(k.key) && mine.length === 0;
-              return (
-                <section
+        {written.length ? (
+          <section aria-labelledby="h-written" className="mb-10">
+            <h2 id="h-written" className="text-h2 mb-4">
+              Written down
+            </h2>
+            <div className="space-y-4">{written.map((k) => full(k))}</div>
+          </section>
+        ) : null}
+
+        {toAnswer.length ? (
+          <section aria-labelledby="h-answer" className="mb-10">
+            <h2 id="h-answer" className="text-h2 mb-1">
+              {written.length ? "Still to answer" : "Where to start"}
+            </h2>
+            <p className="note mb-4">
+              {p.isPlanner
+                ? "These are among the essentials: what families say they needed most."
+                : `These are among the essentials ${owner} hasn't written yet.`}
+            </p>
+            <div className="space-y-4">{toAnswer.map((k) => full(k))}</div>
+          </section>
+        ) : null}
+
+        {more.length ? (
+          <section aria-labelledby="h-more" className="mb-4">
+            <h2 id="h-more" className="text-h2 mb-1">
+              You could also add
+            </h2>
+            <p className="note mb-4">Only if they apply. Leave the rest.</p>
+            <ul className="grid list-none gap-3 p-0 md:grid-cols-2">
+              {more.map((k) => (
+                <li
                   key={k.key}
                   id={`k-${k.key}`}
-                  aria-labelledby={`h-${k.key}`}
-                  className="card card-pad scroll-mt-6"
+                  className="card flex scroll-mt-6 flex-col justify-between gap-3 p-5"
                 >
-                  <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                    <h2 id={`h-${k.key}`} className="text-h3 font-serif">
-                      {k.plural}
-                    </h2>
-                    {mine.length ? (
-                      <Pill tone="done">
-                        {k.many
-                          ? `${mine.length} ${mine.length === 1 ? "entry" : "entries"}`
-                          : "Done"}
-                      </Pill>
-                    ) : isSkipped ? (
-                      <Pill>Doesn't apply</Pill>
-                    ) : k.essential && p.isPlanner ? (
-                      <Pill tone="started">Essential</Pill>
-                    ) : null}
+                  <div>
+                    <h3 className="text-[1.125rem]">{k.plural}</h3>
+                    <p className="note mt-1">{p.isPlanner ? k.prompt : k.why}</p>
                   </div>
-                  {mine.length ? (
-                    <ul className="rows mb-4 list-none p-0">
-                      {mine.map((i) => (
-                        <li key={i.id}>
-                          <Link href={`/plan/${id}/e/${i.id}`} className="row-link">
-                            <span className="min-w-0 flex-1 font-serif text-[1.25rem]">
-                              {i.title}
-                            </span>
-                            {i.status === "draft" ? <Pill tone="check">Needs checking</Pill> : null}
-                            <ChevronRight aria-hidden="true" className="chev size-5" />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : isSkipped ? (
-                    <p className="mb-3 font-sans text-[1.125rem] text-ink-soft">
-                      {p.isPlanner ? "You said" : `${owner} said`} this doesn't apply.
-                    </p>
-                  ) : (
-                    <p className="mb-5 font-serif italic text-ink-soft">
-                      {p.isPlanner ? k.prompt : k.why}
-                    </p>
-                  )}
-                  {canWrite ? (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
-                      {mine.length === 0 || k.many ? (
-                        <Link href={`/plan/${id}/add/${k.key}`} className="button button-secondary">
-                          <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
-                          {addWords(k, mine.length > 0)}
-                        </Link>
-                      ) : null}
-                      {mine.length === 0 && k.essential ? (
-                        <form action={skipKind}>
-                          <input type="hidden" name="plan" value={id} />
-                          <input type="hidden" name="kind" value={k.key} />
-                          {isSkipped ? <input type="hidden" name="undo" value="1" /> : null}
-                          <Submit kind="quiet" busy="Saving…">
-                            {isSkipped ? "Actually, it does" : "This doesn't apply to me"}
-                          </Submit>
-                        </form>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </section>
-              );
-            })}
-          </div>
+                  <p className="-ml-1">
+                    <Link href={`/plan/${id}/add/${k.key}`} className="link-button">
+                      <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
+                      {addWords(k)}
+                    </Link>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-          <nav
-            aria-label="Next and previous chapters"
-            className="no-print mt-10 grid gap-3 sm:grid-cols-2"
-          >
-            {prev ? (
-              <Link href={`/plan/${id}/s/${prev.key}`} className="card card-link p-4">
-                <span className="flex items-center gap-2 font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                  <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2.5} />
-                  Previous chapter
-                </span>
-                <span className="font-serif text-[1.25rem]">{prev.title}</span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <Link href={`/plan/${id}/s/${next.key}`} className="card card-link p-4 sm:text-right">
-                <span className="flex items-center gap-2 font-sans text-[1.0625rem] font-semibold text-ink-soft sm:justify-end">
-                  Next chapter
-                  <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.5} />
-                </span>
-                <span className="font-serif text-[1.25rem]">{next.title}</span>
-              </Link>
-            ) : (
-              <Link href={`/plan/${id}`} className="card card-link p-4 sm:text-right">
-                <span className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                  That's the last chapter
-                </span>
-                <span className="block font-serif text-[1.25rem]">Back to the contents</span>
-              </Link>
-            )}
-          </nav>
-        </div>
+        <nav
+          aria-label="Next and previous chapters"
+          className="no-print mt-10 grid gap-3 sm:grid-cols-2"
+        >
+          {prev ? (
+            <Link href={`/plan/${id}/s/${prev.key}`} className="card card-link p-4">
+              <span className="flex items-center gap-2 font-sans text-[1.0625rem] font-semibold text-ink-soft">
+                <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={2.5} />
+                Previous chapter
+              </span>
+              <span className="font-serif text-[1.25rem]">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link href={`/plan/${id}/s/${next.key}`} className="card card-link p-4 sm:text-right">
+              <span className="flex items-center gap-2 font-sans text-[1.0625rem] font-semibold text-ink-soft sm:justify-end">
+                Next chapter
+                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2.5} />
+              </span>
+              <span className="font-serif text-[1.25rem]">{next.title}</span>
+            </Link>
+          ) : (
+            <Link href={`/plan/${id}`} className="card card-link p-4 sm:text-right">
+              <span className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
+                That's the last chapter
+              </span>
+              <span className="block font-serif text-[1.25rem]">Back to the contents</span>
+            </Link>
+          )}
+        </nav>
       </div>
     </Page>
   );

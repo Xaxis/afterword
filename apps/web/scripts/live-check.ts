@@ -101,7 +101,7 @@ try {
   await page.getByRole("button", { name: "Keep it with this entry" }).click();
   await expectText(page, "Kept.");
   await page.waitForFunction(() => {
-    const img = document.querySelector<HTMLImageElement>("img.entry-photo");
+    const img = document.querySelector<HTMLImageElement>("img.entry-thumb");
     return !!img && img.complete && img.naturalWidth > 0;
   });
   step("kept a photo with the will, sealed in live storage, and it shows");

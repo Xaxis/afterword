@@ -22,7 +22,7 @@ entry now and who receives it later.
   "It's right" (one press, `checkItem`, people only) and "Change something".
 - papers and photos (`e/[item]`, "Papers and photos"): photos (shrunk on the device) and PDFs
   kept with an entry, each sealed with its own key; they follow the entry's sharing and release.
-  "Open", "Save a copy" (`file/[file]?download=1`), "Remove" then "Bring it back" for 30 days.
+  each a tile with "Open", "Save" (named "Save a copy of ..." for screen readers, `file/[file]?download=1`), "Remove" then "Bring it back" for 30 days.
   20 per entry, 4 MB each, 100 MB per plan. The print lists their names; the connector's
   `get_entry` lists them as `papers_kept_with_it` (names only).
 - not found: an entry, note or file this person may not see answers 404 (`orNotFound` in

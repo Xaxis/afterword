@@ -79,10 +79,10 @@ try {
     await page.getByLabel("Add a photo or a PDF").setInputFiles(photo);
     await page.getByRole("button", { name: "Keep it with this entry" }).click();
     await page.getByText("Kept.").waitFor({ timeout: 20_000 });
-    const img = page.locator("img.entry-photo").last();
+    const img = page.locator("img.entry-thumb").last();
     await img.waitFor();
     await page.waitForFunction(() => {
-      const all = document.querySelectorAll<HTMLImageElement>("img.entry-photo");
+      const all = document.querySelectorAll<HTMLImageElement>("img.entry-thumb");
       const last = all[all.length - 1];
       return !!last && last.complete && last.naturalWidth > 0;
     });

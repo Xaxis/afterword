@@ -10,9 +10,9 @@ screen is held to, then the direction behind it. **[02]** is
 Run it on every screen you add or change, at 390px and 1280px wide, with light and dark pages.
 Each line can be checked on a screenshot or in the code.
 
-1. **Type size.** Body text 20px (1.25rem), 19px (1.1875rem) under 640px. Nothing on screen
-   under 17px (1.0625rem). Sizes in rem only: no `text-xs`, `text-sm`, `text-base`, no px font
-   sizes. [02 rule 1; 07 §2.2]
+1. **Type size.** Body text 18px (1.125rem) in Figtree. Nothing on screen under 16px (1rem), and
+   only pills and small labels that small. Sizes in rem only: no `text-xs`, `text-sm`,
+   `text-base`, no px font sizes. [02 rule 1; 07 §2.2]
 2. **Reading width.** Running text no wider than about 46rem (70 characters), line height at
    least 1.5, left-aligned inside its card. At 390px no heading wraps past five lines (`text-h1`
    steps down to 33px there for this). [02 rule 2]
@@ -25,8 +25,8 @@ Each line can be checked on a screenshot or in the code.
    [02 rule 10; 07 §4.4]
 5. **Oxblood means stop.** Oxblood only for problems and for removing, deleting, disconnecting or
    leaving. Never for a safe choice, never for "needs checking". [07 §3.1]
-6. **Targets.** Primary buttons 56px tall, secondary 52px, choice tiles 56px, small and quiet
-   buttons 48px, rows in a list 56px. Nothing pressable under 48px, and 8px apart.
+6. **Targets.** Buttons 52px tall, choice tiles 56px, small and quiet buttons 48px, rows in a
+   list 56px, the plan's side list 46px. Nothing pressable under 48px, and 8px apart.
    [02 §1.3, rule 6]
 7. **Labels always visible.** Every field has a `.label` above it, a `.hint` between label and box
    when needed, and its error above the box. No `placeholder`, no floating labels. Radios and
@@ -36,7 +36,7 @@ Each line can be checked on a screenshot or in the code.
    instead of one, and are `aria-hidden`. No icon-only buttons. [02 §1.4]
 9. **Status in words.** Every state is a word, on a pill when it labels something: "Done",
    "Started", "Needs checking", "Doesn't apply", "Saved.". A progress bar always sits beside the
-   words that say it ("8 of 19 essentials in place"); a tick sits beside "Done", never alone. Say
+   words that say it ("8 of 21 essentials in place"); a tick sits beside "Done", never alone. Say
    only what's true for this reader and what is there: no "to go", and no "Not started" to someone
    who can't see the whole plan. [02 rules 4 and 31; 07 §4.2]
 10. **Errors that help.** A failed form shows the "There is a problem" box at the top (it takes
@@ -69,7 +69,7 @@ like a book". The screens themselves are a modern, calm tool: white cards on war
 buttons, a visible bar for how far the plan has come, an icon for each chapter, and pages that use
 the whole width of a computer screen.
 
-A plan opens on its front page: how many of the 19 essentials are in place, with a bar and the
+A plan opens on its front page: how many of the 21 essentials are in place, with a bar and the
 one next step ("Pick up where you left off"); the nine chapters as cards in a 3 by 3 grid, each
 with its icon and its state on a pill; the essentials as a checklist; and beside them, the circle
 and the plan's other actions. A chapter lists each kind of entry in its own card, with the
@@ -87,31 +87,32 @@ writing down a doctor's number; match the task in front of her, not the subject 
 
 ## Typography
 
-Two families with two jobs. **Literata** is for reading: body, headings, letters, the printed
-plan. **Atkinson Hyperlegible Next** is for doing: labels, typed text, buttons, navigation,
-status. It keeps O and 0, 1 and l apart, which matters when she copies an account ending from
-paper. **Atkinson Hyperlegible Mono** sets codes and account endings (`.code`). Serif says "read
-this"; sans says "you can act on this". [07 §2.4, §2.5]
+Two families with two jobs. **Figtree** is for reading and doing: body text, labels, typed text,
+buttons, navigation and status. It is open and even, with a tall x-height that stays clear at
+large sizes, and it reads as a modern tool rather than a printed page. **Literata** is for warmth:
+page titles and section titles, the paragraph under a title, and the writing itself (letters,
+stories, wishes, the printed plan). **Atkinson Hyperlegible Mono** sets codes and account endings
+(`.code`), where O and 0, 1 and l must stay apart.
 
-At 20px both clear the 9.4px x-height floor for older readers, hence 20px body. [07 §2.2; 02 §2.2]
+The first version set body text in Literata at 20px everywhere; with no other structure it read as
+a large-print document. Body text is Figtree at 18px now, which still clears the x-height floor for
+older readers, and "Size of the writing" in Settings scales everything to 112.5% or 125%.
+[07 §2.2; 02 §2.2]
 
 | Name | Size | Line height | Face and weight | Use |
 |---|---|---|---|---|
-| `text-title` | 3rem (48px) | 1.1 | Literata 500 | Home page only (56px from 640px) |
-| `text-h1` | 2.5rem (40px) | 1.15 | Literata 500 | One per page |
+| `text-title` | 3.25rem (52px), 40px on phones | 1.08 | Literata 600 | Home page only |
+| `text-h1` | 2.5rem (40px), 33px on phones | 1.15 | Literata 600 | One per page |
 | `text-h2` | 1.75rem (28px) | 1.25 | Literata 600 | Sections |
-| `text-h3` | 1.375rem (22px) | 1.35 | Literata 700 | Sub-sections |
-| `text-lead` | 1.5rem (24px) | 1.5 | Literata 400 | The paragraph under a title |
-| body | 1.25rem (20px), 1.1875rem (19px) under 640px | 1.6 | Literata 400 | Running text |
-| `.label` | 1.25rem (20px) | 1.4 | Atkinson 700 | Field labels, legends |
-| `.input` | 1.25rem (20px) | 1.4 | Atkinson 400 | Typed text, lining tabular figures |
-| `.button` | 1.1875rem (19px) | 1.2 | Atkinson 700 | Buttons, sentence case |
-| `.hint`, `.note` | 1.125rem (18px) | 1.5, 1.55 | Atkinson / Literata, `ink-soft` | Hints, notes, captions |
-| `.running` | 1.125rem (18px) | | Literata 500 small caps | Running head over a title |
-| `text-meta` | 1.0625rem (17px) | 1.4 | Atkinson 600 | Status words, footer links: the floor |
-
-Headings keep their size on phones ([07] proposed 36px titles and 32px h1 there; not built), so
-keep titles short. Prefer the named sizes over `text-[1.125rem]` and the like.
+| `text-h3` | 1.25rem (20px) | 1.35 | Figtree 700 | Card titles, sub-sections |
+| `text-lead` | 1.3125rem (21px) | 1.55 | Literata 400 | The paragraph under a title |
+| body | 1.125rem (18px) | 1.65 | Figtree 400 | Running text |
+| `.label` | 1.125rem (18px) | 1.4 | Figtree 600 | Field labels, legends |
+| `.input` | 1.125rem (18px) | 1.4 | Figtree 400 | Typed text, lining tabular figures |
+| `.button` | 1.125rem (18px) | 1.2 | Figtree 600 | Buttons, sentence case |
+| `.hint`, `.note` | 1.0625rem to 1.125rem | 1.5, 1.55 | Figtree, `ink-soft` | Hints, notes, captions |
+| `.running` | 1.0625rem (17px) | | Figtree 600, `ink-soft` | A small label over a title |
+| `.pill`, chapter labels | 1rem (16px) | 1.4 | Figtree 600 | Status words: the floor |
 
 ## Color
 
@@ -119,32 +120,42 @@ Warm paper, white cards, ink for reading, and four colors that each mean one thi
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | `#f5f0e6` | `#181613` | The page |
-| `--card` | `#fffdf9` | `#221f1b` | Cards, the header and footer, secondary buttons |
-| `--paper-deep` | `#ece4d4` | `#2a2621` | `.inset` panels, plain pills, avatars, the empty part of a bar |
-| `--field` | `#ffffff` | `#14130f` | Inside inputs and choice tiles |
-| `--ink` | `#221e19` | `#ece5d8` | Text, focus ring |
-| `--ink-soft` | `#4e463b` | `#c4baa8` | Hints, notes, secondary words |
-| `--blue-black` (`press`) | `#234a78` | `#a8c2e3` | What you can press: buttons, links, icons in chips |
-| `--press-wash` | `#e6edf6` | `#233040` | Icon chips, soft buttons, the chosen tile, "Needs checking" |
-| `--sage` / `--sage-wash` / `--sage-fill` | `#22573f` / `#e1efe5` / `#2f7a57` | `#a3d9b9` / `#1e3128` / `#6cc196` | Done: pills, ticks, "Saved.", the progress bar |
-| `--amber` / `--amber-wash` | `#6f480c` / `#f6e9cd` | `#ecc684` / `#3a2f1c` | Started, and "Essential" on a kind not yet written |
-| `--oxblood` / `--oxblood-wash` | `#7e2a22` / `#f7e8e2` | `#eda79c` / `#3a2622` | Problems, removing, the leaf |
-| `--line` | `#7a6f60` | `#8e8474` | Borders of inputs, secondary buttons |
-| `--rule` | `#e0d6c4` | `#3a352e` | Card borders, hairlines between rows |
+| `--paper` | `#f6f5f2` | `#141311` | The page |
+| `--card` | `#ffffff` | `#1c1a18` | Cards, the header, the plan's side list, secondary buttons |
+| `--paper-deep` | `#eeece7` | `#23211e` | `.inset` panels, plain pills, avatars, the empty part of a bar |
+| `--field` | `#ffffff` | `#11100e` | Inside inputs and choice tiles |
+| `--ink` | `#1c1a17` | `#eeeae3` | Text, focus ring |
+| `--ink-soft` | `#57524b` | `#bfb8ad` | Hints, notes, secondary words |
+| `--blue-black` (`press`) | `#1f4f8f` | `#9dbde6` | What you can press: buttons, links, icons in chips |
+| `--press-wash` | `#ebf1f9` | `#1f2b3b` | Icon chips, soft buttons, the chosen tile, the page you're on |
+| `--sage` / `--sage-wash` / `--sage-fill` | `#1d6a46` / `#e3f3e9` / `#2b8a5c` | `#9fdcb8` / `#1b2f24` / `#5fbf8c` | Done: pills, ticks, "Saved.", progress bars |
+| `--amber` / `--amber-wash` | `#85560a` / `#fbf0da` | `#efc77f` / `#352a17` | Started |
+| `--oxblood` / `--oxblood-wash` | `#9b2c22` / `#fbebe7` | `#f0a99d` / `#3a2420` | Problems, removing, the leaf |
+| `--line` | `#8b857a` | `#8a847a` | Borders of inputs and secondary buttons (3:1) |
+| `--edge` | `#d9d4cb` | `#3a3631` | Card and choice-tile borders |
+| `--rule` | `#e7e3dc` | `#2e2b27` | Hairlines between rows |
 
 Light is the default. Dark follows the device, or her choice under "How pages look" in Settings
 (the `aw_pages` cookie). Print is black on white, cards as thin boxes. [07 §3.4]
 
 ## Space and layout
 
-Header, footer and pages share a 76rem frame, 20px sides on phones and 40px from 640px. `Page`
-centers a 46rem column for forms and reading (settings, the circle, adding an entry, one question
-at a time). `<Page wide>` gives the whole frame to pages in columns: the front page (a main column
-and a 22rem side column), a chapter (16rem chapter list and the cards) and an entry (the card and
-a 22rem side column). On a phone every grid becomes one column, side columns last.
+The header spans the window. Inside a plan, a computer shows the plan's own list down the left
+(`PlanNav`, from `apps/web/src/app/(app)/plan/[id]/layout.tsx`): Contents, the nine chapters with
+their icons, then the circle, notes and photos, passing it on, and print; the page you're on is
+marked. Phones don't show it; each page's back link names where it goes.
 
-Spacing: 8px label to box, 32px between fields, 24px between cards, 40px between sections.
+`Page` centers a 46rem column for forms and reading (settings, the circle, adding an entry, one
+question at a time). `<Page wide>` gives the whole width to pages in columns: the front page
+(the progress card beside "Have notes already?", the nine chapters three across, the essentials
+three across, then the circle and "More" side by side), a chapter (52rem), and an entry (the
+entry beside a 21rem column for who sees it). Columns start at 1280px (`xl`), since the plan's
+list takes 18rem; below that everything is one column.
+
+A chapter reads in three groups: "Written down" (each kind with entries, or marked doesn't apply),
+"Still to answer" (the chapter's essentials not yet written, with "This doesn't apply to me"), and
+"You could also add" (the rest, as small tiles two across). Spacing: 8px label to box, 32px between
+fields, 16px to 24px between cards, 40px between groups.
 
 ## Components
 
@@ -152,14 +163,15 @@ All in `apps/web/src/app/globals.css` and `apps/web/src/components/ui.tsx`.
 
 - **`.card`**, with `.card-pad` (20px, 28px by 32px from 640px): most of a signed-in page sits in
   cards. `.card-link` makes a whole card press (chapter cards, plans, next and previous chapter).
-- **`.button`** (primary, 56px, 12px corners), **`.button-secondary`** (white with a 2px `line`
+- **`.button`** (primary, 52px, 10px corners), **`.button-secondary`** (white with a 2px `line`
   border), **`.button-warning`** (oxblood fill, only to confirm deleting something big),
   **`.button-on-press`** (white, on the blue closing band). `.button-block` fills its card;
   `.button-phone-block` fills the width on a phone only.
 - **`.link-button`**: a soft button, blue words on `press-wash`, for small actions in a row
   ("Change", "Undo", "Open", "Save a copy"). `.link-button-warning` for "Remove".
 - **`.button-quiet`**: words only, a wash when pointed at: "Cancel", "Come back to this later",
-  back links.
+  back links, "Open" and "Save" on a paper's tile. `.button-quiet-warning` (or `<Submit
+  kind="quiet-warning">`) for "Remove" there.
 - **`Pill`** (`ui.tsx`): `done` (green, with a tick), `started` (amber), `check` (blue), plain.
 - **`ProgressBar`**: a green bar with `role="progressbar"` and its numbers; always beside words.
 - **`ChapterIcon`** in an `.icon-chip`: one lucide icon per chapter (`CHAPTER_ICONS`).
@@ -171,7 +183,7 @@ All in `apps/web/src/app/globals.css` and `apps/web/src/components/ui.tsx`.
 - **`.inset`**: a soft panel for notes and "Good to know"; with `role="status"` (or `.inset-ok`)
   it turns green for "Saved.", `.inset-press` blue for "This needs checking". `.problem` frames a
   problem in 3px oxblood.
-- **`.input`** 54px, 10px corners, 2px `line` border, blue border and ring on focus. Letters use
+- **`.input`** 52px, 10px corners, 1px `line` border, blue border and ring on focus. Letters use
   `.input-letter` (Literata, 18rem tall).
 
 Words on add buttons come from `addWords()` (`packages/core/src/taxonomy.ts`), never built from a
@@ -214,7 +226,7 @@ exclamation marks, countdowns or urgency. [02 §6.1 to §6.3; 07 §5.1]
 | please, sorry (in an error) | the instruction itself |
 | oops, congrats, you're all set, awesome | a plain statement: "Saved." |
 | easy, simply, just, seamless | the steps and the time: "About 10 minutes" |
-| incomplete, overdue, you haven't, to go, not started | what is there: "6 of the 19 essentials are in place.", "Pick up where you left off" |
+| incomplete, overdue, you haven't, to go, not started | what is there: "6 of the 21 essentials are in place.", "Pick up where you left off" |
 | manages your account (of a helper) | is helping |
 
 Sources: [02 §6.3], [07 §5.4]. Legal words stay only where the paper itself uses them

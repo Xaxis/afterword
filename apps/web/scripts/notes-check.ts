@@ -72,7 +72,7 @@ try {
     await page.waitForURL(/\/plan\/[^/]+$/);
     const planUrl = page.url();
     await page.getByRole("link", { name: "Add notes", exact: true }).click();
-    await expectText(page, "Notes and photos");
+    await page.getByRole("heading", { name: "Notes and photos", level: 1 }).waitFor();
     await shot(page, `list-${label}`);
 
     await page.getByLabel("A photo of your notes, or a document").setInputFiles(photo);

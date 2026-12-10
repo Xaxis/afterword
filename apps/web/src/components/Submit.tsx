@@ -12,7 +12,7 @@ export function Submit({
 }: {
   children: React.ReactNode;
   busy?: string;
-  kind?: "primary" | "secondary" | "warning" | "link" | "link-warning" | "quiet";
+  kind?: "primary" | "secondary" | "warning" | "link" | "link-warning" | "quiet" | "quiet-warning";
   name?: string;
   value?: string;
 }) {
@@ -28,7 +28,9 @@ export function Submit({
             ? "link-button"
             : kind === "quiet"
               ? "button-quiet"
-              : "link-button link-button-warning";
+              : kind === "quiet-warning"
+                ? "button-quiet button-quiet-warning px-3"
+                : "link-button link-button-warning";
   return (
     <button
       type="submit"

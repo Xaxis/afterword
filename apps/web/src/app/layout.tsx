@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Literata } from "next/font/google";
+import { Atkinson_Hyperlegible_Mono, Figtree, Literata } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 
@@ -11,9 +11,10 @@ const literata = Literata({
   style: ["normal", "italic"],
 });
 
-const atkinson = Atkinson_Hyperlegible_Next({
+// The face for reading and doing: open, even, with a tall x-height that stays clear at large sizes.
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-atkinson",
+  variable: "--font-figtree",
   display: "swap",
   style: ["normal", "italic"],
 });
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf6ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1a17" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1917" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -59,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       data-pages={await pages()}
       data-text={await writing()}
-      className={`${literata.variable} ${atkinson.variable} ${mono.variable}`}
+      className={`${literata.variable} ${figtree.variable} ${mono.variable}`}
     >
       <body>
         <a href="#main" className="skip-link">
