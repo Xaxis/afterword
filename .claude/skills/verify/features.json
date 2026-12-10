@@ -426,6 +426,7 @@
         "apps/web/test/proxy.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/sharing.test.ts",
+        "apps/web/test/steps.test.ts",
         "apps/web/test/world.ts"
       ]
     },
@@ -453,7 +454,8 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
-        "apps/web/test/sharing.test.ts"
+        "apps/web/test/sharing.test.ts",
+        "apps/web/test/steps.test.ts"
       ]
     },
     {
@@ -472,7 +474,8 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
-        "apps/web/test/sharing.test.ts"
+        "apps/web/test/sharing.test.ts",
+        "apps/web/test/steps.test.ts"
       ]
     },
     {

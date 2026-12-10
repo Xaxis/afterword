@@ -1,4 +1,4 @@
-import { describeSharing, SECTIONS } from "@afterword/core";
+import { describeSharing, pathwayOf, SECTIONS } from "@afterword/core";
 import {
   Check,
   CircleCheck,
@@ -19,6 +19,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { KindNotes } from "@/components/KindNotes";
 import { LocalTime } from "@/components/LocalTime";
+import { MakeItCount } from "@/components/MakeItCount";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
@@ -29,6 +30,7 @@ import { listEntryFiles } from "@/server/plan/entry-files";
 import { getItem } from "@/server/plan/items";
 import { listOutside, OUTSIDE_DELAY_DAYS } from "@/server/plan/letters";
 import { orNotFound, pagePlan } from "@/server/plan/page";
+import { stepsOf } from "@/server/plan/steps";
 import { checkEntry, removeEntry } from "../../actions";
 import { AddPapers } from "./AddPapers";
 import { bringBackEntryFile, dropEntryFile } from "./file-actions";
@@ -70,11 +72,13 @@ export default async function Entry({
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/e/${itemId}`);
   const item = await orNotFound(getItem(p, itemId));
-  const [names, actors, files, sends] = await Promise.all([
+  const pathway = pathwayOf(item.kind.key);
+  const [names, actors, files, sends, stored] = await Promise.all([
     memberNames(p),
     actorNames(p),
     listEntryFiles(p, itemId),
     item.kind.key === "letter" ? listOutside(p, itemId) : Promise.resolve([]),
+    pathway ? stepsOf(p, itemId) : Promise.resolve({}),
   ]);
   const canChange = item.canEdit && p.state !== "death";
   const fileUrl = (f: { id: string }) => `/plan/${id}/e/${item.id}/file/${f.id}`;
@@ -227,6 +231,17 @@ export default async function Entry({
               </p>
             ) : null}
           </section>
+
+          {pathway ? (
+            <MakeItCount
+              planId={id}
+              itemId={item.id}
+              pathway={pathway}
+              stored={stored}
+              canMark={canSaveOrChange}
+              owner={p.isPlanner ? undefined : firstName(p.name)}
+            />
+          ) : null}
 
           <section id="papers" aria-labelledby="h-papers" className="card card-pad scroll-mt-6">
             <h2 id="h-papers" className="mb-3 flex items-center gap-3 text-h3">

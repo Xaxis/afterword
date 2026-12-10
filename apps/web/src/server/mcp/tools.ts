@@ -13,6 +13,9 @@ import {
   KINDS,
   type Kind,
   kindOf,
+  NOT_ADVICE,
+  pathwayOf,
+  pathwayProgress,
   progress,
   SECTION_KEYS,
   SECTIONS,
@@ -34,6 +37,7 @@ import {
   skippedKinds,
   updateItem,
 } from "../plan/items";
+import { stepsOf } from "../plan/steps";
 
 const PlanId = z
   .string()
@@ -295,10 +299,31 @@ export async function get_entry(c: Caller, a: Args<"get_entry">) {
   const p = await open(c, a.plan_id);
   const item = await getItem(p, a.entry_id);
   const files = await listEntryFiles(p, item.id);
+  const pathway = pathwayOf(item.kind.key);
   return {
     ...(await entryFull(p, item)),
     // Names only: the files themselves open on Afterword's site, for whoever may see the entry.
     ...(files.length ? { papers_kept_with_it: files.map((f) => f.name) } : {}),
+    // What makes it count, and the person's own report of each step. Read only: a person marks
+    // steps on the site. General information, never a judgement that the document works.
+    ...(pathway
+      ? {
+          make_it_count: {
+            what_makes_it_count: pathway.makesItCount,
+            steps: pathwayProgress(pathway, await stepsOf(p, item.id)).map(({ step, state }) => ({
+              step: step.label,
+              ...(step.byState ? { differs_by_state: true } : {}),
+              status:
+                state.status === "done"
+                  ? `the person marked it done on ${state.on}`
+                  : state.status === "not_needed"
+                    ? "the person marked it not needed"
+                    : "not marked",
+            })),
+            note: NOT_ADVICE,
+          },
+        }
+      : {}),
   };
 }
 

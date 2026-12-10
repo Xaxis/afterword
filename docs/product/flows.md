@@ -403,3 +403,27 @@ executor asks Afterword (the privacy page).
 
 Driven by `delete-check.ts` (a throwaway planner with a helper deletes the plan from its own page,
 is told so, and the plan's address is gone).
+
+## 16. Make it count (every entry that needs signing, filing or a company's form)
+
+An entry whose kind has a pathway (`packages/core/src/pathway.ts`: a will, a trust, a power of
+attorney, an advance directive, a POLST, the home, bank, retirement and insurance accounts, a car,
+funeral wishes, donation, devices and accounts, a child, a pet, long-term care insurance, military
+service) shows a **"Make it count"** card on its page: one sentence on what makes it count ("A
+will counts once it is signed the way your state requires, usually with two witnesses"), who does
+it, and its steps, each with a circle. A person who may change the entry presses **"Done"** (it
+records today) or, for an optional step, **"Not needed"**; then the step reads "You marked this
+done on May 3, 2026" and offers "Not done after all". Steps that differ by state say so and send
+them to their state's own form or a lawyer. Under the steps, always: "Afterword isn't a law firm
+and doesn't give legal advice. These steps are general information, the same for everyone, and
+are not a substitute for the advice of an attorney," with free legal help (Eldercare Locator, the
+Legal Services Corporation, the state bar). The planner's front page lists each entry's next step
+under "Make it count".
+
+Nothing here drafts, pre-fills or chooses for the person, or says a document is valid
+(`docs/research/08-legal-pathways.md`, section 4.4). Step progress is sealed with the entry and
+shared as the entry is. An assistant reads it through `get_entry` but can never set it.
+
+Driven by `pathway-check.ts`; `apps/web/test/steps.test.ts` and `packages/core/test/pathway.test.ts`
+cover the rules.
+

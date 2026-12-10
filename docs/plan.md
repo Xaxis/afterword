@@ -35,6 +35,16 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 
 Nothing below can be done from here. Everything else is.
 
+0. **Should Afterword prepare deeds?** The owner asked for a quitclaim deed into the planner's
+   trust, "notarized as a proposal, proper form". The research (`08-legal-pathways.md`, section 4)
+   puts deed preparation on the wrong side of the line: Texas reserves paid deed preparation to
+   lawyers, North Carolina leaves real estate out of its safe harbor for document software, and
+   *Janson v. LegalZoom* held that filling a person's own document from their answers can be the
+   practice of law whatever the disclaimer says. Built instead: the home's "Make it count" steps
+   (decide with a lawyer, the county's form, notary, record) and the trust's "move your home into
+   the trust" step. Generating the filled-in deed would need a licensed lawyer behind it, for
+   example a partner who reviews and signs off each deed. Owner's call.
+
 1. **Notes by email needs a Resend team of Afterword's own.** Any full-access key on a team can
    read every email that team receives, and the shared team's key sits in four other projects. In
    Resend: make a team called Afterword, make a full-access API key in it, and put it in `.env`
@@ -57,7 +67,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
 2. **Sit with the first user.** Watch the founder's mom start her plan on her own device, without
    help, and write down every place she pauses. Fix those before anything new. This is the test
    the whole product answers to.
-3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Each entry should end
+3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Built: "Make it
+   count" on every entry that needs signing, filing or a company's form, its steps tracked, and
+   the next step of each on the front page. Next: state-by-state detail from dated data (section 6
+   of `08-legal-pathways.md`, and the deed research in `09` and `10`), then the deed itself, which
+   needs the owner's decision (below). Each entry should end
    in the step that makes it count: the state's advance directive or POLST form, beneficiary and
    payable-on-death designations, a transfer-on-death deed, the providers' own legacy-contact
    tools, a guardian named in the will, the will signed with the right witnesses. Afterword points

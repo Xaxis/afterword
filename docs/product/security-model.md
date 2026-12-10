@@ -141,6 +141,10 @@ page (`orNotFound`, `apps/web/src/server/plan/page.ts`). A few system paths open
 for one job each: the release cron, the email webhook, the note reader, the invitation and
 "I'm here" links, and a letter's link (below).
 
+**"Make it count" steps** (`steps.ts`) are content: sealed with the plan's key in their own column
+(`items.steps_sealed`), shared as the entry is, logged only as "steps changed" on an entry. Only a
+person on the site sets one; an assistant's `get_entry` reads them and no tool writes them.
+
 **A letter's link.** A letter can be emailed to someone outside the circle (`letters.ts`). Only the
 planner adds the address, only to a letter, never after a death; the address is sealed with the
 plan's key. The email goes out three days after a release on death, never on an incapacity one,

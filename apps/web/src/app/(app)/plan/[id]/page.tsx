@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Download,
   Printer,
+  Scale,
   Send,
   Trash2,
   Undo2,
@@ -26,6 +27,7 @@ import { countKinds, listItems, skippedKinds } from "@/server/plan/items";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { waitingReport } from "@/server/plan/release";
+import { nextSteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 import { takeBack } from "./release-actions";
 
@@ -43,13 +45,14 @@ export default async function Contents({
   const { id } = await params;
   const sp = await searchParams;
   const { p } = await pagePlan(id);
-  const [counts, skipped, members, waiting, toCheck, drafts] = await Promise.all([
+  const [counts, skipped, members, waiting, toCheck, drafts, legal] = await Promise.all([
     countKinds(p),
     skippedKinds(p),
     listMembers(p),
     p.isPlanner ? null : waitingReport(p),
     notesWaiting(p),
     listItems(p, { includeDrafts: true }).then((all) => all.filter((i) => i.status === "draft")),
+    p.isPlanner && p.state !== "death" ? nextSteps(p) : Promise.resolve([]),
   ]);
   const tally = { counts, skipped };
   const prog = progress(tally);
@@ -311,6 +314,42 @@ export default async function Contents({
             <p className="note">Nothing has been shared with you yet.</p>
           )}
         </section>
+
+        {legal.length ? (
+          <section aria-labelledby="h-legal" className="card card-pad">
+            <h2 id="h-legal" className="mb-1 flex items-center gap-3 text-h2">
+              <span className="icon-chip" aria-hidden="true">
+                <Scale className="size-6" strokeWidth={1.75} />
+              </span>
+              Make it count
+            </h2>
+            <p className="note mb-4">
+              What turns these entries into something that counts outside Afterword: signing, filing
+              or a company's own form. The next step for each, as you've told us.
+            </p>
+            <ul className="grid list-none gap-x-6 p-0 lg:grid-cols-2">
+              {legal.slice(0, 10).map((l) => (
+                <li
+                  key={l.itemId}
+                  className="border-b border-rule last:border-b-0 lg:[&:nth-last-child(2)]:border-b-0"
+                >
+                  <Link href={`/plan/${id}/e/${l.itemId}#count`} className="row-link">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {l.title === l.kind ? l.kind : `${l.kind}: ${l.title}`}
+                      </span>
+                      <span className="block text-[1.0625rem] text-ink-soft">Next: {l.step}</span>
+                    </span>
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {legal.length > 10 ? (
+              <p className="note mt-2">And {legal.length - 10} more, on their own pages.</p>
+            ) : null}
+          </section>
+        ) : null}
 
         {p.isPlanner ? (
           <div className="space-y-6">

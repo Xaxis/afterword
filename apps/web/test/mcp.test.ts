@@ -14,6 +14,7 @@ import { pg } from "../src/server/db";
 import { openPlan } from "../src/server/plan/access";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem, checkItem, listItems } from "../src/server/plan/items";
+import { setStep } from "../src/server/plan/steps";
 import { inviteToken, mailTo, open, person, planFor } from "./world";
 
 const ORIGIN = "http://localhost:3570";
@@ -274,5 +275,26 @@ describe("the connector", () => {
       entries: [{ kind: "doctor", values: { name: "Dr. Late" } }],
     });
     expect(late.json.results[0]).toMatchObject({ saved: false });
+  });
+  it("reads what makes an entry count and the person's report of each step, without setting any", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    const will = (await addItem(p, { kind: "will", values: { where: "The safe" } })).item;
+    await setStep(await open(mom, p.plan.id), will.id, "witnesses", {
+      status: "done",
+      on: "2026-05-03",
+    });
+    const c = await client(await connect(mom, ["read", "write"]));
+    const got = await call(c, "get_entry", { entry_id: will.id });
+    expect(got.json.make_it_count.what_makes_it_count).toMatch(/signed/);
+    expect(got.json.make_it_count.steps).toContainEqual({
+      step: "Sign in front of witnesses, who sign too",
+      differs_by_state: true,
+      status: "the person marked it done on 2026-05-03",
+    });
+    expect(got.json.make_it_count.note).toMatch(/not a substitute for the advice of an attorney/);
+    // No tool sets a step: that stays with the person, on the site.
+    const tools = (await c.listTools()).tools.map((t) => t.name);
+    expect(tools.some((t) => /step/i.test(t))).toBe(false);
   });
 });

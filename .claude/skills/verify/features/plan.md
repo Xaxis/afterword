@@ -52,7 +52,9 @@ entry now and who receives it later.
 
 ## How to check it
 
-Static: `test/plan.test.ts` (adding, sharing, secrets, removing), `test/sharing.test.ts` (a
+Static: `test/steps.test.ts` ("Make it count" steps: sealed, people only, optional steps only,
+never after a death), `packages/core/test/pathway.test.ts` (pathways on real kinds, no claim of
+validity, step parsing), `test/plan.test.ts` (adding, sharing, secrets, removing), `test/sharing.test.ts` (a
 whole chapter at once, planner only, never after a death; a sharing change keeps "needs checking"), `test/mcp.test.ts` (drafts,
 `checkItem` refuses an assistant, `change_entry` refuses secrets), `test/export.test.ts` (a real ZIP, papers byte for byte, escaped
 text, a helper's archive without what isn't shared), `test/erase.test.ts` (nothing
@@ -68,11 +70,15 @@ Runtime (from `apps/web`):
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/delete-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/export-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/sharing-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/pathway-check.ts $PORT
 for f in contents chapter entry next print; do
   ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/shots.ts $PORT $f; done
 ```
 
-Proves it when: sharing-check prints `sharing check passed` (a throwaway plan's money chapter set
+Proves it when: pathway-check prints `pathway check passed` (a throwaway plan's will shows its
+next step on the front page; on its page "Done" on "Sign it at the end" reads back as "You marked
+this done on ..." and "Not done after all" takes it back; the not-legal-advice notice and its help
+links show); sharing-check prints `sharing check passed` (a throwaway plan's money chapter set
 to "Everyone in my circle" in one save, both entries changed, a doctor elsewhere untouched; it
 erases its plan); flow-check prints `flow check passed` (a new person signs up, starts a plan,
 answers the first question and finds the entry on the contents page, and a typed password is
@@ -86,6 +92,11 @@ saved as an attachment, removed and brought back; Tom gets 404 for the entry and
 the screenshots of contents, a chapter and an entry read well at 390 and 1280 wide.
 
 ## Gotchas
+
+- If a page fails with "<name> is not a function" right after you add an export to a server module,
+  restart your dev server: Turbopack kept a stale copy of the module once (2026-12-10).
+- A visually hidden span inside a button gives Chrome an accessible name with a space before it
+  ("Done : Sign it at the end"): match such buttons in checks with a pattern, not exact text.
 
 - Every page opens the plan through `pagePlan()` -> `openPlan()`. A page that reads rows another
   way is a bug, whatever it shows.
