@@ -77,7 +77,7 @@ mint a session: the check scripts fail fast with a clear error if the database i
   scripts/live-check.ts` proves https://afterword.diy end to end as a new person: sign-up with an
   emailed code (a Resend test address, the code read back through Resend's API), a plan, the first
   question, a will with a photo in live storage, Texas chosen as the plan's state and its witness
-  rule shown on the will, the download, and deleting the plan; it then
+  rule shown on the will, the will's steps counted on "Make it count", the download, and deleting the plan; it then
   removes its own account, so it leaves nothing. It prints `live check passed`. The other check
   scripts refuse a non-local database on purpose; never point them at production.
 
