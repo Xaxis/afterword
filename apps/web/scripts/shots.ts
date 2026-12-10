@@ -41,6 +41,7 @@ const pages: { name: string; path: string; as?: string }[] = [
   { name: "chapter-money", path: `/plan/${planId}/s/money` },
   { name: "chapter-people", path: `/plan/${planId}/s/people` },
   { name: "next", path: `/plan/${planId}/next` },
+  { name: "count", path: `/plan/${planId}/count` },
   { name: "add-bank", path: `/plan/${planId}/add/bank_account` },
   { name: "entry-bank", path: `/plan/${planId}/e/${bank.id}` },
   { name: "entry-letter", path: `/plan/${planId}/e/${letter.id}` },

@@ -7,7 +7,7 @@ import { pg } from "../src/server/db";
 import { homeState, openPlan, setHomeState } from "../src/server/plan/access";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem } from "../src/server/plan/items";
-import { setStep, stepsOf } from "../src/server/plan/steps";
+import { entrySteps, setStep, stepsOf } from "../src/server/plan/steps";
 import { inviteToken, open, person, planFor } from "./world";
 
 async function family() {
@@ -44,6 +44,29 @@ describe("make it count", () => {
     // Undone, it's gone.
     await setStep(await open(f.mom, f.planId), f.will.id, "witnesses", { status: "not_started" });
     expect(await stepsOf(await open(f.mom, f.planId), f.will.id)).toEqual({ notary: "not_needed" });
+  });
+
+  it("counts where each entry stands, in chapter order, for what this person can see", async () => {
+    const f = await family();
+    const mp = await open(f.mom, f.planId);
+    // Added after the will, but My people comes before Legal papers.
+    const pet = (await addItem(mp, { kind: "pet", values: { name: "Biscuit" } })).item;
+    await setStep(mp, f.will.id, "witnesses", { status: "done", on: "2026-05-03" });
+    await setStep(mp, f.will.id, "notary", { status: "not_needed" });
+    const rows = await entrySteps(await open(f.mom, f.planId));
+    expect(rows.map((r) => [r.itemId, r.done, r.of])).toEqual([
+      [pet.id, 0, 3],
+      [f.will.id, 2, 7],
+    ]);
+    expect(rows[1]!.next).toMatch(/^Have a lawyer write it/);
+    // Every step done or not needed: nothing is next.
+    for (const step of ["choose_form", "sign", "store_original", "copies", "review"]) {
+      await setStep(mp, f.will.id, step, { status: "done", on: "2026-05-04" });
+    }
+    const [, will] = await entrySteps(await open(f.mom, f.planId));
+    expect(will).toMatchObject({ done: 7, of: 7, next: null });
+    // Tom sees the pet (shared with the circle from the start), not the will: only the pet counts.
+    expect((await entrySteps(await open(f.tom, f.planId))).map((r) => r.itemId)).toEqual([pet.id]);
   });
 
   it("takes only real steps, and 'not needed' only where a step allows it", async () => {

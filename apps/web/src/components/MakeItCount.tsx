@@ -23,7 +23,7 @@ import { markStep } from "@/app/(app)/plan/[id]/e/[item]/step-actions";
 import { dateWords } from "@/server/plan/words";
 import { Submit } from "./Submit";
 
-function Links({ links }: { links: readonly { label: string; url: string }[] }) {
+export function Links({ links }: { links: readonly { label: string; url: string }[] }) {
   return (
     <ul className="mt-2 list-none space-y-1.5 p-0">
       {links.map((l) => (

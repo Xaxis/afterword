@@ -66,7 +66,11 @@ try {
   await saved.getByRole("heading", { level: 1, name: "Margaret Ann Ellis" }).waitFor();
   await saved.getByRole("heading", { name: "Money and property" }).waitFor();
   await saved.setViewportSize({ width: 390, height: 900 });
-  await saved.screenshot({ path: `${out}/export-page-phone.png`, fullPage: true });
+  await saved.screenshot({
+    path: `${out}/export-page-phone.png`,
+    fullPage: true,
+    caret: "initial",
+  });
   console.log("ok: plan.html opens offline from the disk and shows her plan");
   console.log("export check passed");
 } finally {

@@ -1,7 +1,7 @@
 "use client";
 
 import { SECTIONS } from "@afterword/core";
-import { BookOpen, Camera, Printer, Send, Users } from "lucide-react";
+import { BookOpen, Camera, Printer, Scale, Send, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CHAPTER_ICONS } from "./ui";
@@ -44,6 +44,7 @@ export function PlanNav({ planId }: { planId: string }) {
         <p className="mt-6 mb-2 px-3 text-[1rem] font-semibold text-ink-soft">Around the plan</p>
         <ul className="list-none space-y-0.5 p-0">
           {item(`${base}/circle`, "The circle", Users)}
+          {item(`${base}/count`, "Make it count", Scale)}
           {item(`${base}/notes`, "Notes and photos", Camera)}
           {item(`${base}/release`, "Passing it on", Send)}
           {item(`${base}/print`, "Print or save a PDF", Printer)}

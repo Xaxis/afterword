@@ -494,6 +494,14 @@
       "tests": []
     },
     {
+      "id": "page:/plan/[id]/count",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/count/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/count",
+      "area": "plan",
+      "tests": []
+    },
+    {
       "id": "page:/plan/[id]/delete",
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/delete/page.tsx",

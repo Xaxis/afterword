@@ -8,7 +8,7 @@ This file says where things stand, what comes next and why, and what only the ow
 The evidence is in `docs/research/`; how the product works is in `docs/product/`; how to prove
 any feature works is in `.claude/skills/verify/`.
 
-## Where it stands (2026-12-09)
+## Where it stands (2026-12-10)
 
 Built, tested and live at https://afterword.diy (Vercel project `afterword`, team xaxis-projects).
 Sign-in mail goes out from hello@afterword.diy. `apps/web/scripts/live-check.ts` proves the live
@@ -19,6 +19,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 |---|---|---|
 | Sign-in | Get a six-number code by email, or use a passkey | `scripts/flow-check.ts`, `scripts/passkey-check.ts` |
 | The plan | Nine chapters, guided start through the essentials, entries with plain fields, secrets refused, sharing per entry or a whole chapter at once, removing and bringing back, print, deleting a plan for good | `test/plan.test.ts`, `test/erase.test.ts`, flow-check, delete-check, shots |
+| Make it count | Each entry that needs signing, filing or a company's form, its steps tracked, its state's own rule; the front page names each kind once, and one page shows how far every entry has come | `test/steps.test.ts`, `scripts/pathway-check.ts` |
 | Papers and photos | A scan or photo kept with an entry, sealed, following the entry's sharing and release | `test/entry-files.test.ts`, `scripts/files-check.ts` |
 | The circle | Invite helpers and trusted contacts, name an executor, approve, change, remove | `test/plan.test.ts`, shots |
 | Passing it on | Report, a second person's confirmation, a wait the planner can stop with one press (the same link in every email), incapacity and death releases, and a living planner taking a plan back | `test/release.test.ts`, `scripts/release-check.ts`, `scripts/takeback-check.ts` |

@@ -178,10 +178,18 @@ try {
     const link = page.getByRole("link", { name: "Dr. Connector Check" });
     if (label === "phone") {
       await link.waitFor();
-      await page.screenshot({ path: `${out}/checking-contents-${label}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${out}/checking-contents-${label}.png`,
+        fullPage: true,
+        caret: "initial",
+      });
       await link.click();
       await page.getByText("Claude added this, and nobody has checked it yet.").waitFor();
-      await page.screenshot({ path: `${out}/checking-entry-${label}.png`, fullPage: true });
+      await page.screenshot({
+        path: `${out}/checking-entry-${label}.png`,
+        fullPage: true,
+        caret: "initial",
+      });
       await page.getByRole("button", { name: "It's right" }).click();
       await page.getByText("Thank you. It's checked.").waitFor();
       if (await page.getByText("This needs checking").count())

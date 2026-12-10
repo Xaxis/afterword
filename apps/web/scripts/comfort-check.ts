@@ -52,7 +52,11 @@ try {
     if (over > 1) throw new Error(`${path}: the page scrolls ${over}px sideways at Largest`);
   }
   await page.goto(planUrl);
-  await page.screenshot({ path: `${out}/comfort-largest-phone.png`, fullPage: true });
+  await page.screenshot({
+    path: `${out}/comfort-largest-phone.png`,
+    fullPage: true,
+    caret: "initial",
+  });
   console.log(
     `ok: Largest writing (${await rootSize(page)}px from ${regular}px), nothing pushed sideways`,
   );

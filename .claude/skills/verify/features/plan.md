@@ -3,14 +3,20 @@
 A planner writes down what their family will need, chapter by chapter, and decides who sees each
 entry now and who receives it later.
 
-<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/s/[section]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file], api:GET /plan/[id]/download -->
+<!-- covers: page:/plans, page:/plans/new, page:/plan/[id], page:/plan/[id]/welcome, page:/plan/[id]/next, page:/plan/[id]/count, page:/plan/[id]/s/[section], page:/plan/[id]/add/[kind], page:/plan/[id]/e/[item], page:/plan/[id]/e/[item]/edit, page:/plan/[id]/e/[item]/share, page:/plan/[id]/s/[section]/share, page:/plan/[id]/removed, page:/plan/[id]/print, page:/plan/[id]/delete, api:GET /plan/[id]/e/[item]/file/[file], api:GET /plan/[id]/download -->
 
 ## Sub-features
 
 - plans, new, welcome: the plans a person is in (theirs first); starting one; the first visit.
 - contents (`/plan/[id]`): progress through the essentials in words, "Carry on" to the next
   missing one, entries that need checking (added by an assistant or from a note) with links,
-  notes waiting, the circle, and a report waiting (for helpers).
+  notes waiting, the circle, and a report waiting (for helpers). Its "Make it count" card names
+  each kind once ("Bank accounts (11)", "Next for each: ...", at most 5 kinds) and links to
+  `count`; the 25 essentials are folded into a `<details>` ("See all 25") under a one-line count.
+- make it count (`count`, `entrySteps` in server/plan/steps.ts): every entry with a pathway that
+  this person can see, by kind in chapter order, each with "N of M steps done" and its next step
+  (said once for the kind when all share it), and the not-legal-advice notice. In the plan's
+  left-hand navigation. Anyone in the plan may open it; each entry follows its own sharing.
 - next: the guided start, one question per essential ("Do you have a bank account?"), with "This
   doesn't apply to me", "I'm not sure" (kept as "Not sure yet: to find out", `skips.unsure`,
   migration 0007; never counted as done), "Come back to this later" and "Stop for today" (back to
@@ -57,7 +63,7 @@ entry now and who receives it later.
 ## How to check it
 
 Static: `test/steps.test.ts` ("Make it count" steps: sealed, people only, optional steps only,
-never after a death), `packages/core/test/pathway.test.ts` (pathways on real kinds, no claim of
+never after a death; `entrySteps` counts in chapter order and only what the reader can see), `packages/core/test/pathway.test.ts` (pathways on real kinds, no claim of
 validity, step parsing), `test/plan.test.ts` (adding, sharing, secrets, removing), `test/sharing.test.ts` (a
 whole chapter at once, planner only, never after a death; a sharing change keeps "needs checking"), `test/mcp.test.ts` (drafts,
 `checkItem` refuses an assistant, `change_entry` refuses secrets), `test/export.test.ts` (a real ZIP, papers byte for byte, escaped
@@ -84,7 +90,9 @@ Proves it when: answers-check prints `answers check passed` (a throwaway plan's 
 answered "I'm not sure" moves on and shows as "Not sure yet: to find out" and in its chapter; a
 doctor last changed 400 days ago is under "Worth a look again" until "It's still right"; it erases
 its plan); pathway-check prints `pathway check passed` (a throwaway plan's will shows its
-next step on the front page; on its page "Done" on "Sign it at the end" reads back as "You marked
+next step on the front page; the essentials stay folded until "See all 25"; "See every step" opens
+`/plan/<id>/count` with "0 of 7 steps done", and after "Done" it reads "1 of 7 steps done"
+(`.local/shots/pathway-count.png`); on the will's page "Done" on "Sign it at the end" reads back as "You marked
 this done on ..." and "Not done after all" takes it back; the not-legal-advice notice and its help
 links show; "Which state do you live in?" set to Texas shows "The rule in Texas" with "Each witness must be at
 least 14." and its "Texas law, Estates Code 251.051" source link, and changed to Alabama shows "We

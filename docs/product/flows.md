@@ -69,8 +69,10 @@ Driven by `flow-check.ts`.
 The contents page `/plan/[id]` is home from then on. A progress card says "6 of the 25 essentials
 are in place." (never how many are left) beside a bar, with primary **"Pick up where you left off"**
 and "Next: medicines" beside it; a "Have notes already?" card offers "Add notes". Below, the nine
-chapters as cards in a 3 by 3 grid, each with its icon and a "Done" or "Started" pill; the
-essentials as a checklist (a tick for done, "Doesn't apply" under a skipped one); and beside them
+chapters as cards in a 3 by 3 grid, each with its icon, its whole introduction and a "Done" or
+"Started" pill; "Make it count" (below); the essentials folded under one line ("If someone only
+does a little... 9 in place, 1 not sure yet.") with **"See all 25"**, which opens the checklist (a
+tick for done, "Doesn't apply" under a skipped one), so a phone isn't a long scroll; and below them
 the circle (initials, name, role, "Change your circle") and "More" (print, download, for the
 planner "How your plan is passed on", "Removed in the last 30 days", and "Delete this plan"). On a
 phone everything is one column and each chapter is a row with its pill under the title.
@@ -450,8 +452,17 @@ done on May 3, 2026" and offers "Not done after all". Steps that differ by state
 them to their state's own form or a lawyer. Under the steps, always: "Afterword isn't a law firm
 and doesn't give legal advice. These steps are general information, the same for everyone, and
 are not a substitute for the advice of an attorney," with free legal help (Eldercare Locator, the
-Legal Services Corporation, the state bar). The planner's front page lists each entry's next step
-under "Make it count".
+Legal Services Corporation, the state bar).
+
+The front page's "Make it count" card names each kind once, at most five: one entry as "Will /
+Next: Have a lawyer write it...", several as "Bank accounts (11) / Next for each: Ask the bank for
+its payable-on-death form...", with "0 of 14 entries have every step done" above and **"See every
+step"** below. That opens `/plan/[id]/count`, "Make it count" (also in the plan's left-hand
+navigation): a card per kind in chapter order with what makes it count, the next step said once
+when every entry shares it, and each entry with "2 of 7 steps done" and a thin bar, or "Every step
+done" with a tick; each row opens the entry's steps. The notice that this isn't legal advice and
+the free legal help close the page. Anyone in the plan may open it, and each entry follows its own
+sharing.
 
 **Your state's rules.** Where a step differs by state, the card asks the planner once, "Which state
 do you live in?" (a list of the 50 states and DC). From then on those steps show that state's own

@@ -4,7 +4,15 @@
  * person who may change the entry sets a step, on the site: an assistant may suggest one, never set
  * it (the model reads; the person confirms). Never after a death: the plan is kept as it was.
  */
-import { canSetStep, nextStep, pathwayOf, type StepStatus, writeStep } from "@afterword/core";
+import {
+  canSetStep,
+  KIND_KEYS,
+  nextStep,
+  pathwayOf,
+  pathwayProgress,
+  type StepStatus,
+  writeStep,
+} from "@afterword/core";
 import { seal, unseal } from "../crypto";
 import { pg } from "../db";
 import { logEvent } from "../events";
@@ -61,13 +69,25 @@ export async function setStep(
   });
 }
 
+/** Where one entry stands on its pathway: steps done (or not needed) of all, and the next one. */
+export interface EntrySteps {
+  itemId: string;
+  title: string;
+  kindKey: string;
+  kind: string;
+  plural: string;
+  section: string;
+  done: number;
+  of: number;
+  /** The first step not done and not marked not needed; null when every step is. */
+  next: string | null;
+}
+
 /**
- * The next step of every entry with a pathway that this person can see, for the front page:
- * "Will: sign in front of witnesses". Entries whose steps are all done or not needed are left out.
+ * Every entry with a pathway that this person can see, in chapter order, and where each stands:
+ * "Will: 2 of 7 steps, next sign in front of witnesses". For the front page and "Make it count".
  */
-export async function nextSteps(
-  p: OpenPlan,
-): Promise<{ itemId: string; title: string; kind: string; step: string }[]> {
+export async function entrySteps(p: OpenPlan): Promise<EntrySteps[]> {
   const items = (await listItems(p, { includeDrafts: true })).filter((i) => pathwayOf(i.kind.key));
   if (!items.length) return [];
   const rows = await pg()<{ id: string; steps_sealed: string | null }[]>`
@@ -81,8 +101,21 @@ export async function nextSteps(
         : {},
     ]),
   );
-  return items.flatMap((i) => {
-    const step = nextStep(pathwayOf(i.kind.key)!, stored.get(i.id) ?? {});
-    return step ? [{ itemId: i.id, title: i.title, kind: i.kind.label, step: step.label }] : [];
+  const order = (key: string) => KIND_KEYS.indexOf(key);
+  items.sort((a, b) => order(a.kind.key) - order(b.kind.key));
+  return items.map((i) => {
+    const pathway = pathwayOf(i.kind.key)!;
+    const progress = pathwayProgress(pathway, stored.get(i.id) ?? {});
+    return {
+      itemId: i.id,
+      title: i.title,
+      kindKey: i.kind.key,
+      kind: i.kind.label,
+      plural: i.kind.plural,
+      section: i.kind.section,
+      done: progress.filter((x) => x.state.status !== "not_started").length,
+      of: progress.length,
+      next: nextStep(pathway, stored.get(i.id) ?? {})?.label ?? null,
+    };
   });
 }

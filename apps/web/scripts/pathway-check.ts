@@ -1,7 +1,8 @@
 /**
  * Drives "Make it count" in Chromium against the running app: a new planner with a will sees it on
- * the front page with its next step, opens it, presses "Done" on "Sign it at the end", sees
- * "You marked this done on ...", takes it back with "Not done after all", and sees the notice that
+ * the front page with its next step (the 25 essentials folded until "See all 25"), sees every
+ * step on "Make it count", opens the will, presses "Done" on "Sign it at the end", sees
+ * "You marked this done on ..." and "1 of 7 steps done" on "Make it count", takes it back with "Not done after all", and sees the notice that
  * this isn't legal advice with its links to free legal help. Then it answers "Which state do you
  * live in?" with Texas and sees Texas's own witness rule with its source, and changes it to
  * Alabama, whose rule isn't confirmed, and sees that said plainly. On the home it sees Alabama's
@@ -53,12 +54,23 @@ try {
   const page: Page = await ctx.newPage();
   page.on("pageerror", (e) => problems.push(`page: ${e.message.slice(0, 300)}`));
   page.on("console", (m) => {
-    if (m.type() === "error") problems.push(`console: ${m.text().slice(0, 300)}`);
+    if (m.type() === "error")
+      problems.push(`console: ${m.text().slice(0, Number(process.env.FULL_ERRORS ?? 300))}`);
   });
   await page.goto(`${base}/plan/${planId}`);
   await page.getByRole("heading", { name: "Make it count" }).waitFor();
   await page.getByText("Next: Have a lawyer write it").first().waitFor();
   console.log("ok: the front page shows the will's next step");
+  // The 25 essentials stay folded until asked for.
+  const deathFacts = page.getByRole("link", { name: /Facts for the death certificate/ });
+  if (await deathFacts.isVisible()) throw new Error("the essentials list wasn't folded away");
+  await page.getByText("See all 25").click();
+  await deathFacts.waitFor();
+  console.log("ok: the essentials open from their fold");
+  await page.getByRole("link", { name: /See every step/ }).click();
+  await page.waitForURL(`**/plan/${planId}/count`);
+  await page.getByText("0 of 7 steps done").waitFor();
+  console.log("ok: every step, on its own page");
   await page.goto(`${base}/plan/${planId}/e/${will.id}`);
   await page.getByText("A will counts once it is signed").waitFor();
   await page.getByText("not a substitute for the advice of an attorney").waitFor();
@@ -70,6 +82,12 @@ try {
   await page.getByText("You marked this done on").waitFor();
   await page.screenshot({ path: `${out}/pathway-entry.png`, fullPage: true, caret: "initial" });
   console.log("ok: a step marked done shows as the person's own report");
+  await page.goto(`${base}/plan/${planId}/count`);
+  await page.getByText("1 of 7 steps done").waitFor();
+  await page.screenshot({ path: `${out}/pathway-count.png`, fullPage: true, caret: "initial" });
+  await page.getByRole("link", { name: /1 of 7 steps done/ }).click();
+  await page.waitForURL(`**/plan/${planId}/e/${will.id}#count`);
+  console.log("ok: and counted there, one step of seven");
   await page.getByRole("button", { name: /^Not done after all\b.*Sign it at the end/ }).click();
   await page.getByRole("button", { name: /^Done\b.*Sign it at the end/ }).waitFor();
   if (await page.getByText("You marked this done on").count()) throw new Error("still marked done");
@@ -83,7 +101,9 @@ try {
   await page.getByText("The rule in Texas").first().waitFor();
   await page.getByRole("link", { name: /Texas law, Estates Code 251\.051/ }).waitFor();
   await page.getByText("Showing the rules for Texas.").waitFor();
-  await page.locator("#step-witnesses").screenshot({ path: `${out}/pathway-state.png` });
+  await page
+    .locator("#step-witnesses")
+    .screenshot({ path: `${out}/pathway-state.png`, caret: "initial" });
   console.log("ok: Texas's own witness rule, with its source");
   await page.getByText("Showing the rules for Texas.").click();
   await page.getByLabel("Which state do you live in?").selectOption("AL");
@@ -116,7 +136,9 @@ try {
     .locator("#step-witnesses")
     .getByText("We haven't confirmed Alabama's rule for this yet.")
     .waitFor();
-  await page.locator("#step-record").screenshot({ path: `${out}/pathway-home.png` });
+  await page
+    .locator("#step-record")
+    .screenshot({ path: `${out}/pathway-home.png`, caret: "initial" });
   console.log("ok: the home shows Alabama's deed tax and its form, and what to do after recording");
   if (problems.length) throw new Error(problems.join("\n"));
   console.log("pathway check passed");

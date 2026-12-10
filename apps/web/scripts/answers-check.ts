@@ -66,7 +66,9 @@ try {
   await page.goto(`${base}/plan/${planId}/s/${first.section}#k-${first.key}`);
   await page.locator(`#k-${first.key}`).getByText("Not sure yet").first().waitFor();
   await page.locator(`#k-${first.key}`).getByText("You weren't sure about this yet.").waitFor();
-  await page.locator(`#k-${first.key}`).screenshot({ path: `${out}/answers-chapter.png` });
+  await page
+    .locator(`#k-${first.key}`)
+    .screenshot({ path: `${out}/answers-chapter.png`, caret: "initial" });
   console.log("ok: the contents and the chapter keep it as something to find out");
 
   await page.goto(`${base}/plan/${planId}`);

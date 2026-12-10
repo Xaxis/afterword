@@ -85,7 +85,11 @@ try {
   step("secret caught, typed text kept");
   console.log("flow check passed");
 } catch (e) {
-  await page.screenshot({ path: `${root}/.local/shots/flow-failure.png`, fullPage: true });
+  await page.screenshot({
+    path: `${root}/.local/shots/flow-failure.png`,
+    fullPage: true,
+    caret: "initial",
+  });
   console.error(`flow check failed at ${page.url()}:`, e instanceof Error ? e.message : e);
   process.exitCode = 1;
 } finally {

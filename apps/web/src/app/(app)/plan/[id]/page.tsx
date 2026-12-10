@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bell,
   Camera,
+  ChevronDown,
   ChevronRight,
   Circle,
   CircleCheck,
@@ -29,7 +30,7 @@ import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/s
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { canConfirm, waitingReport } from "@/server/plan/release";
-import { nextSteps } from "@/server/plan/steps";
+import { type EntrySteps, entrySteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 import { takeBack } from "./release-actions";
 
@@ -54,8 +55,18 @@ export default async function Contents({
     p.isPlanner ? null : waitingReport(p),
     notesWaiting(p),
     listItems(p, { includeDrafts: true }),
-    p.isPlanner && p.state !== "death" ? nextSteps(p) : Promise.resolve([]),
+    p.role !== "trusted" && p.state !== "death" ? entrySteps(p) : Promise.resolve([]),
   ]);
+  // "Make it count", a few lines: each kind once, with the next step most of its entries share.
+  const unfinished = legal.filter((l) => l.next);
+  const byKind = new Map<string, EntrySteps[]>();
+  for (const l of unfinished) byKind.set(l.kindKey, [...(byKind.get(l.kindKey) ?? []), l]);
+  const legalRows = [...byKind.values()].map((entries) => {
+    const counts = new Map<string, number>();
+    for (const e of entries) counts.set(e.next!, (counts.get(e.next!) ?? 0) + 1);
+    const [next, sharing] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]!;
+    return { entries, next, sharing };
+  });
   const drafts = all.filter((i) => i.status === "draft");
   // Entries nobody has changed or looked at in a year: worth a look again (NIA: review yearly).
   const lookAgainBefore = Date.now() - LOOK_AGAIN_DAYS * 86_400_000;
@@ -285,7 +296,7 @@ export default async function Contents({
                         <p className="text-[1.25rem] font-bold leading-snug tracking-[-0.005em]">
                           {r.title}
                         </p>
-                        <p className="note mt-1 line-clamp-2 max-sm:hidden">
+                        <p className="note mt-1 max-sm:hidden">
                           {p.isPlanner
                             ? r.intro
                             : r.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
@@ -363,7 +374,7 @@ export default async function Contents({
           </section>
         ) : null}
 
-        {legal.length ? (
+        {legalRows.length ? (
           <section aria-labelledby="h-legal" className="card card-pad">
             <h2 id="h-legal" className="mb-1 flex items-center gap-3 text-h2">
               <span className="icon-chip" aria-hidden="true">
@@ -372,287 +383,232 @@ export default async function Contents({
               Make it count
             </h2>
             <p className="note mb-4">
-              What turns these entries into something that counts outside Afterword: signing, filing
-              or a company's own form. The next step for each, as you've told us.
+              What turns an entry into something that counts outside Afterword: signing, filing or a
+              company's own form. {legal.length - unfinished.length} of {legal.length}{" "}
+              {legal.length === 1 ? "entry has" : "entries have"} every step done.
             </p>
-            <ul className="grid list-none gap-x-6 p-0 lg:grid-cols-2">
-              {legal.slice(0, 10).map((l) => (
-                <li
-                  key={l.itemId}
-                  className="border-b border-rule last:border-b-0 lg:[&:nth-last-child(2)]:border-b-0"
-                >
-                  <Link href={`/plan/${id}/e/${l.itemId}#count`} className="row-link">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">
-                        {l.title === l.kind ? l.kind : `${l.kind}: ${l.title}`}
+            <ul className="rows list-none p-0">
+              {legalRows.slice(0, 5).map(({ entries, next, sharing }) => {
+                const one = entries.length === 1 ? entries[0]! : null;
+                return (
+                  <li key={entries[0]!.kindKey}>
+                    <Link
+                      href={
+                        one
+                          ? `/plan/${id}/e/${one.itemId}#count`
+                          : `/plan/${id}/count#k-${entries[0]!.kindKey}`
+                      }
+                      className="row-link"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">
+                          {one
+                            ? one.title === one.kind
+                              ? one.kind
+                              : `${one.kind}: ${one.title}`
+                            : `${entries[0]!.plural} (${entries.length})`}
+                        </span>
+                        <span className="block text-[1.0625rem] text-ink-soft">
+                          {one
+                            ? "Next"
+                            : sharing === entries.length
+                              ? "Next for each"
+                              : `Next for ${sharing} of them`}
+                          : {next}
+                        </span>
                       </span>
-                      <span className="block text-[1.0625rem] text-ink-soft">Next: {l.step}</span>
-                    </span>
-                    <ChevronRight aria-hidden="true" className="chev size-5" />
-                  </Link>
-                </li>
-              ))}
+                      <ChevronRight aria-hidden="true" className="chev size-5" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-            {legal.length > 10 ? (
-              <p className="note mt-2">And {legal.length - 10} more, on their own pages.</p>
-            ) : null}
+            <Link
+              href={`/plan/${id}/count`}
+              className="button button-secondary button-phone-block mt-4"
+            >
+              {legalRows.length > 5
+                ? `See all ${unfinished.length} that need a step`
+                : "See every step"}
+              <ArrowRight aria-hidden="true" className="size-5" strokeWidth={2.5} />
+            </Link>
           </section>
         ) : null}
 
-        {p.isPlanner ? (
-          <div className="space-y-6">
-            <section aria-labelledby="h-essentials" className="card card-pad">
-              <h2 id="h-essentials" className="text-h2 mb-1">
-                The essentials
-              </h2>
-              <p className="note mb-4">
-                If someone only does a little, these are what families say they needed most.
-              </p>
-              <ul className="grid list-none gap-x-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
-                {ess.map((e) => (
-                  <li key={e.kind.key}>
-                    <Link
-                      href={`/plan/${id}/s/${e.kind.section}#k-${e.kind.key}`}
-                      className="row-link"
-                    >
-                      {e.state === "done" ? (
-                        <CircleCheck
-                          aria-hidden="true"
-                          className="size-6 shrink-0 text-sage"
-                          strokeWidth={2.25}
-                        />
-                      ) : e.state === "skipped" ? (
-                        <CircleMinus
-                          aria-hidden="true"
-                          className="size-6 shrink-0 text-ink-soft"
-                          strokeWidth={2}
-                        />
-                      ) : e.state === "unsure" ? (
-                        <CircleHelp
-                          aria-hidden="true"
-                          className="size-6 shrink-0 text-amber"
-                          strokeWidth={2}
-                        />
-                      ) : (
-                        <Circle
-                          aria-hidden="true"
-                          className="size-6 shrink-0 text-line"
-                          strokeWidth={2}
-                        />
-                      )}
-                      <span className="min-w-0 flex-1">
-                        {e.kind.plural}
-                        {e.state === "done" ? (
-                          <span className="sr-only">, done</span>
-                        ) : e.state === "skipped" ? (
-                          <span className="block text-[1.0625rem] text-ink-soft">
-                            Doesn't apply
-                          </span>
-                        ) : e.state === "unsure" ? (
-                          <span className="block text-[1.0625rem] text-ink-soft">
-                            Not sure yet: to find out
-                          </span>
-                        ) : null}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <div className="grid items-start gap-6 md:grid-cols-2">
-              <section aria-labelledby="h-circle" className="card card-pad">
-                <h2 id="h-circle" className="mb-1 text-h3">
-                  {p.isPlanner ? "Your circle" : `${owner}'s circle`}
-                </h2>
-                <p className="note mb-3">
-                  The people who help now, and who receive what was chosen for them after a death.
-                </p>
-                <ul className="mb-4 list-none space-y-3 p-0">
-                  {members.map((m) => (
-                    <li key={m.id} className="flex items-center gap-3 font-sans">
-                      <Avatar name={m.name} />
-                      <span className="min-w-0 text-[1.125rem] leading-snug">
-                        <span className="block font-semibold">
-                          {m.name}
-                          {m.isYou ? " (you)" : ""}
-                        </span>
-                        <span className="block text-[1.0625rem] text-ink-soft">
-                          {ROLE_NAME[m.role]}
-                          {m.executor ? " and executor" : ""}
-                          {m.status === "invited"
-                            ? ", invited"
-                            : m.status === "waiting"
-                              ? ", waiting for a yes"
-                              : ""}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
-                  {p.isPlanner ? "Change your circle" : "See the circle"}
-                </Link>
-              </section>
-              <section aria-labelledby="h-more" className="card card-pad">
-                <h2 id="h-more" className="mb-2 text-h3">
-                  More
-                </h2>
-                <ul className="rows list-none p-0">
-                  <li>
-                    <Link href={`/plan/${id}/print`} className="row-link">
-                      <Printer aria-hidden="true" className="size-5 shrink-0 text-press" />
-                      Print it, or save a PDF
-                      <ChevronRight aria-hidden="true" className="chev size-5" />
-                    </Link>
-                  </li>
-                  <li>
-                    {/* A plain link: the browser saves the file, no page in between. */}
-                    <a href={`/plan/${id}/download`} className="row-link">
-                      <Download aria-hidden="true" className="size-5 shrink-0 text-press" />
-                      {p.isPlanner ? "Download everything" : "Download what you can see"}
-                    </a>
-                  </li>
-                  {p.isPlanner ? (
-                    <li>
-                      <Link href={`/plan/${id}/release`} className="row-link">
-                        <Send aria-hidden="true" className="size-5 shrink-0 text-press" />
-                        How your plan is passed on
-                        <ChevronRight aria-hidden="true" className="chev size-5" />
-                      </Link>
-                    </li>
-                  ) : null}
-                  {canWrite ? (
-                    <li>
-                      <Link href={`/plan/${id}/removed`} className="row-link">
-                        <Undo2 aria-hidden="true" className="size-5 shrink-0 text-press" />
-                        Removed in the last 30 days
-                        <ChevronRight aria-hidden="true" className="chev size-5" />
-                      </Link>
-                    </li>
-                  ) : null}
-                  {!p.isPlanner && p.state !== "death" && !waiting ? (
-                    <li>
-                      <Link href={`/plan/${id}/report`} className="row-link">
-                        <Bell aria-hidden="true" className="size-5 shrink-0 text-press" />
-                        Tell Afterword that {owner} has died or can no longer manage
-                        <ChevronRight aria-hidden="true" className="chev size-5" />
-                      </Link>
-                    </li>
-                  ) : null}
-                  {p.isPlanner && p.state !== "death" ? (
-                    <li>
-                      <Link href={`/plan/${id}/delete`} className="row-link text-oxblood">
-                        <Trash2 aria-hidden="true" className="size-5 shrink-0" />
-                        Delete this plan
-                        <ChevronRight aria-hidden="true" className="chev size-5" />
-                      </Link>
-                    </li>
-                  ) : null}
-                </ul>
-                <p className="note mt-3 border-t border-rule pt-3">
-                  Last changed on {dateWords(p.plan.updated_at)}.
-                </p>
-              </section>
-            </div>
-          </div>
-        ) : (
-          <div className="grid items-start gap-6 md:grid-cols-2">
-            <section aria-labelledby="h-circle" className="card card-pad">
-              <h2 id="h-circle" className="mb-1 text-h3">
-                {p.isPlanner ? "Your circle" : `${owner}'s circle`}
-              </h2>
-              <p className="note mb-3">
-                The people who help now, and who receive what was chosen for them after a death.
-              </p>
-              <ul className="mb-4 list-none space-y-3 p-0">
-                {members.map((m) => (
-                  <li key={m.id} className="flex items-center gap-3 font-sans">
-                    <Avatar name={m.name} />
-                    <span className="min-w-0 text-[1.125rem] leading-snug">
-                      <span className="block font-semibold">
-                        {m.name}
-                        {m.isYou ? " (you)" : ""}
-                      </span>
-                      <span className="block text-[1.0625rem] text-ink-soft">
-                        {ROLE_NAME[m.role]}
-                        {m.executor ? " and executor" : ""}
-                        {m.status === "invited"
-                          ? ", invited"
-                          : m.status === "waiting"
-                            ? ", waiting for a yes"
-                            : ""}
-                      </span>
+        {p.isPlanner ? <Essentials planId={id} ess={ess} /> : null}
+
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <section aria-labelledby="h-circle" className="card card-pad">
+            <h2 id="h-circle" className="mb-1 text-h3">
+              {p.isPlanner ? "Your circle" : `${owner}'s circle`}
+            </h2>
+            <p className="note mb-3">
+              The people who help now, and who receive what was chosen for them after a death.
+            </p>
+            <ul className="mb-4 list-none space-y-3 p-0">
+              {members.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 font-sans">
+                  <Avatar name={m.name} />
+                  <span className="min-w-0 text-[1.125rem] leading-snug">
+                    <span className="block font-semibold">
+                      {m.name}
+                      {m.isYou ? " (you)" : ""}
                     </span>
-                  </li>
-                ))}
-              </ul>
-              <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
-                {p.isPlanner ? "Change your circle" : "See the circle"}
-              </Link>
-            </section>
-            <section aria-labelledby="h-more" className="card card-pad">
-              <h2 id="h-more" className="mb-2 text-h3">
-                More
-              </h2>
-              <ul className="rows list-none p-0">
+                    <span className="block text-[1.0625rem] text-ink-soft">
+                      {ROLE_NAME[m.role]}
+                      {m.executor ? " and executor" : ""}
+                      {m.status === "invited"
+                        ? ", invited"
+                        : m.status === "waiting"
+                          ? ", waiting for a yes"
+                          : ""}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
+              {p.isPlanner ? "Change your circle" : "See the circle"}
+            </Link>
+          </section>
+          <section aria-labelledby="h-more" className="card card-pad">
+            <h2 id="h-more" className="mb-2 text-h3">
+              More
+            </h2>
+            <ul className="rows list-none p-0">
+              <li>
+                <Link href={`/plan/${id}/print`} className="row-link">
+                  <Printer aria-hidden="true" className="size-5 shrink-0 text-press" />
+                  Print it, or save a PDF
+                  <ChevronRight aria-hidden="true" className="chev size-5" />
+                </Link>
+              </li>
+              <li>
+                {/* A plain link: the browser saves the file, no page in between. */}
+                <a href={`/plan/${id}/download`} className="row-link">
+                  <Download aria-hidden="true" className="size-5 shrink-0 text-press" />
+                  {p.isPlanner ? "Download everything" : "Download what you can see"}
+                </a>
+              </li>
+              {p.isPlanner ? (
                 <li>
-                  <Link href={`/plan/${id}/print`} className="row-link">
-                    <Printer aria-hidden="true" className="size-5 shrink-0 text-press" />
-                    Print it, or save a PDF
+                  <Link href={`/plan/${id}/release`} className="row-link">
+                    <Send aria-hidden="true" className="size-5 shrink-0 text-press" />
+                    How your plan is passed on
                     <ChevronRight aria-hidden="true" className="chev size-5" />
                   </Link>
                 </li>
+              ) : null}
+              {canWrite ? (
                 <li>
-                  {/* A plain link: the browser saves the file, no page in between. */}
-                  <a href={`/plan/${id}/download`} className="row-link">
-                    <Download aria-hidden="true" className="size-5 shrink-0 text-press" />
-                    {p.isPlanner ? "Download everything" : "Download what you can see"}
-                  </a>
+                  <Link href={`/plan/${id}/removed`} className="row-link">
+                    <Undo2 aria-hidden="true" className="size-5 shrink-0 text-press" />
+                    Removed in the last 30 days
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
                 </li>
-                {p.isPlanner ? (
-                  <li>
-                    <Link href={`/plan/${id}/release`} className="row-link">
-                      <Send aria-hidden="true" className="size-5 shrink-0 text-press" />
-                      How your plan is passed on
-                      <ChevronRight aria-hidden="true" className="chev size-5" />
-                    </Link>
-                  </li>
-                ) : null}
-                {canWrite ? (
-                  <li>
-                    <Link href={`/plan/${id}/removed`} className="row-link">
-                      <Undo2 aria-hidden="true" className="size-5 shrink-0 text-press" />
-                      Removed in the last 30 days
-                      <ChevronRight aria-hidden="true" className="chev size-5" />
-                    </Link>
-                  </li>
-                ) : null}
-                {!p.isPlanner && p.state !== "death" && !waiting ? (
-                  <li>
-                    <Link href={`/plan/${id}/report`} className="row-link">
-                      <Bell aria-hidden="true" className="size-5 shrink-0 text-press" />
-                      Tell Afterword that {owner} has died or can no longer manage
-                      <ChevronRight aria-hidden="true" className="chev size-5" />
-                    </Link>
-                  </li>
-                ) : null}
-                {p.isPlanner && p.state !== "death" ? (
-                  <li>
-                    <Link href={`/plan/${id}/delete`} className="row-link text-oxblood">
-                      <Trash2 aria-hidden="true" className="size-5 shrink-0" />
-                      Delete this plan
-                      <ChevronRight aria-hidden="true" className="chev size-5" />
-                    </Link>
-                  </li>
-                ) : null}
-              </ul>
-              <p className="note mt-3 border-t border-rule pt-3">
-                Last changed on {dateWords(p.plan.updated_at)}.
-              </p>
-            </section>
-          </div>
-        )}
+              ) : null}
+              {!p.isPlanner && p.state !== "death" && !waiting ? (
+                <li>
+                  <Link href={`/plan/${id}/report`} className="row-link">
+                    <Bell aria-hidden="true" className="size-5 shrink-0 text-press" />
+                    Tell Afterword that {owner} has died or can no longer manage
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
+                </li>
+              ) : null}
+              {p.isPlanner && p.state !== "death" ? (
+                <li>
+                  <Link href={`/plan/${id}/delete`} className="row-link text-oxblood">
+                    <Trash2 aria-hidden="true" className="size-5 shrink-0" />
+                    Delete this plan
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
+                </li>
+              ) : null}
+            </ul>
+            <p className="note mt-3 border-t border-rule pt-3">
+              Last changed on {dateWords(p.plan.updated_at)}.
+            </p>
+          </section>
+        </div>
       </div>
     </Page>
+  );
+}
+
+/**
+ * The 25 essentials as a checklist, folded away until opened: the chapters above already count
+ * them, and on a phone the whole list was most of the page.
+ */
+function Essentials({ planId, ess }: { planId: string; ess: ReturnType<typeof essentials> }) {
+  const n = (state: string) => ess.filter((e) => e.state === state).length;
+  const parts = [
+    `${n("done")} in place`,
+    n("unsure") ? `${n("unsure")} not sure yet` : "",
+    n("skipped") ? `${n("skipped")} ${n("skipped") === 1 ? "doesn't" : "don't"} apply` : "",
+  ].filter(Boolean);
+  return (
+    <details className="group card card-pad">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-6 gap-y-3 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <h2 className="text-h2 mb-1">The essentials</h2>
+          <span className="note block">
+            If someone only does a little, these are what families say they needed most.{" "}
+            {parts.join(", ")}.
+          </span>
+        </span>
+        <span className="button button-secondary max-sm:w-full">
+          <span className="group-open:hidden">See all {ess.length}</span>
+          <span className="hidden group-open:inline">Hide the list</span>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-5 transition-transform group-open:rotate-180"
+            strokeWidth={2.5}
+          />
+        </span>
+      </summary>
+      <ul className="mt-4 grid list-none gap-x-6 border-t border-rule p-0 pt-2 sm:grid-cols-2 xl:grid-cols-3">
+        {ess.map((e) => (
+          <li key={e.kind.key}>
+            <Link href={`/plan/${planId}/s/${e.kind.section}#k-${e.kind.key}`} className="row-link">
+              {e.state === "done" ? (
+                <CircleCheck
+                  aria-hidden="true"
+                  className="size-6 shrink-0 text-sage"
+                  strokeWidth={2.25}
+                />
+              ) : e.state === "skipped" ? (
+                <CircleMinus
+                  aria-hidden="true"
+                  className="size-6 shrink-0 text-ink-soft"
+                  strokeWidth={2}
+                />
+              ) : e.state === "unsure" ? (
+                <CircleHelp
+                  aria-hidden="true"
+                  className="size-6 shrink-0 text-amber"
+                  strokeWidth={2}
+                />
+              ) : (
+                <Circle aria-hidden="true" className="size-6 shrink-0 text-line" strokeWidth={2} />
+              )}
+              <span className="min-w-0 flex-1">
+                {e.kind.plural}
+                {e.state === "done" ? (
+                  <span className="sr-only">, done</span>
+                ) : e.state === "skipped" ? (
+                  <span className="block text-[1.0625rem] text-ink-soft">Doesn't apply</span>
+                ) : e.state === "unsure" ? (
+                  <span className="block text-[1.0625rem] text-ink-soft">
+                    Not sure yet: to find out
+                  </span>
+                ) : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
