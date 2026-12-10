@@ -1296,13 +1296,22 @@ export const KINDS: readonly Kind[] = [
     caution: "Never write passwords here. Say where they are kept.",
     steps: [
       {
-        label: "1Password: set up emergency access with a family account",
+        label: "1Password: print your Emergency Kit and keep it with your will",
         url: "https://support.1password.com/emergency-kit/",
       },
       { label: "Bitwarden: emergency access", url: "https://bitwarden.com/help/emergency-access/" },
       {
-        label: "Apple Passwords and Legacy Contact",
-        url: "https://support.apple.com/en-us/102631",
+        label: "LastPass: emergency access",
+        url: "https://www.lastpass.com/features/emergency-access",
+      },
+      {
+        label: "Keeper: emergency access",
+        url: "https://docs.keeper.io/en/user-guides/emergency-access",
+      },
+      { label: "Proton Pass: emergency access", url: "https://proton.me/support/emergency-access" },
+      {
+        label: "Apple Passwords: share passwords with family",
+        url: "https://support.apple.com/guide/iphone/share-passwords-iphe6b2b7043/ios",
       },
     ],
     fields: [
@@ -1350,7 +1359,10 @@ export const KINDS: readonly Kind[] = [
         label: "Facebook: choose a legacy contact",
         url: "https://www.facebook.com/help/1568013990080948",
       },
-      { label: "Instagram: choose a legacy contact", url: "https://help.instagram.com/" },
+      {
+        label: "Instagram: choose a legacy contact",
+        url: "https://www.facebook.com/help/instagram/2936528529862624",
+      },
       { label: "Google: Inactive Account Manager", url: "https://myaccount.google.com/inactive" },
     ],
     fields: [

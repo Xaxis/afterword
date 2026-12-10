@@ -394,7 +394,7 @@ Cautions:
 
 Official steps:
 - `device`: "iPhone: add a Legacy Contact"; "Android and Google: set up Inactive Account Manager (choose 12 or 18 months, so a long hospital stay doesn't set it off)".
-- `password_manager`: "1Password: set up emergency access with a family account"; "Bitwarden: emergency access"; "Apple Passwords and Legacy Contact".
+- `password_manager`: "1Password: print your Emergency Kit and keep it with your will" (1Password has no emergency access); "Bitwarden: emergency access"; "LastPass: emergency access"; "Keeper: emergency access"; "Proton Pass: emergency access"; "Apple Passwords: share passwords with family" (Apple's Legacy Contact leaves out saved passwords). Corrected 2026-12-10 from `docs/research/08-legal-pathways.md`.
 - `online_account`: "Facebook: choose a legacy contact"; "Instagram: choose a legacy contact"; "Google: Inactive Account Manager".
 
 This section is where "never store secrets" is hardest, so it does the most pointing elsewhere.
