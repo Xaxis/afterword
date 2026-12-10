@@ -245,6 +245,28 @@
       "tests": []
     },
     {
+      "id": "api:POST /api/auth/recover/finish",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/recover/finish/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/recover/finish",
+      "area": "auth",
+      "tests": [
+        "apps/web/test/proxy.test.ts",
+        "apps/web/test/recovery.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /api/auth/recover/start",
+      "kind": "api",
+      "entry": "apps/web/src/app/api/auth/recover/start/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/recover/start",
+      "area": "auth",
+      "tests": [
+        "apps/web/test/proxy.test.ts",
+        "apps/web/test/recovery.test.ts"
+      ]
+    },
+    {
       "id": "api:POST /api/auth/signout",
       "kind": "api",
       "entry": "apps/web/src/app/api/auth/signout/route.ts",
@@ -439,6 +461,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/proxy.test.ts",
+        "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
@@ -483,6 +506,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
+        "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
@@ -508,6 +532,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
+        "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
@@ -706,6 +731,17 @@
       "reach": "http://localhost:$PORT/privacy",
       "area": "privacy",
       "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
+      "id": "page:/recover",
+      "kind": "page",
+      "entry": "apps/web/src/app/recover/page.tsx",
+      "reach": "http://localhost:$PORT/recover",
+      "area": "recover",
+      "tests": [
+        "apps/web/test/recovery.test.ts",
         "apps/web/test/proxy.test.ts"
       ]
     },

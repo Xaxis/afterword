@@ -1,4 +1,13 @@
-import { ALargeSmall, Archive, Bot, Fingerprint, LogOut, Mail, UserRound } from "lucide-react";
+import {
+  ALargeSmall,
+  Archive,
+  Bot,
+  Fingerprint,
+  LifeBuoy,
+  LogOut,
+  Mail,
+  UserRound,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -10,9 +19,11 @@ import { Submit } from "@/components/Submit";
 import { listConnections } from "@/server/auth/oauth";
 import { listPasskeys } from "@/server/auth/passkeys";
 import { browserName } from "@/server/auth/people";
+import { recoveryMadeAt } from "@/server/auth/recovery";
 import { listSessions } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { keeperPrice, money, planSummary } from "@/server/billing";
+import { env } from "@/server/env";
 import { listPlans } from "@/server/plan/access";
 import { ownKeyShown } from "@/server/plan/own-key";
 import { NUDGE_MONTHS, spanWords } from "@/server/plan/touch";
@@ -30,6 +41,7 @@ import {
   signOutOne,
   signOutOthers,
 } from "./actions";
+import { RecoverySheet } from "./RecoverySheet";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Settings" };
@@ -41,15 +53,17 @@ export default async function Settings({
 }) {
   const sp = await searchParams;
   const v = await requireViewer("/settings");
-  const [passkeys, sessions, connections, ownKey, plan, price, plans] = await Promise.all([
-    listPasskeys(v.user.id),
-    listSessions(v.user.id),
-    listConnections(v.user.id),
-    ownKeyShown(v.user.id),
-    planSummary(v.user.id),
-    keeperPrice(),
-    listPlans(v.user.id),
-  ]);
+  const [passkeys, sessions, connections, ownKey, plan, price, plans, sheetMade] =
+    await Promise.all([
+      listPasskeys(v.user.id),
+      listSessions(v.user.id),
+      listConnections(v.user.id),
+      ownKeyShown(v.user.id),
+      planSummary(v.user.id),
+      keeperPrice(),
+      listPlans(v.user.id),
+      recoveryMadeAt(v.user.id),
+    ]);
   const ownPlans = plans.filter((x) => x.role === "planner" && x.state === "none");
   const limit = (k: string) => plan?.limits[k]?.limit;
   // This device first, then the five seen most recently; the rest are summed up.
@@ -377,6 +391,28 @@ export default async function Settings({
             </Submit>
           </form>
         ) : null}
+      </section>
+
+      <section
+        id="recovery"
+        aria-labelledby="h-recovery"
+        className="card card-pad mb-6 scroll-mt-8"
+      >
+        <h2 id="h-recovery" className="text-h2 mb-4 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <LifeBuoy className="size-6" strokeWidth={1.75} />
+          </span>
+          If you lose your email
+        </h2>
+        {sp.sheet ? (
+          <p role="status" className="inset inset-ok mb-5 font-sans text-[1.1875rem]">
+            Your recovery sheet is made. Keep it with your will.
+          </p>
+        ) : null}
+        <RecoverySheet
+          made={sheetMade ? dateWords(sheetMade) : null}
+          origin={env().PUBLIC_ORIGIN}
+        />
       </section>
 
       <section id="assistant" aria-labelledby="h-assist" className="card card-pad mb-6 scroll-mt-8">

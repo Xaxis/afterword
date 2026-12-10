@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Your plans" };
 export default async function Plans({
   searchParams,
 }: {
-  searchParams: Promise<{ left?: string; stay?: string; deleted?: string }>;
+  searchParams: Promise<{ left?: string; stay?: string; deleted?: string; recovered?: string }>;
 }) {
   const sp = await searchParams;
   const viewer = await requireViewer("/plans");
@@ -25,13 +25,32 @@ export default async function Plans({
     listPlans(viewer.user.id),
     waitingInvitations(viewer.user.id),
   ]);
-  if (plans.length === 1 && invitations.length === 0 && !sp.left && !sp.stay && !sp.deleted)
+  if (
+    plans.length === 1 &&
+    invitations.length === 0 &&
+    !sp.left &&
+    !sp.stay &&
+    !sp.deleted &&
+    !sp.recovered
+  )
     redirect(`/plan/${plans[0]!.id}`);
   const own = plans.find((p) => p.role === "planner");
   const others = plans.filter((p) => p.role !== "planner");
 
   return (
     <Page>
+      {sp.recovered ? (
+        <div role="status" className="inset inset-ok mb-8 font-sans text-[1.1875rem]">
+          <p className="mb-3">
+            You're back in. Your account now uses {viewer.user.email}, and every other device was
+            signed out.
+          </p>
+          <p>
+            Your recovery sheet has been used, so it won't work again.{" "}
+            <Link href="/settings#recovery">Make a new one in Settings</Link>.
+          </p>
+        </div>
+      ) : null}
       {sp.left || sp.deleted ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
           {sp.deleted

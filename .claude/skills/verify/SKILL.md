@@ -23,7 +23,7 @@ Run from the repo root.
 |---|---|---|---|
 | typecheck | `pnpm typecheck` | types in both packages (core and web; web runs `next typegen` first) | passes, about 10s |
 | lint | `pnpm lint` | biome over apps, packages, tools, plus `tools/no-em-dash.mjs` | passes with 4 warnings (`!important` in globals.css), 2s |
-| test | `~/.claude/claude-core/bin/heavy pnpm test` | core's 64 unit tests; web's 103 integration tests on their own embedded Postgres, including `test/proxy.test.ts` (which routes get past the sign-in door) | passes, about 2m10s |
+| test | `~/.claude/claude-core/bin/heavy pnpm test` | core's 64 unit tests; web's 106 integration tests on their own embedded Postgres, including `test/proxy.test.ts` (which routes get past the sign-in door) | passes, about 2m10s |
 | build | `NEXT_DIST_DIR=.next-check ~/.claude/claude-core/bin/heavy pnpm build` | the production build | passes, about 2m25s (delete `apps/web/.next-check` after) |
 
 Known pre-existing failures: none. `pnpm -s typecheck` prints nothing even when it fails: read its

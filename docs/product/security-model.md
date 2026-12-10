@@ -222,6 +222,13 @@ again. Server actions and JSON posts must
 come from Afterword's origin. A strict content security policy with a fresh nonce means typed text,
 or text a model read, can never run.
 
+**Lost email** (research 03, section 4.2). A printed recovery sheet holds one single-use code,
+100 bits from 32 unconfusable characters, stored only as an HMAC with the code secret
+(`server/auth/recovery.ts`). Using it needs the new address proved with a mailed code in the same
+browser; it spends the code in the same transaction that moves the account, ends every session,
+and mails the old address and the trusted contacts of the person's plans (NIST: recovery "SHALL
+cause a notification"). Guesses are limited per network and overall.
+
 ## Never stored
 
 No field asks for a password, PIN, full Social Security, card or account number, or recovery phrase

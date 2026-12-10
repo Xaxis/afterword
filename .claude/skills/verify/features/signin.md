@@ -2,7 +2,7 @@
 
 A person signs in with a six-number code emailed to them, or a passkey, and manages their account.
 
-<!-- covers: page:/signin, api:POST /api/auth/code, api:POST /api/auth/verify, api:POST /api/auth/signout, api:POST /api/auth/passkey/*, page:/settings -->
+<!-- covers: page:/signin, api:POST /api/auth/code, api:POST /api/auth/verify, api:POST /api/auth/signout, api:POST /api/auth/passkey/*, page:/settings, page:/recover, api:POST /api/auth/recover/* -->
 
 ## Sub-features
 
@@ -14,6 +14,16 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
   "Set up this device"). A passkey added in a code sign-in from a new place waits before working,
   and the person is mailed.
 - signout: `POST /api/auth/signout`; Settings also signs out one device or everywhere else.
+- recovery sheet (`server/auth/recovery.ts`, migration 0013): Settings, "If you lose your email"
+  (`#recovery`), "Make my recovery sheet" (fresh sign-in) shows one 20-character code (32
+  unconfusable characters, 100 bits; only its HMAC is kept in `recovery_codes`) on a sheet that
+  covers the screen (portalled into the body) and prints alone (`.print-alone`). A new sheet
+  replaces the old code. `/recover` (linked from sign-in, "Use your recovery sheet"): the code
+  (any case, any spaces) and a new address (`POST /api/auth/recover/start`, refused if that
+  address has its own account), then the six numbers mailed there (`/finish`, bound to the asking
+  browser): the account and its memberships move to the new address, the code is spent, every
+  session ends, a new one starts, the old address and the trusted contacts of the person's plans
+  are mailed, and `/plans?recovered=1` says "You're back in".
 - settings: name, how pages look (size of the writing: Regular, Larger 112.5%, Largest 125%,
   kept in the `aw_text` cookie and set on the root, which scales everything since all sizes are
   rem; light/dark/device in `aw_pages`), devices (this one plus the 5 latest, then
@@ -42,7 +52,10 @@ Static: `test/billing.test.ts` drives billing against `test/fake-admission.ts` (
 lifting it, the planner's account deciding for a helper, billing stopping after a death, nobody
 stopped when Admission is down, nothing limited without a key). `test/signin.test.ts` drives the code routes: the right code signs in, and a stranger's
 15 guesses sent at once get at most 10 checks (each counted before it's checked), after which even
-the right code waits. The rest of the suite signs people in through `ensureUser`.
+the right code waits. `test/recovery.test.ts` drives the recovery routes (moved once and spent,
+the old address and trusted contacts told; a wrong code, someone else's address, a wrong mailed
+code and another browser refused; a new sheet stops the old). The rest of the suite signs people
+in through `ensureUser`.
 
 Runtime (from `apps/web`):
 
@@ -59,6 +72,7 @@ curl -s -b $J -o /dev/null -w '%{http_code}\n' localhost:$PORT/settings
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/notes-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/comfort-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/passkey-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/recovery-check.ts $PORT
 ```
 
 Proves it when: the code call answers `{"sent":true}`; verify answers 200 and sets the session
@@ -70,7 +84,11 @@ Admission in test mode; comfort-check prints
 `comfort check passed` (Largest makes the root 20px on every page with nothing scrolling sideways
 at 390px, then back to Regular); passkey-check prints `passkey check passed` (a virtual
 authenticator sets up "this device" in Settings, the passkey works at once, and with the cookies
-cleared the passkey alone signs back in, with no refused request on the way).
+cleared the passkey alone signs back in, with no refused request on the way); recovery-check
+prints `recovery check passed` (a throwaway planner makes a sheet in Settings, which covers the
+screen from the top; a never-signed-in browser follows "Use your recovery sheet", types the code in
+lower case and a new address, the mailed six numbers, and lands on "You're back in" with the plan,
+while the first browser is signed out; `.local/shots/recovery-*.png`; it erases its plan).
 
 ## Gotchas
 

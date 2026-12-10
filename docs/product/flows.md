@@ -602,3 +602,30 @@ left, and the newcomers' first stretch without money and property becomes 14 day
 Not built from section 5.4: holding every widening change for 7 days with notices (the pause covers
 the worrying case without making every honest change wait), sending the weekly note to a second
 trusted contact when the planner hasn't opened one in 8 weeks, and session signals.
+
+## 20. Lost email: the recovery sheet
+
+`apps/web/src/server/auth/recovery.ts` (research 03, section 4.2: "Lost email is the common
+case"). Settings, **"If you lose your email"**: "If you ever lose the email address you use here, a
+printed recovery sheet gets you back in with a new one. It has one code that works once. Keep it
+with your will." Primary **"Make my recovery sheet"** (a sign-in from the last 15 minutes). The
+sheet covers the screen and prints alone: "Recovery sheet. For Ruth Adler, made on December 10,
+2026." the code in four groups of five, the three steps ("Go to afterword.diy/recover. Type this
+code, and a new email address that's yours. Type the six numbers we email to that new address."),
+"Your plan stays just as it is. The code works once. Keep this sheet with your will. Anyone who
+has it can get into your Afterword account, so keep it somewhere safe. If you make a new sheet,
+this one stops working." with **"Print it"** and "I've printed it or written it down". The code is
+shown only then; afterwards Settings says when the sheet was made.
+
+The sign-in page ends "Can't get into your email any more? Use your recovery sheet." `/recover`,
+"Lost your email?": the code (any case, spaces ignored) and a new address, **"Continue"**; then
+"Check your new email" and the six numbers sent there, **"Move my account and sign in"**. The
+account moves to the new address, the code is spent, every other device is signed out, and she
+lands on her plans: "You're back in. Your account now uses ... Your recovery sheet has been used,
+so it won't work again. Make a new one in Settings." The old address gets "Your Afterword account
+moved to a new email address", and the trusted contacts of her plans get "Ruth used their
+recovery sheet ... If you weren't expecting that, check with Ruth."
+
+Not built from section 4.2: a code by text message (needs a text-message provider), helper-assisted
+recovery (a second vouch, a week's wait, 30 days of restricted use) and staff recovery with an ID
+check.

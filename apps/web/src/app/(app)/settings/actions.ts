@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revokeGrant } from "@/server/auth/oauth";
 import { removePasskey } from "@/server/auth/passkeys";
+import { groupRecoveryCode, makeRecoveryCode } from "@/server/auth/recovery";
 import { endSession, endSessionsExcept, listSessions } from "@/server/auth/sessions";
 import { setName } from "@/server/auth/users";
 import { requireViewer } from "@/server/auth/viewer";
@@ -15,6 +16,7 @@ import { openPlan } from "@/server/plan/access";
 import { removeOwnKey, setOwnKey } from "@/server/plan/own-key";
 import { isNextSignal, messageFor } from "@/server/plan/page";
 import { setNudge } from "@/server/plan/touch";
+import { dateWords } from "@/server/plan/words";
 
 const back = (note: string) => redirect(`/settings?${note}#${note.split("=")[0]}`);
 
@@ -150,4 +152,28 @@ export async function saveNudge(form: FormData): Promise<void> {
     redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#emails`);
   }
   back("emails=1");
+}
+
+export interface SheetState {
+  code?: string;
+  name?: string;
+  date?: string;
+  error?: string;
+}
+
+/**
+ * A new recovery sheet's code, shown once. It needs a sign-in from the last few minutes: whoever
+ * holds the sheet can get into the account.
+ */
+export async function makeSheet(_prev: SheetState, _form: FormData): Promise<SheetState> {
+  const v = await requireViewer("/settings");
+  if (!v.fresh) {
+    return { error: "To make a recovery sheet, sign in again first. It keeps your account safe." };
+  }
+  const code = await makeRecoveryCode(v.user.id);
+  return {
+    code: groupRecoveryCode(code),
+    name: v.user.name?.trim() || v.user.email,
+    date: dateWords(new Date()),
+  };
 }

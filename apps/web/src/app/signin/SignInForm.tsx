@@ -279,6 +279,9 @@ export function SignInForm({
           </button>
         </div>
       ) : null}
+      <p className="mt-10 font-sans text-[1.125rem]">
+        Can't get into your email any more? <a href="/recover">Use your recovery sheet</a>.
+      </p>
     </div>
   );
 }

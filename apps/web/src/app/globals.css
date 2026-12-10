@@ -782,6 +782,18 @@
   .no-print {
     display: none !important;
   }
+  /* The recovery sheet prints alone: everything else on the page is hidden while it's open. */
+  body:has(.print-alone) * {
+    visibility: hidden;
+  }
+  body:has(.print-alone) .print-alone,
+  body:has(.print-alone) .print-alone * {
+    visibility: visible;
+  }
+  body:has(.print-alone) .print-alone {
+    position: absolute;
+    inset: 0;
+  }
   a {
     color: inherit;
     text-decoration: none;
