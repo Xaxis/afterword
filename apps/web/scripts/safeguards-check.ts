@@ -105,9 +105,7 @@ async function as(who: keyof typeof cookies): Promise<Page> {
 try {
   const sarah = await as("sarah");
   await sarah.goto(`${base}/plan/${planId}`);
-  await sarah
-    .getByText("Every new helper waits a week to see Money and property.")
-    .waitFor();
+  await sarah.getByText("Every new helper waits a week to see Money and property.").waitFor();
   await sarah.goto(`${base}/plan/${planId}/s/money`);
   await sarah.getByText("what June has shared here stays hidden").waitFor();
   if (await sarah.getByText("Prairie State Bank").count()) throw new Error("Sarah sees the bank");
