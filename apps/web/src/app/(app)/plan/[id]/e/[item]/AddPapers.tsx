@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FilePicker } from "@/components/FilePicker";
 import { Problem } from "@/components/Problem";
 import { shrink } from "@/components/shrink";
 import { sendEntryFile, sendEntryFilesForm } from "./file-actions";
@@ -14,6 +15,8 @@ export function AddPapers({ planId, itemId }: { planId: string; itemId: string }
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Once something is chosen, keeping it is the one thing left to do.
+  const [ready, setReady] = useState(false);
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -51,24 +54,26 @@ export function AddPapers({ planId, itemId }: { planId: string; itemId: string }
       <input type="hidden" name="item" value={itemId} />
       {problem ? <Problem items={[{ message: problem }]} /> : null}
       <div className="mb-6">
-        <label htmlFor="f-papers" className="label">
+        <span id="f-papers-label" className="label">
           Add a photo or a PDF
-        </label>
+        </span>
         <span id="f-papers-hint" className="hint">
           On a phone this lets you take a photo. A photo of the first page is often enough. Please
           don't add anything that shows a password or a full card or account number.
         </span>
-        <input
+        <FilePicker
           id="f-papers"
           name="files"
-          type="file"
-          multiple
-          accept="image/*,application/pdf"
-          className="file-input"
-          aria-describedby="f-papers-hint"
+          labelId="f-papers-label"
+          hintId="f-papers-hint"
+          onChosen={(names) => setReady(names.length > 0)}
         />
       </div>
-      <button type="submit" className="button button-secondary" disabled={!!busy}>
+      <button
+        type="submit"
+        className={ready ? "button button-phone-block" : "button button-secondary"}
+        disabled={!!busy}
+      >
         {busy ?? "Keep it with this entry"}
       </button>
     </form>

@@ -105,7 +105,8 @@ checking" on Margaret's contents page, "It's right" marking it checked, and the 
 export-check prints `export check passed` (the browser saves "Margaret's plan, <date>.zip",
 Python's zipfile reads it whole, and plan.html opens offline from the disk); delete-check prints
 `delete check passed` (a throwaway planner deletes their plan; its address
-then answers 404); files-check prints `files check passed` (at both widths a photo is shrunk to 2000px, kept, shown,
+then answers 404); files-check prints `files check passed` (at both widths the picker says "Nothing chosen yet.",
+then "Chosen: ..." (`.local/shots/files-chosen-*.png`), and is empty again after; a photo is shrunk to 2000px, kept, shown,
 saved as an attachment, removed and brought back; Tom gets 404 for the entry and its file);
 the screenshots of contents, a chapter and an entry read well at 390 and 1280 wide.
 

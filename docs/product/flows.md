@@ -120,7 +120,10 @@ the front of a policy, the deed (`apps/web/src/server/plan/entry-files.ts`).
 1. Empty, it says "Nothing is kept with this yet. A photo or scan of the real thing helps your
    family find it and trust it." Field "Add a photo or a PDF", hint "On a phone this lets you take a
    photo. A photo of the first page is often enough. Please don't add anything that shows a
-   password or a full card or account number." Secondary: **"Keep it with this entry"**.
+   password or a full card or account number." Under it our own button, **"Take a photo or choose
+   a file"** (never the browser's "Choose Files"), and "Nothing chosen yet." or "Chosen:
+   statement.jpg"; once something is chosen the button reads "Choose again" and **"Keep it with
+   this entry"** becomes the primary button. The notes page uses the same picker.
 2. Photos shrink on the device (2000px on the longest side) and go one at a time ("Keeping 2 of
    3…"); PDFs go as they are. Then "Kept." or "Kept, all of them."
 3. Each file: the photo itself (a PDF shows only its name), its name, "Photo, 240 KB, added December

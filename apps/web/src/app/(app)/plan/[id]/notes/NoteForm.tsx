@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { FilePicker } from "@/components/FilePicker";
 import { Problem } from "@/components/Problem";
 import { shrink } from "@/components/shrink";
 import { beginNote, endNote, sendNoteFile, sendNoteForm } from "./actions";
@@ -15,7 +16,6 @@ export function NoteForm({ planId }: { planId: string }) {
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<string[]>([]);
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,28 +60,13 @@ export function NoteForm({ planId }: { planId: string }) {
       {problem ? <Problem items={[{ message: problem }]} /> : null}
       <input type="hidden" name="plan" value={planId} />
       <div className="mb-8">
-        <label htmlFor="f-files" className="label">
+        <span id="f-files-label" className="label">
           A photo of your notes, or a document
-        </label>
+        </span>
         <span id="f-files-hint" className="hint">
           On a phone this lets you take a photo. You can choose up to 10 photos, or a PDF.
         </span>
-        <input
-          id="f-files"
-          name="files"
-          type="file"
-          multiple
-          accept="image/*,application/pdf"
-          aria-describedby="f-files-hint"
-          className="file-input"
-          onChange={(e) => setChosen(Array.from(e.currentTarget.files ?? [], (f) => f.name))}
-        />
-        {chosen.length ? (
-          <p className="note mt-2">
-            {chosen.length === 1 ? "Chosen: " : `${chosen.length} chosen: `}
-            {chosen.join(", ")}
-          </p>
-        ) : null}
+        <FilePicker id="f-files" name="files" labelId="f-files-label" hintId="f-files-hint" />
       </div>
       <div className="mb-8">
         <label htmlFor="f-text" className="label">

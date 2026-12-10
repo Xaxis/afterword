@@ -76,9 +76,16 @@ try {
     const page = await as(margaret, width);
     await page.goto(entry);
     await page.getByRole("heading", { name: "Papers and photos" }).waitFor();
+    await page.getByText("Nothing chosen yet.").waitFor();
     await page.getByLabel("Add a photo or a PDF").setInputFiles(photo);
+    await page.getByText(/^Chosen: /).waitFor();
+    await page
+      .locator("#papers")
+      .screenshot({ path: `${out}/files-chosen-${label}.png`, caret: "initial" });
     await page.getByRole("button", { name: "Keep it with this entry" }).click();
     await page.getByText("Kept.").waitFor({ timeout: 20_000 });
+    // Kept, the picker is empty again.
+    await page.getByText("Nothing chosen yet.").waitFor();
     const img = page.locator("img.entry-thumb").last();
     await img.waitFor();
     await page.waitForFunction(() => {

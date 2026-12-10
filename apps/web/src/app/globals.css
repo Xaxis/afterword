@@ -714,28 +714,6 @@
   }
 
   /* The file picker: its button looks like our secondary button, its words stay readable. */
-  .file-input {
-    display: block;
-    width: 100%;
-    font: 400 1.125rem / 1.5 var(--font-sans);
-    color: var(--ink-soft);
-  }
-  .file-input::file-selector-button {
-    min-height: 3.25rem;
-    margin-right: 1rem;
-    padding: 0 1.25rem;
-    font: 700 1.125rem / 1 var(--font-sans);
-    color: var(--ink);
-    background: var(--card);
-    border: 2px solid var(--line);
-    border-radius: 0.75rem;
-    cursor: pointer;
-  }
-  .file-input:focus-visible {
-    outline: 3px solid var(--blue-black);
-    outline-offset: 3px;
-  }
-
   /* A paper or photo kept with an entry: big enough to recognise, never the whole page. */
   .entry-photo {
     display: block;
