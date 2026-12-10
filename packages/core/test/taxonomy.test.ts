@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { cleanValue, cleanValues } from "../src/fields";
 import { essentials, progress, progressWords, sections } from "../src/progress";
 import { findSecrets, neverKept } from "../src/sensitive";
-import { addWords, answersFor, entryTitle, KINDS, kindOf, SECTIONS } from "../src/taxonomy";
+import {
+  addWords,
+  answersFor,
+  entryTitle,
+  forOthers,
+  KINDS,
+  kindOf,
+  SECTIONS,
+  sectionIntro,
+} from "../src/taxonomy";
 
 describe("the taxonomy", () => {
   it("gives every kind a known section, a unique key and its naming field", () => {
@@ -28,6 +37,30 @@ describe("the taxonomy", () => {
       expect(k.kept, k.key).toMatch(/^[A-Z].{15,120}\.$/);
       expect(k.kept, k.key).not.toMatch(/!|\u2014/);
     }
+  });
+  it('introduces every chapter to someone else in their words, never "you"', () => {
+    // Swapping "you" for a name word by word gave "the words June'd like said".
+    for (const sec of SECTIONS) {
+      const of = sectionIntro(sec, "June");
+      expect(of, sec.key).not.toMatch(/\byou(r|rs|'d|'re|'ve|rself)?\b/i);
+      expect(of, sec.key).not.toContain("{name}");
+      expect(sectionIntro(sec), sec.key).toBe(sec.intro);
+    }
+    expect(sectionIntro(SECTIONS.find((x) => x.key === "farewell")!, "June")).toBe(
+      "The service, burial or cremation, and the words June would like said.",
+    );
+  });
+  it("names every kind and its add words to someone else in the third person", () => {
+    for (const k of KINDS) {
+      // "Add another" shows only for kinds that take several entries.
+      for (const text of [k.label, k.plural, addWords(k), ...(k.many ? [addWords(k, true)] : [])]) {
+        const of = forOthers(text, "June");
+        expect(of, `${k.key}: ${text}`).not.toMatch(/\b(me|my|I|I've|you|your|you've)\b/i);
+      }
+    }
+    expect(forOthers("People who depend on me", "June")).toBe("People who depend on June");
+    expect(forOthers("Add how your taxes are done", "June")).toBe("Add how June's taxes are done");
+    expect(forOthers("What I've learned", "June")).toBe("What June has learned");
   });
   it("offers only the ways of not answering that make sense", () => {
     // Everyone has a name: "This doesn't apply to me" there reads as a template.

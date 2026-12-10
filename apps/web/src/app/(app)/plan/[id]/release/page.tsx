@@ -31,7 +31,9 @@ export default async function ReleasePage({
   const sp = await searchParams;
   const here = `/plan/${id}/release`;
   const { p, viewer } = await pagePlan(id, here);
-  if (!p.isPlanner) redirect(`/plan/${id}/report`);
+  // Only the planner chooses how the plan is passed on. Anyone else who opens this goes back to
+  // the contents, never to the page for reporting a death.
+  if (!p.isPlanner) redirect(`/plan/${id}`);
   const [shares, members] = await Promise.all([preview(p), listMembers(p)]);
   const askable = members.filter((m) => !m.isYou && m.status === "joined");
   const reporters = shares.people;

@@ -1,9 +1,11 @@
+import { forOthers } from "@afterword/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { EntryForm } from "@/components/EntryForm";
 import { Page } from "@/components/Page";
 import { ChapterIcon } from "@/components/ui";
+import { firstName } from "@/server/plan/access";
 import { getItem } from "@/server/plan/items";
 import { orNotFound, pagePlan } from "@/server/plan/page";
 
@@ -22,7 +24,7 @@ export default async function Edit({ params }: { params: Promise<{ id: string; i
         <ChapterIcon section={item.kind.section} large />
         <div className="min-w-0">
           <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-            {item.kind.label}
+            {p.isPlanner ? item.kind.label : forOthers(item.kind.label, firstName(p.name))}
           </p>
           <h1 className="text-h1 [overflow-wrap:anywhere]">Change {item.title}</h1>
         </div>

@@ -33,13 +33,13 @@ async function post(path: string, body: unknown) {
 export function SignInForm({
   next,
   again,
-  start = false,
+  start,
   email: known,
 }: {
   next: string;
   again: boolean;
-  /** Arriving from "Start your plan": nothing yet to sign back into. */
-  start?: boolean;
+  /** Arriving from "Start your plan" or an invitation: likely nothing yet to sign back into. */
+  start?: "plan" | "invited";
   email: string;
 }) {
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -238,7 +238,13 @@ export function SignInForm({
   return (
     <div>
       <h1 ref={headingRef} tabIndex={-1} className="text-h1 mb-4 outline-none">
-        {again ? "Confirm it's you" : start ? "Start your plan" : "Sign in to Afterword"}
+        {again
+          ? "Confirm it's you"
+          : start === "plan"
+            ? "Start your plan"
+            : start === "invited"
+              ? "Accept the invitation"
+              : "Sign in to Afterword"}
       </h1>
       <p className="text-lead mb-8 font-serif">
         {again
@@ -290,7 +296,9 @@ export function SignInForm({
       ) : null}
       {start ? (
         <p className="mt-10 font-sans text-[1.125rem]">
-          Already started one? This signs you back in too.
+          {start === "plan"
+            ? "Already started one? This signs you back in too."
+            : "Already have an account? This signs you in too."}
         </p>
       ) : (
         <p className="mt-10 font-sans text-[1.125rem]">

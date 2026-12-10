@@ -1,4 +1,4 @@
-import { describeSharing, pathwayOf, SECTIONS } from "@afterword/core";
+import { describeSharing, forOthers, pathwayOf, SECTIONS } from "@afterword/core";
 import {
   Check,
   CircleCheck,
@@ -136,7 +136,7 @@ export default async function Entry({
         <ChapterIcon section={section.key} large />
         <div className="min-w-0">
           <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-            {item.kind.label}
+            {p.isPlanner ? item.kind.label : forOthers(item.kind.label, firstName(p.name))}
           </p>
           <h1 className="text-h1 [overflow-wrap:anywhere]">{item.title}</h1>
         </div>

@@ -81,6 +81,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    first such read (2026-12-10) found her asked her name twice, "This doesn't apply to me" under
    her own name, a second press on a slow phone answering the same question twice, "Question 1
    of 25", a sign-in page for someone who came to start, and a dozen smaller pauses; all fixed.
+   `scripts/circle-visit.ts` does the same for the people she invites, from the email on. Its
+   first read found a son sent to the form for reporting her death when he opened "how it's
+   passed on", her own questions shown to her daughter as if they were the daughter's ("This
+   doesn't apply to me"), "the words June'd like said", and an email warning "we'll never ask for
+   a sign-in code" just before asking them to type one; all fixed.
 3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Built: "Make it
    count" on every entry that needs signing, filing or a company's form, its steps tracked, and
    the next step of each on the front page; the plan's state, and that state's own rule on the

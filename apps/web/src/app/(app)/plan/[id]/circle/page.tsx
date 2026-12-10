@@ -17,7 +17,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Circle" };
 
 const NOTES: Record<string, string> = {
-  invited: "Invitation sent. They'll get an email with a link.",
+  invited:
+    "Invitation sent. They'll get an email with a link. It helps to tell them it's coming, so they know it's really from you.",
   approved: "Done. They've been sent an invitation.",
   declined: "Done. They won't be invited.",
   removed: "Done. They can no longer open the plan.",
@@ -83,7 +84,9 @@ export default async function Circle({
       {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
       {note ? (
         <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
-          {NOTES[note]}
+          {note === "invited" && !p.isPlanner
+            ? `Thank you. ${owner} will be asked first, and nobody is invited until ${owner} says yes.`
+            : NOTES[note]}
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">{p.isPlanner ? "Your circle" : `${owner}'s circle`}</h1>
@@ -163,7 +166,10 @@ export default async function Circle({
                   </span>
                 </div>
                 {m.relationship ? (
-                  <p className="font-sans text-[1.125rem]">{m.relationship}</p>
+                  <p className="font-sans text-[1.125rem]">
+                    {/* "my daughter" is the planner's word: to anyone else it's "June's daughter". */}
+                    {p.isPlanner ? m.relationship : m.relationship.replace(/^my\b/i, `${owner}'s`)}
+                  </p>
                 ) : null}
                 {m.email ? (
                   <p className="font-sans text-[1.125rem] text-ink-soft">
@@ -203,7 +209,7 @@ export default async function Circle({
         <p className="mb-12">
           <Link href={`/plan/${id}/circle/invite`} className="button">
             <UserPlus aria-hidden="true" className="size-5" strokeWidth={2.25} />
-            Invite someone
+            {p.isPlanner ? "Invite someone" : `Suggest someone to ${owner}`}
           </Link>
         </p>
       ) : null}

@@ -68,8 +68,15 @@ export interface Section {
   key: SectionKey;
   /** As the contents page lists it. */
   title: string;
-  /** One sentence under the title. */
+  /** One sentence under the title, to the planner. */
   intro: string;
+  /** The same sentence to anyone else, with {name} for the planner's first name. */
+  introOf: string;
+}
+
+/** A chapter's sentence for whoever reads it: the planner ("you"), or someone else ("June"). */
+export function sectionIntro(s: Section, owner?: string): string {
+  return owner ? s.introOf.replaceAll("{name}", owner) : s.intro;
 }
 
 export const SECTIONS: readonly Section[] = [
@@ -78,47 +85,59 @@ export const SECTIONS: readonly Section[] = [
     title: "About me",
     intro:
       "The basics your family will be asked for, and where your important cards and papers are kept.",
+    introOf:
+      "The basics {name}'s family will be asked for, and where {name}'s important cards and papers are kept.",
   },
   {
     key: "people",
     title: "My people",
     intro: "Who should be told, who helps you, and who depends on you, pets included.",
+    introOf: "Who should be told, who helps {name}, and who depends on {name}, pets included.",
   },
   {
     key: "health",
     title: "Health and care",
     intro: "Your doctors, medicines and the care you would want if you couldn't say so yourself.",
+    introOf:
+      "{name}'s doctors, medicines and the care {name} would want if {name} couldn't say so.",
   },
   {
     key: "papers",
     title: "Legal papers",
     intro:
       "Your will and the other documents that speak for you, and where the signed originals are.",
+    introOf:
+      "{name}'s will and the other documents that speak for {name}, and where the signed originals are.",
   },
   {
     key: "money",
     title: "Money and property",
     intro: "Accounts, insurance, property and debts, so nothing is missed or lost.",
+    introOf: "Accounts, insurance, property and debts, so nothing is missed or lost.",
   },
   {
     key: "home",
     title: "Home and everyday",
     intro: "Keys, bills, services and the small things only you know about the house.",
+    introOf: "Keys, bills, services and the small things only {name} knows about the house.",
   },
   {
     key: "online",
     title: "Phone, computer and online",
     intro: "How to get into your devices and accounts, and what should happen to them.",
+    introOf: "How to get into {name}'s devices and accounts, and what should happen to them.",
   },
   {
     key: "farewell",
     title: "Farewell wishes",
     intro: "The service, burial or cremation, and the words you'd like said.",
+    introOf: "The service, burial or cremation, and the words {name} would like said.",
   },
   {
     key: "keepsakes",
     title: "Letters and keepsakes",
     intro: "Messages to the people you love, your stories, recipes, and who gets what.",
+    introOf: "Messages to the people {name} loves, {name}'s stories, recipes, and who gets what.",
   },
 ];
 
@@ -149,6 +168,21 @@ const WHERE: Field = {
 };
 
 const k = (kind: Kind): Kind => kind;
+
+/**
+ * A kind's name or add words ("People who depend on me", "Add your will") as anyone but the
+ * planner reads them ("People who depend on June", "Add June's will"). Only for these short
+ * names, whose every case a test checks; sentences need their own words (`introOf`).
+ */
+export function forOthers(text: string, owner: string): string {
+  const of = `${owner}'s`;
+  return text
+    .replace(/\bWhat I've learned\b/g, `What ${owner} has learned`)
+    .replace(/\bwhat you've learned\b/g, `what ${owner} has learned`)
+    .replace(/\b(depends?) on (me|you)\b/g, `$1 on ${owner}`)
+    .replace(/\b[Mm]y\b/g, of)
+    .replace(/\b[Yy]our\b/g, of);
+}
 
 /** How a question may be answered without an entry: both ways, unless the kind says fewer. */
 export function answersFor(kind: Kind): readonly SkipAnswer[] {

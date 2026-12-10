@@ -234,19 +234,35 @@ role, relationship and what the role means, and a box, "What each person can do"
 **Inviting (planner).** Without a fresh sign-in, the page first asks her to "Confirm it's me". "Invite
 someone" opens `/plan/[id]/circle/invite`, "Who would you like to invite?": "Their name", "Their email
 address", "Who they are to you" (optional), "What they'll do" (Helper or Trusted contact, each
-explained), "They are my executor". Primary: **"Send the invitation"**, then "Invitation sent."
+explained, in the words the circle page uses), "They are my executor". Primary: **"Send the
+invitation"**, then "Invitation sent. They'll get an email with a link. It helps to tell them it's
+coming, so they know it's really from you."
 
-**Accepting.** The email ("Margaret asked you to join Margaret's plan on Afterword") has "See the
-invitation". The link works for 14 days, once, and only for the address it was sent to, so a
+**Accepting.** The email ("Margaret asked you to join Margaret's plan on Afterword"), headed as the
+page it opens ("Margaret has asked you to help with Margaret's plan", or "to be a trusted contact
+for"), says what the role means to them (`roleForInvitee`, the same words on the page) and has
+"See the invitation". The link works for 14 days, once, and only for the address it was sent to, so a
 forwarded link opens nothing. `/invite/[token]` explains the role, then: "Continue with sarah@..."
-(signs her in, or makes her account); primary **"Accept and open the plan"** once signed in as that
+(to `/signin`, headed "Accept the invitation", her address filled in, no device sign-in or
+recovery sheet offered: she has neither yet); primary **"Accept and open the plan"** once signed in as that
 address; "Sign out" if signed in as someone else. Expired: "This invitation has run out." Used or
 taken back: "This invitation can't be used". Invitations also wait on `/plans` with "Accept". Either
-way she lands on the contents page: "Welcome. You're in Margaret's circle now, as a helper. Below is
-what Margaret has shared with you so far; it grows as they add to it." When a helper joins,
+way she lands on the contents page, the welcome first and said once: "Welcome. You're in Margaret's
+circle now, as a helper.", with "Every new helper waits a week to see Money and property. You'll see
+what Margaret has shared there from ..." for a helper, and "There's nothing you need to do now. If
+Margaret dies or can no longer manage, you'll be one of the people who confirm it, and then you'll
+see what Margaret chose for you." for a trusted contact.
+
+**Reading someone else's plan.** Everything is said to the reader: chapter introductions in their
+own words (`introOf`: "the words Margaret would like said"), kind names in the third person
+(`forOthers`: "People who depend on Margaret", "Add Margaret's will"), "This doesn't apply to
+Margaret" and "Not sure yet" for a helper, "Margaret's daughter" for the planner's "my daughter",
+and no "why it matters" line, which speaks to the planner. A trusted contact sees no progress pills,
+and "Previous chapter" and "Next chapter" move only between the chapters with something for them.
+`/plan/[id]/release` sends anyone but the planner back to the contents. When a helper joins,
 everyone already in the circle is emailed, so a new face is never a secret.
 
-**A helper invites.** "Margaret will be asked first. Nobody is invited until Margaret says yes."
+**A helper invites.** The button reads "Suggest someone to Margaret". "Margaret will be asked first. Nobody is invited until Margaret says yes."
 Primary: "Ask for a yes". The planner is emailed and sees "Waiting for your yes" with "Yes, invite
 Ruth" and "No".
 

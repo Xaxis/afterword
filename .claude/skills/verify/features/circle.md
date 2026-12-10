@@ -49,6 +49,11 @@ The planner invites the people who help now and receive later; only the planner 
 
 - Contents page -> "Change your circle" (planner) or "See the circle" (`/plan/<id>/circle`); while
   the planner is alone in the circle the button is "Invite someone" (`/plan/<id>/circle/invite`)
+- `scripts/circle-visit.ts $PORT` walks the circle's first visit on a phone: the planner invites a
+  helper and a trusted contact through the pages, and each opens the email, signs up from it,
+  accepts and looks around; every email and screen is shot in order into `.local/shots/circle/`.
+  Read them as the invited would: the welcome says what their role asks of them, and nothing
+  speaks to them as if they were the planner.
   -> the invite form (`/plan/<id>/circle/invite`); each person's page from the list.
 - The link in the invitation mail.
 

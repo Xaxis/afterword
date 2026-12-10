@@ -91,6 +91,26 @@ export default async function Contents({
   const paused = p.role === "helper" ? null : pausedUntil(p);
   const notices = (
     <>
+      {sp.joined && !p.isPlanner ? (
+        <div role="status" className="inset inset-ok mb-6 space-y-3 font-sans text-[1.1875rem]">
+          <p>
+            Welcome. You're in {owner}'s circle now, as a {ROLE_NAME[p.role].toLowerCase()}
+            {p.member.executor ? " and executor" : ""}.
+          </p>
+          {p.role === "trusted" ? (
+            <p>
+              There's nothing you need to do now. If {owner} dies or can no longer manage, you'll be
+              one of the people who confirm it, and then you'll see what {owner} chose for you.
+            </p>
+          ) : null}
+          {p.settlingUntil ? (
+            <p>
+              Every new helper waits a week to see Money and property. You'll see what {owner} has
+              shared there from {dateWords(p.settlingUntil)}.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {paused ? (
         <p role="status" className="inset mb-6 font-sans text-[1.1875rem]">
           {p.isPlanner
@@ -98,11 +118,10 @@ export default async function Contents({
             : `Until ${dateWords(paused)}, changes that would give anyone more of ${owner}'s plan are paused.`}
         </p>
       ) : null}
-      {p.settlingUntil ? (
+      {p.settlingUntil && !(sp.joined && !p.isPlanner) ? (
         <p role="status" className="inset mb-6 font-sans text-[1.1875rem]">
-          For your first week as a helper, Money and property stays hidden. You'll see what {owner}{" "}
-          has shared there from {dateWords(p.settlingUntil)}. It's one of the ways Afterword keeps{" "}
-          {owner} safe.
+          Every new helper waits a week to see Money and property. You'll see what {owner} has
+          shared there from {dateWords(p.settlingUntil)}.
         </p>
       ) : null}
       {p.stopped ? (
@@ -116,8 +135,7 @@ export default async function Contents({
         <div role="status" className="inset inset-press mb-6">
           <p className="mb-3 font-sans text-[1.1875rem]">
             {waiting.reporter.name === "you" ? "You" : waiting.reporter.name} told Afterword that{" "}
-            {owner}{" "}
-            {waiting.kind === "death" ? "has died" : "can no longer manage their own affairs"}.
+            {owner} {waiting.kind === "death" ? "has died" : "can no longer manage"}.
           </p>
           <Link href={`/plan/${id}/report`} className="button button-secondary">
             {waiting.confirmer || waiting.reporter.name === "you"
@@ -127,13 +145,6 @@ export default async function Contents({
                 : "See it, or say it's a mistake"}
           </Link>
         </div>
-      ) : null}
-      {sp.joined && !p.isPlanner ? (
-        <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
-          Welcome. You're in {owner}'s circle now, as a {ROLE_NAME[p.role].toLowerCase()}
-          {p.member.executor ? " and executor" : ""}. Below is what {owner} has shared with you so
-          far; it grows as they add to it.
-        </p>
       ) : null}
       {sp.rest && p.isPlanner ? (
         <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
@@ -167,7 +178,7 @@ export default async function Contents({
     p.state === "death" && !p.isPlanner
       ? `${owner} wrote these down for the people close to them, and chose these for you. Take your time: nothing in it will change.`
       : p.state === "incapacity" && !p.isPlanner
-        ? `${owner} chose to open these to you while they can't manage their own affairs. When ${owner} signs in again, they become private again.`
+        ? `${owner} chose to open these to you while ${owner} can't manage. When ${owner} signs in again, these become private again.`
         : p.role === "helper"
           ? `This is what ${owner} has shared with you so far. Add what you know: ${owner} decides who sees it.`
           : !p.isPlanner
@@ -315,9 +326,7 @@ export default async function Contents({
                           {r.title}
                         </p>
                         <p className="note mt-1 max-sm:hidden">
-                          {p.isPlanner
-                            ? r.intro
-                            : r.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
+                          {p.isPlanner ? r.intro : r.introOf.replaceAll("{name}", owner)}
                         </p>
                         {p.isPlanner && r.essentialsOf > 0 ? (
                           <div className="mt-4 hidden sm:block">

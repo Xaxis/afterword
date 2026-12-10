@@ -36,7 +36,7 @@ import {
   touchPlan,
 } from "./access";
 import { requireNotPaused } from "./safeguards";
-import { dateWords } from "./words";
+import { dateWords, roleForInvitee } from "./words";
 
 const INVITE_DAYS = 14;
 
@@ -98,11 +98,6 @@ function requireFresh(fresh: boolean): void {
   }
 }
 
-const ROLE_WORDS = {
-  helper: "one of their helpers",
-  trusted: "one of their trusted contacts",
-} as const;
-
 function inviteLetter(
   p: OpenPlan,
   m: { email: string; role: "helper" | "trusted"; executor: boolean },
@@ -110,17 +105,21 @@ function inviteLetter(
   fromName: string,
 ) {
   const planner = firstName(p.name);
-  const what =
-    m.role === "helper"
-      ? `As a helper you can see and add to what ${planner} shares with helpers, so you can help put the plan together. ${planner} decides what you see and who receives what.`
-      : `As a trusted contact you won't see the plan now unless ${planner} shares something with everyone. If ${planner} dies or can no longer manage, you'll be one of the people who confirm it, and then you'll receive what ${planner} chose for you.`;
+  const what = roleForInvitee(m.role, planner);
   return letter({
     to: m.email,
     subject: `${fromName} asked you to join ${planTitle(p.name)} on Afterword`,
-    heading: `${fromName} has asked you to be ${ROLE_WORDS[m.role]}${m.executor ? ", and their executor" : ""}`,
+    // The same words as the page it opens.
+    heading:
+      m.role === "helper"
+        ? `${fromName} has asked you to help with ${planTitle(p.name)}`
+        : `${fromName} has asked you to be a trusted contact for ${planTitle(p.name)}`,
     body: [
       `Afterword is where ${planner} is gathering what their family will need one day: wishes, documents, accounts and letters.`,
       what,
+      ...(m.executor
+        ? [`${planner} has also named you as executor: the person who will settle things.`]
+        : []),
       `The link below works for ${INVITE_DAYS} days, and only when you sign in with this email address (${m.email}).`,
     ],
     action: { label: "See the invitation", url: `${env().PUBLIC_ORIGIN}/invite/${token}` },

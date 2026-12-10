@@ -14,7 +14,8 @@ and after a wait the planner can stop with one press, each part goes to the peop
   needs an obituary link or the funeral home's name (`evidence_sealed`, migration 0006; never a
   death certificate, which often shows the SSN). Someone the planner stopped can't report again
   for 30 days.
-- wait: 3, 7, 14 or 30 days (7 by default, set by the planner on `/plan/<id>/release`, with a
+- wait: 3, 7, 14 or 30 days (7 by default, set by the planner on `/plan/<id>/release`, which sends
+  anyone else back to the contents, never to the report form; with a
   preview of who receives what). The planner is mailed on days 0, 2, 4 and 6 with a
   `/here/<token>` link.
 - here (`/here/[token]`): "I'm here" stops the report without signing in (a press, because mail

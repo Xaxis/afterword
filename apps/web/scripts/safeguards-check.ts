@@ -106,7 +106,7 @@ try {
   const sarah = await as("sarah");
   await sarah.goto(`${base}/plan/${planId}`);
   await sarah
-    .getByText("For your first week as a helper, Money and property stays hidden.")
+    .getByText("Every new helper waits a week to see Money and property.")
     .waitFor();
   await sarah.goto(`${base}/plan/${planId}/s/money`);
   await sarah.getByText("what June has shared here stays hidden").waitFor();

@@ -1,4 +1,4 @@
-import { addWords, kindOf, SECTIONS } from "@afterword/core";
+import { addWords, forOthers, kindOf, SECTIONS } from "@afterword/core";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
@@ -6,6 +6,7 @@ import { EntryForm } from "@/components/EntryForm";
 import { KindNotes } from "@/components/KindNotes";
 import { Page } from "@/components/Page";
 import { ChapterIcon } from "@/components/ui";
+import { firstName } from "@/server/plan/access";
 import { pagePlan } from "@/server/plan/page";
 
 export const dynamic = "force-dynamic";
@@ -44,10 +45,17 @@ export default async function Add({
         <ChapterIcon section={section.key} large />
         <div>
           <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">{section.title}</p>
-          <h1 className="text-h1">{kind.many ? addWords(kind) : kind.label}</h1>
+          <h1 className="text-h1">
+            {p.isPlanner
+              ? kind.many
+                ? addWords(kind)
+                : kind.label
+              : forOthers(kind.many ? addWords(kind) : kind.label, firstName(p.name))}
+          </h1>
         </div>
       </header>
-      <p className="text-lead mb-8 font-serif">{kind.why}</p>
+      {/* Why it matters is said to the planner; for anyone else its "you" would be wrong. */}
+      {p.isPlanner ? <p className="text-lead mb-8 font-serif">{kind.why}</p> : null}
       <div className="card card-pad">
         <EntryForm
           planId={id}

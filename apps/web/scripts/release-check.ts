@@ -139,7 +139,7 @@ try {
   step("the report is gone for Tom");
 
   await sarah.page.goto(`${base}/plan/${planId}/report`);
-  await sarah.page.getByLabel(/can no longer manage their own affairs/).check();
+  await sarah.page.getByLabel(/can no longer manage, because of illness/).check();
   await sarah.page.getByLabel(/I understand/).check();
   await sarah.page.getByRole("button", { name: "Tell Afterword" }).click();
   await expectText(sarah.page, "asked Margaret's trusted contacts to confirm it");

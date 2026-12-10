@@ -9,7 +9,7 @@ import { Submit } from "@/components/Submit";
 import { getViewer } from "@/server/auth/viewer";
 import { firstName, planTitle } from "@/server/plan/access";
 import { readInvitation } from "@/server/plan/circle";
-import { ROLE_NAME, roleMeans } from "@/server/plan/words";
+import { roleForInvitee } from "@/server/plan/words";
 import { accept } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ export default async function InvitePage({
             You'd be {inv.role === "helper" ? "a helper" : "a trusted contact"}
             {inv.executor ? ", and the executor" : ""}
           </dt>
-          <dd>{roleMeans(inv.role, owner)}</dd>
+          <dd>{roleForInvitee(inv.role === "helper" ? "helper" : "trusted", owner)}</dd>
         </dl>
         {inv.expired ? (
           <div className="problem">
@@ -113,7 +113,8 @@ export default async function InvitePage({
         )}
         <p className="note mt-12">
           If you weren't expecting this, you can ignore it, or check with {owner} first. Nothing
-          happens unless you accept. You'd be {ROLE_NAME[inv.role].toLowerCase()} only on{" "}
+          happens unless you accept. You'd be{" "}
+          {inv.role === "helper" ? "a helper" : "a trusted contact"} only on{" "}
           {planTitle(inv.planName)}.
         </p>
       </>

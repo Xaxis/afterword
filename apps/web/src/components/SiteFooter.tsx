@@ -8,8 +8,8 @@ export function SiteFooter() {
         <div className="max-w-[34rem]">
           <Wordmark />
           <p className="note mt-3">
-            Afterword keeps your plan. It isn't a law firm and doesn't give legal, tax or medical
-            advice; where you need a professional, we say so.
+            Afterword keeps a family's plans. It isn't a law firm and doesn't give legal, tax or
+            medical advice; where you need a professional, we say so.
           </p>
         </div>
         <nav

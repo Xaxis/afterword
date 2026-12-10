@@ -63,7 +63,7 @@ export default async function ReportPage({
         <>
           <h1 className="text-h1 mb-6">
             {r.reporter.name === "you" ? "You" : r.reporter.name} told Afterword that {owner}{" "}
-            {r.kind === "death" ? "has died" : "can no longer manage their own affairs"}
+            {r.kind === "death" ? "has died" : "can no longer manage"}
           </h1>
           <dl className="mb-10 space-y-3">
             <div>
@@ -185,9 +185,7 @@ export default async function ReportPage({
               {p.state !== "incapacity" ? (
                 <label className="choice">
                   <input type="radio" name="kind" value="incapacity" />
-                  <span>
-                    {owner} can no longer manage their own affairs, because of illness or injury
-                  </span>
+                  <span>{owner} can no longer manage, because of illness or injury</span>
                 </label>
               ) : canRenew ? (
                 <label className="choice">

@@ -27,6 +27,13 @@ export function roleMeans(role: MemberRow["role"], owner?: string): string {
   }
 }
 
+/** What a role means, said to the person invited to it, in the email and on the page it opens. */
+export function roleForInvitee(role: "helper" | "trusted", owner: string): string {
+  return role === "helper"
+    ? `As a helper you can see and add to what ${owner} shares with helpers, so you can help put the plan together. ${owner} decides what you see and who receives what. Every new helper waits a week to see Money and property.`
+    : `As a trusted contact you won't see the plan now unless ${owner} shares something with everyone. If ${owner} dies or can no longer manage, you'll be one of the people who confirm it, and then you'll receive what ${owner} chose for you.`;
+}
+
 export function possessive(name: string): string {
   return name.endsWith("s") ? `${name}'` : `${name}'s`;
 }

@@ -1,10 +1,12 @@
 import {
   addWords,
   answersFor,
+  forOthers,
   kindsIn,
   SECTIONS,
   SETTLING_SECTIONS,
   type SectionKey,
+  sectionIntro,
 } from "@afterword/core";
 import { ArrowLeft, ArrowRight, ChevronRight, Eye, Plus, ShieldCheck, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
@@ -15,7 +17,7 @@ import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
-import { listItems, skipsOf } from "@/server/plan/items";
+import { countKinds, listItems, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { dateWords } from "@/server/plan/words";
 import { restoreEntry, skipKind } from "../../actions";
@@ -45,19 +47,28 @@ export default async function Chapter({
   if (n < 0) notFound();
   const sec = SECTIONS[n]!;
   const { p } = await pagePlan(id, `/plan/${id}/s/${section}`);
-  const [items, { skipped, unsure }] = await Promise.all([
+  const [items, { skipped, unsure }, counts] = await Promise.all([
     listItems(p, { section, includeDrafts: true }),
     skipsOf(p),
+    countKinds(p),
   ]);
   const canWrite = p.role !== "trusted" && p.state !== "death";
+  // Someone who only reads moves between the chapters that have something for them, as the
+  // contents page lists them; the rest would open empty.
+  const shown = SECTIONS.filter(
+    (s) => canWrite || s.key === sec.key || kindsIn(s.key).some((k) => (counts[k.key] ?? 0) > 0),
+  );
   const owner = firstName(p.name);
   const kinds = kindsIn(sec.key as SectionKey).filter(
     (k) => canWrite || items.some((i) => i.kind.key === k.key),
   );
-  const prev = SECTIONS[n - 1];
-  const next = SECTIONS[n + 1];
+  const at = shown.findIndex((s) => s.key === sec.key);
+  const prev = shown[at - 1];
+  const next = shown[at + 1];
 
   const mineOf = (key: string) => items.filter((i) => i.kind.key === key);
+  // Names said to whoever reads: "People who depend on me" to the planner, "on June" to others.
+  const named = (t: string) => (p.isPlanner ? t : forOthers(t, owner));
   const isSkipped = (key: string) => skipped.has(key) && mineOf(key).length === 0;
   const isUnsure = (key: string) => unsure.has(key) && mineOf(key).length === 0;
   // Three groups, so what's done, what matters next and what's optional read apart.
@@ -79,9 +90,9 @@ export default async function Chapter({
       >
         <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h3 id={`h-${k.key}`} className="text-h3">
-            {k.plural}
+            {named(k.plural)}
           </h3>
-          {mine.length ? (
+          {!canWrite ? null : mine.length ? (
             <Pill tone="done">
               {k.many ? `${mine.length} ${mine.length === 1 ? "entry" : "entries"}` : "Done"}
             </Pill>
@@ -113,9 +124,9 @@ export default async function Chapter({
             {p.isPlanner ? "you find" : "it's found"} out, add it
             {answersFor(k).includes("doesnt_apply") ? ", or say it doesn't apply." : "."}
           </p>
-        ) : (
-          <p className="mb-5 text-ink-soft">{p.isPlanner ? k.prompt : k.why}</p>
-        )}
+        ) : p.isPlanner ? (
+          <p className="mb-5 text-ink-soft">{k.prompt}</p>
+        ) : null}
         {canWrite ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
             {mine.length === 0 || k.many ? (
@@ -125,7 +136,7 @@ export default async function Chapter({
                 className="button button-secondary max-sm:w-full max-sm:justify-start max-sm:text-left"
               >
                 <Plus aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.5} />
-                {addWords(k, mine.length > 0)}
+                {named(addWords(k, mine.length > 0))}
               </Link>
             ) : null}
             {mine.length === 0 &&
@@ -136,7 +147,11 @@ export default async function Chapter({
                 <input type="hidden" name="kind" value={k.key} />
                 {skippedHere ? <input type="hidden" name="undo" value="1" /> : null}
                 <Submit kind="quiet" busy="Saving…">
-                  {skippedHere ? "Actually, it does" : "This doesn't apply to me"}
+                  {skippedHere
+                    ? "Actually, it does"
+                    : p.isPlanner
+                      ? "This doesn't apply to me"
+                      : `This doesn't apply to ${owner}`}
                 </Submit>
               </form>
             ) : null}
@@ -150,7 +165,7 @@ export default async function Chapter({
                 <input type="hidden" name="kind" value={k.key} />
                 <input type="hidden" name="answer" value="not_sure" />
                 <Submit kind="quiet" busy="Saving…">
-                  I'm not sure
+                  {p.isPlanner ? "I'm not sure" : "Not sure yet"}
                 </Submit>
               </form>
             ) : null}
@@ -190,9 +205,7 @@ export default async function Chapter({
           </div>
         </header>
         <p className="text-lead mb-10 font-serif">
-          {p.isPlanner
-            ? sec.intro
-            : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
+          {sectionIntro(sec, p.isPlanner ? undefined : owner)}
         </p>
 
         {sec.key === "money" && p.role !== "trusted" && p.state !== "death" ? (
@@ -243,7 +256,9 @@ export default async function Chapter({
             <p className="note mb-4">
               {p.isPlanner
                 ? "These are among the essentials: what families say they needed most."
-                : `These are among the essentials ${owner} hasn't written yet.`}
+                : p.settlingUntil && SETTLING_SECTIONS.includes(sec.key)
+                  ? `${owner} may have written some of these already. You'll see what ${owner} has shared from ${dateWords(p.settlingUntil)}.`
+                  : `These are among the essentials, and nothing of them is shared with you yet. ${owner} may have written some: add what you know, and ${owner} decides who sees it.`}
             </p>
             <div className="space-y-4">{toAnswer.map((k) => full(k))}</div>
           </section>
@@ -263,13 +278,13 @@ export default async function Chapter({
                   className="card flex scroll-mt-6 flex-col justify-between gap-3 p-5"
                 >
                   <div>
-                    <h3 className="text-[1.125rem]">{k.plural}</h3>
-                    <p className="note mt-1">{p.isPlanner ? k.prompt : k.why}</p>
+                    <h3 className="text-[1.125rem]">{named(k.plural)}</h3>
+                    {p.isPlanner ? <p className="note mt-1">{k.prompt}</p> : null}
                   </div>
                   <p className="-ml-1">
                     <Link href={`/plan/${id}/add/${k.key}`} className="link-button">
                       <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
-                      {addWords(k)}
+                      {named(addWords(k))}
                     </Link>
                   </p>
                 </li>

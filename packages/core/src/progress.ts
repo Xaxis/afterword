@@ -69,6 +69,8 @@ export interface SectionState {
   key: SectionKey;
   title: string;
   intro: string;
+  /** The intro for anyone but the planner, with {name}: see `sectionIntro`. */
+  introOf: string;
   entries: number;
   essentialsDone: number;
   essentialsOf: number;
@@ -86,6 +88,7 @@ export function sections(t: Tally): SectionState[] {
       key: s.key,
       title: s.title,
       intro: s.intro,
+      introOf: s.introOf,
       entries,
       essentialsDone: mine.filter(inPlace).length,
       essentialsOf: mine.length,

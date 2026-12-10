@@ -15,7 +15,8 @@ function safeNext(next: string | string[] | undefined): string {
 
 /**
  * `again=1` asks for a fresh sign-in even with a live session: changing the circle needs one.
- * `start=1` is someone arriving from "Start your plan": the same door, said as a beginning.
+ * `start=1` is someone arriving from "Start your plan", and a `next` of an invitation someone
+ * arriving from one: the same door, said as a beginning.
  */
 export default async function SignInPage({
   searchParams,
@@ -39,7 +40,15 @@ export default async function SignInPage({
           <SignInForm
             next={next}
             again={!!viewer}
-            start={sp.start === "1" && !viewer}
+            start={
+              viewer
+                ? undefined
+                : next.startsWith("/invite/")
+                  ? "invited"
+                  : sp.start === "1"
+                    ? "plan"
+                    : undefined
+            }
             email={viewer?.user.email ?? sp.email ?? ""}
           />
         </div>

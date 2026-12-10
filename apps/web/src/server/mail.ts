@@ -130,7 +130,7 @@ export interface Letter {
  * (docs/research/02-users-and-emotional-design.md, 1.6).
  */
 export const NEVER =
-  "Afterword will never phone you, never ask you for a sign-in code or a password, and never ask you to install anything. If someone does, it isn't us.";
+  "Afterword will never phone you, never ask you to read out or pass on a sign-in code, never ask for a password, and never ask you to install anything. If someone does, it isn't us.";
 
 export function letter(l: Letter): Mail {
   const origin = env().PUBLIC_ORIGIN;
