@@ -7,6 +7,7 @@ import {
   WebAuthnAbortService,
 } from "@simplewebauthn/browser";
 import { useEffect, useRef, useState } from "react";
+import { Email } from "@/components/Email";
 import { Problem } from "@/components/Problem";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
@@ -32,10 +33,13 @@ async function post(path: string, body: unknown) {
 export function SignInForm({
   next,
   again,
+  start = false,
   email: known,
 }: {
   next: string;
   again: boolean;
+  /** Arriving from "Start your plan": nothing yet to sign back into. */
+  start?: boolean;
   email: string;
 }) {
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -170,8 +174,11 @@ export function SignInForm({
           Check your email
         </h1>
         <p className="text-lead mb-8 font-serif">
-          We sent a six-digit code to <strong className="break-all">{step.email}</strong>. It works
-          for 30 minutes, and can take a few minutes to arrive.
+          We sent a six-digit code to{" "}
+          <strong>
+            <Email address={step.email} />
+          </strong>
+          . It works for 30 minutes, and can take a few minutes to arrive.
         </p>
         {error ? <Problem items={[{ field: "code", message: error }]} /> : null}
         {resentAt ? (
@@ -231,12 +238,14 @@ export function SignInForm({
   return (
     <div>
       <h1 ref={headingRef} tabIndex={-1} className="text-h1 mb-4 outline-none">
-        {again ? "Confirm it's you" : "Sign in to Afterword"}
+        {again ? "Confirm it's you" : start ? "Start your plan" : "Sign in to Afterword"}
       </h1>
       <p className="text-lead mb-8 font-serif">
         {again
           ? "Some changes need a fresh sign-in, to keep your plan safe."
-          : "New here? Type your email and we'll make your account. There's no password to remember."}
+          : start
+            ? "First, your email address. We'll send a code to it, and that's how you'll sign in. There's no password to remember."
+            : "New here? Type your email and we'll make your account. There's no password to remember."}
       </p>
       {error ? <Problem items={[{ field: "email", message: error }]} /> : null}
       <form onSubmit={send} noValidate>
@@ -260,7 +269,7 @@ export function SignInForm({
           {busy === "send" ? "Sending…" : "Email me a code"}
         </button>
       </form>
-      {passkeys ? (
+      {passkeys && !start ? (
         <div className="mt-12 border-t border-rule pt-8">
           <h2 className="text-h3 mb-2">Or use this device</h2>
           <p className="note mb-4">
@@ -279,9 +288,15 @@ export function SignInForm({
           </button>
         </div>
       ) : null}
-      <p className="mt-10 font-sans text-[1.125rem]">
-        Can't get into your email any more? <a href="/recover">Use your recovery sheet</a>.
-      </p>
+      {start ? (
+        <p className="mt-10 font-sans text-[1.125rem]">
+          Already started one? This signs you back in too.
+        </p>
+      ) : (
+        <p className="mt-10 font-sans text-[1.125rem]">
+          Can't get into your email any more? <a href="/recover">Use your recovery sheet</a>.
+        </p>
+      )}
     </div>
   );
 }

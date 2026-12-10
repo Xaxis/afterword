@@ -32,8 +32,8 @@ export default async function CountPage({ params }: { params: Promise<{ id: stri
         <p className="running mb-1">{p.isPlanner ? "Your plan" : `${owner}'s plan`}</p>
         <h1 className="text-h1">Make it count</h1>
         <p className="text-lead mt-3 max-w-[40rem] font-serif">
-          Writing something down here doesn't make it count. A will has to be signed in front of
-          witnesses; a bank account passes on through the bank's own form. These are the steps for{" "}
+          Some things only work once they're signed, witnessed or filed. A will is signed in front
+          of witnesses; a bank account passes on through the bank's own form. Here are the steps for{" "}
           {p.isPlanner ? "each of your entries" : `each entry ${owner} has shared with you`}, and
           how far each has come.
         </p>
@@ -125,7 +125,7 @@ export default async function CountPage({ params }: { params: Promise<{ id: stri
         <section className="card card-pad">
           <p className="mb-4 font-sans text-[1.1875rem]">
             {p.isPlanner
-              ? "None of your entries needs signing or filing yet. A will, a power of attorney, a home and bank accounts all do: add one, and its steps show here."
+              ? "None of your entries needs signing or filing yet. When you add a will, a home, a bank account, or a power of attorney (the paper that names someone to act for you), its steps show here."
               : `None of what ${owner} has shared with you needs signing or filing.`}
           </p>
           {p.isPlanner ? (

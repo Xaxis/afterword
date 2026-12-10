@@ -56,7 +56,6 @@ export default async function Notes({
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">Notes and photos</h1>
-      <hr className="chapter-rule mb-6" />
       <p className="text-lead mb-10 font-serif">
         Have something written down already? Take a photo of it, or type it here. Afterword reads it
         and suggests what to add to the plan. Nothing is saved until you check it.
@@ -110,7 +109,8 @@ export default async function Notes({
           {p.isPlanner ? "Notes so far" : "Your notes so far"}
         </h2>
         <p className="note mb-4">
-          Notes and their photos are deleted after 30 days. What you save stays in the plan.
+          What you keep from a note stays in your plan. The note itself, and its photo, are cleared
+          away after 30 days.
         </p>
         {notes.length === 0 ? <p className="text-ink-soft">None yet.</p> : null}
         <ul className="list-none p-0">

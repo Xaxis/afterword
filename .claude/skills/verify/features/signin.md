@@ -45,6 +45,8 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
 ## How to reach it
 
 - `/signin` (every private page redirects there with `?next=`); header "Settings" for `/settings`.
+  Every "Start your plan" on the public pages goes to `/signin?start=1`: headed "Start your plan",
+  with no device sign-in or recovery sheet offered (a beginner has neither).
 
 ## How to check it
 

@@ -11,7 +11,16 @@ const LABELS: Record<string, string> = {
   role: "What they'll do",
 };
 
-export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: boolean }) {
+export function InviteForm({
+  planId,
+  isPlanner,
+  means,
+}: {
+  planId: string;
+  isPlanner: boolean;
+  /** What a helper and a trusted contact do, in the words the circle page uses. */
+  means: { helper: string; trusted: string };
+}) {
   const [state, action] = useActionState<FormState, FormData>(inviteSomeone, { turn: 0 });
   const v = state.values ?? {};
   const e = state.errors ?? {};
@@ -87,14 +96,13 @@ export function InviteForm({ planId, isPlanner }: { planId: string; isPlanner: b
         <label className="choice">
           <input type="radio" name="role" value="helper" defaultChecked={v.role === "helper"} />
           <span>
-            <strong>Helper.</strong> Can see and add to the plan now, to help put it together.
+            <strong>Helper.</strong> {means.helper}
           </span>
         </label>
         <label className="choice">
           <input type="radio" name="role" value="trusted" defaultChecked={v.role === "trusted"} />
           <span>
-            <strong>Trusted contact.</strong> Sees nothing now unless it's shared with everyone.
-            Receives what's meant for them after you die, and can let Afterword know you have.
+            <strong>Trusted contact.</strong> {means.trusted}
           </span>
         </label>
       </fieldset>

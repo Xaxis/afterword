@@ -8,6 +8,9 @@ entry now and who receives it later.
 ## Sub-features
 
 - plans, new, welcome: the plans a person is in (theirs first); starting one; the first visit.
+  Someone with no plan and no invitation goes from `/plans` straight to `/plans/new`.
+  `scripts/first-visit.ts $PORT` walks a first visit on a phone (WIDTH=1280 for a computer) and
+  shoots every screen in order into `.local/shots/first/`: read them as a newcomer would.
 - contents (`/plan/[id]`): progress through the essentials in words, "Carry on" to the next
   missing one, entries that need checking (added by an assistant or from a note) with links,
   notes waiting, the circle, and a report waiting (for helpers). Its "Make it count" card names
@@ -20,7 +23,11 @@ entry now and who receives it later.
 - next: the guided start, one question per essential ("Do you have a bank account?"), with "This
   doesn't apply to me", "I'm not sure" (kept as "Not sure yet: to find out", `skips.unsure`,
   migration 0007; never counted as done), "Come back to this later" and "Stop for today" (back to
-  the contents: "That's plenty for today... Next time, we'll pick up at ..."). Planner only.
+  the contents: "That's plenty for today... Next time, we'll pick up at ..."). Planner only. A
+  kind's `answers` limits the ways of not answering ("me" has none; certificate, id_document,
+  contact and care_wishes only "I'm not sure"), and `setSkipped` refuses the rest (`bad_answer`).
+  After a save: "Saved." and the kind's `kept`. Once one answer is pressed the others rest
+  (`OneAnswer`, `.answering`). The first form ("me") starts with the plan's name filled in.
 - still right: "It's still right" on an entry (`markReviewed`, people on the site only) sets
   `items.reviewed_at` without changing the entry; the contents page lists entries untouched for
   365 days under "Worth a look again" (`lastLooked`, `LOOK_AGAIN_DAYS`).

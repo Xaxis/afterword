@@ -13,11 +13,19 @@ function safeNext(next: string | string[] | undefined): string {
   return n?.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : "/plans";
 }
 
-/** `again=1` asks for a fresh sign-in even with a live session: changing the circle needs one. */
+/**
+ * `again=1` asks for a fresh sign-in even with a live session: changing the circle needs one.
+ * `start=1` is someone arriving from "Start your plan": the same door, said as a beginning.
+ */
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; again?: string; email?: string }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    again?: string;
+    email?: string;
+    start?: string;
+  }>;
 }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
@@ -28,7 +36,12 @@ export default async function SignInPage({
       <SiteHeader signedIn={!!viewer} />
       <main id="main" className="mx-auto max-w-[76rem] px-5 pt-10 pb-24 sm:px-10 sm:pt-20">
         <div className="card card-pad mx-auto max-w-[34rem]">
-          <SignInForm next={next} again={!!viewer} email={viewer?.user.email ?? sp.email ?? ""} />
+          <SignInForm
+            next={next}
+            again={!!viewer}
+            start={sp.start === "1" && !viewer}
+            email={viewer?.user.email ?? sp.email ?? ""}
+          />
         </div>
       </main>
     </>

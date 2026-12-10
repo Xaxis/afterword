@@ -77,6 +77,22 @@ describe("I'm not sure", () => {
   });
 });
 
+describe("answers that fit the question", () => {
+  it("refuses 'doesn't apply' where it can't, and 'not sure' about your own name", async () => {
+    const f = await family();
+    const p = await open(f.mom, f.planId);
+    await expect(setSkipped(p, "me", "doesnt_apply")).rejects.toMatchObject({ code: "bad_answer" });
+    await expect(setSkipped(p, "me", "not_sure")).rejects.toMatchObject({ code: "bad_answer" });
+    await expect(setSkipped(p, "contact", "doesnt_apply")).rejects.toMatchObject({
+      code: "bad_answer",
+    });
+    await setSkipped(p, "contact", "not_sure");
+    const s = await skipsOf(await open(f.mom, f.planId));
+    expect(s.unsure.has("contact")).toBe(true);
+    expect(s.skipped.has("me")).toBe(false);
+  });
+});
+
 describe("It's still right", () => {
   it("records when someone looked, without changing the entry", async () => {
     const f = await family();

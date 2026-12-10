@@ -103,7 +103,7 @@ export default function HowItWorks() {
           official forms. It keeps track of them, and makes sure the right people can find them.
         </p>
         <p className="mt-10">
-          <Link href="/signin" className="button">
+          <Link href="/signin?start=1" className="button">
             Start your plan
           </Link>
         </p>

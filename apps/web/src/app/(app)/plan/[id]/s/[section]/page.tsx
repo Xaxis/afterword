@@ -1,5 +1,12 @@
-import { addWords, kindsIn, SECTIONS, SETTLING_SECTIONS, type SectionKey } from "@afterword/core";
-import { ArrowLeft, ArrowRight, ChevronRight, Eye, Plus, Undo2 } from "lucide-react";
+import {
+  addWords,
+  answersFor,
+  kindsIn,
+  SECTIONS,
+  SETTLING_SECTIONS,
+  type SectionKey,
+} from "@afterword/core";
+import { ArrowLeft, ArrowRight, ChevronRight, Eye, Plus, ShieldCheck, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -103,7 +110,8 @@ export default async function Chapter({
         ) : unsureHere ? (
           <p className="mb-5 text-ink-soft">
             {p.isPlanner ? "You weren't" : `${owner} wasn't`} sure about this yet. When{" "}
-            {p.isPlanner ? "you find" : "it's found"} out, add it, or say it doesn't apply.
+            {p.isPlanner ? "you find" : "it's found"} out, add it
+            {answersFor(k).includes("doesnt_apply") ? ", or say it doesn't apply." : "."}
           </p>
         ) : (
           <p className="mb-5 text-ink-soft">{p.isPlanner ? k.prompt : k.why}</p>
@@ -111,12 +119,18 @@ export default async function Chapter({
         {canWrite ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
             {mine.length === 0 || k.many ? (
-              <Link href={`/plan/${id}/add/${k.key}`} className="button button-secondary">
-                <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
+              <Link
+                href={`/plan/${id}/add/${k.key}`}
+                // On a phone each one spans the card, so a long one that wraps keeps its plus beside it.
+                className="button button-secondary max-sm:w-full max-sm:justify-start max-sm:text-left"
+              >
+                <Plus aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.5} />
                 {addWords(k, mine.length > 0)}
               </Link>
             ) : null}
-            {mine.length === 0 && k.essential ? (
+            {mine.length === 0 &&
+            k.essential &&
+            (skippedHere || answersFor(k).includes("doesnt_apply")) ? (
               <form action={skipKind}>
                 <input type="hidden" name="plan" value={id} />
                 <input type="hidden" name="kind" value={k.key} />
@@ -126,7 +140,11 @@ export default async function Chapter({
                 </Submit>
               </form>
             ) : null}
-            {mine.length === 0 && k.essential && !skippedHere && !unsureHere ? (
+            {mine.length === 0 &&
+            k.essential &&
+            !skippedHere &&
+            !unsureHere &&
+            answersFor(k).includes("not_sure") ? (
               <form action={skipKind}>
                 <input type="hidden" name="plan" value={id} />
                 <input type="hidden" name="kind" value={k.key} />
@@ -177,6 +195,16 @@ export default async function Chapter({
             : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
         </p>
 
+        {sec.key === "money" && p.role !== "trusted" && p.state !== "death" ? (
+          // The scariest thing to type into a website, so say what it never asks for first.
+          <p className="inset mb-8 flex items-start gap-3 font-sans text-[1.125rem]">
+            <ShieldCheck aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-sage" />
+            <span>
+              Here you write which bank or company it is, and at most the last four digits. Never a
+              full account number, a PIN or a password.
+            </span>
+          </p>
+        ) : null}
         {p.settlingUntil && SETTLING_SECTIONS.includes(sec.key) ? (
           <p role="status" className="inset mb-8 font-sans text-[1.125rem]">
             For your first week as a helper, what {owner} has shared here stays hidden. You'll see

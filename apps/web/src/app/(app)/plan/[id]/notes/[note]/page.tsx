@@ -166,7 +166,6 @@ export default async function NotePage({
                     ? `${waiting.length} ${waiting.length === 1 ? "thing" : "things"} to check`
                     : "All checked"}
           </h1>
-          <hr className="chapter-rule mb-6" />
 
           {busy ? (
             <p role="status" className="text-lead mb-10 font-serif">

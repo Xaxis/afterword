@@ -20,13 +20,16 @@ Wording from `apps/web/src/server/plan/words.ts`. Who sees and changes what is d
 
 ## 1. First visit and sign-up
 
-1. Home `/`: "Start your plan" goes to `/signin`.
-2. `/signin`, "Sign in to Afterword": "New here? Type your email and we'll make your account. There's
-   no password to remember." Field "Your email address". Primary: **"Email me a code"**.
+1. Home `/`: "Start your plan" goes to `/signin?start=1`.
+2. `/signin?start=1`, "Start your plan": "First, your email address. We'll send a code to it, and
+   that's how you'll sign in. There's no password to remember." Field "Your email address". Primary:
+   **"Email me a code"**. Below: "Already started one? This signs you back in too." A beginner has
+   no device sign-in and no recovery sheet yet, so neither is offered here. The plain `/signin`
+   ("Sign in to Afterword", from the header) offers both.
 3. "Check your email": a six-digit code that "works for 30 minutes". Field "The code from the email".
    Primary: **"Sign in"**. Below: "send a new code" and "Use a different email address".
-4. She lands on `/plans`: "Welcome to Afterword" with "Start your plan", or straight into her plan if
-   she has exactly one and no invitation waiting.
+4. Someone new, with no plan and no invitation waiting, goes straight to `/plans/new` (section 2);
+   someone with exactly one plan and no invitation, straight into it; anyone else, to `/plans`.
 
 No passwords anywhere. Sessions last 30 days idle and 90 at most, because people here sign in rarely
 (`apps/web/src/server/auth/sessions.ts`). Changing the circle, the release wait, notes by email,
@@ -48,23 +51,36 @@ Driven by `flow-check.ts`.
    "We'll ask one question at a time. Answer what you can, skip what you can't, and stop whenever you
    like." and "For now, only you can see your plan." Primary: **"Start with the first question"**.
    Link: "Look at the contents first".
-3. `/plan/[id]/next`: one essential per page, in contents order. Running head "About me, question 1
-   of 25"; heading the kind's question; under it, why it matters. Then:
+3. `/plan/[id]/next`: one essential per page, in contents order. Running head the chapter ("About
+   me") over a thin bar, never "question 1 of 25"; heading the kind's question; under it, why it
+   matters. Then:
    - Primary: **"Yes, let's write it down"** (one-only kinds) or **"Add a doctor"** (kinds with
      several entries; the words come from `addWords()` in `packages/core/src/taxonomy.ts`, so it
      reads "Add a person to tell" or "Add someone who depends on you"), opening
      `/plan/[id]/add/[kind]?then=next`.
-   - "This doesn't apply to me": counts as done.
-   - "I'm not sure": moves on and isn't asked again, but never counts as done. It waits on the
+   - "This doesn't apply to me": counts as done. Not offered where it can't be true (her own
+     details, the death certificate's facts, her cards and certificates, people to tell, wishes
+     for care: `answers` in the taxonomy), and the server refuses it there.
+   - "I'm not sure": moves on and isn't asked again, but never counts as done. Not offered on her
+     own details. It waits on the
      contents page's essentials as "Not sure yet: to find out", and in its chapter with a "Not sure
      yet" pill: "You weren't sure about this yet. When you find out, add it, or say it doesn't
      apply." Adding an entry, or "This doesn't apply to me", settles it. An assistant sees it as
      `not_sure_yet` in the plan overview.
    - "Come back to this later": moves on, marks nothing, asks again next time.
    - "Stop for today": back to the contents, where it picks up next time.
-4. After saving: back on `/next` with "Saved." and, where it fits, "Add another doctor".
-5. At the end: "That's all for now" (with how many were left for later) or "Every essential is in
-   place". Primary: "Back to the contents".
+
+   Once one of these is pressed, the others rest (dimmed, not pressable) until the next question
+   arrives (`OneAnswer`): on a slow phone a second press used to land on the same question as a
+   different answer.
+4. The first form, "My details", asks for three things: her full legal name, already filled in
+   with the name she started the plan with, her date of birth and her place of birth. The rest
+   wait under "More details, if you know them".
+5. After saving: back on `/next` with "Saved." and what her family now has, from the kind's
+   `kept` ("Saved. Your family will know who to call first."), and, where it fits, "Add another
+   doctor".
+6. At the end: "That's all for now" ("What you skipped for later will be here when you're ready.",
+   never how many) or "Every essential is in place". Primary: "Back to the contents".
 
 The contents page `/plan/[id]` is home from then on. A progress card says "6 of the 25 essentials
 are in place." (never how many are left) beside a bar, with primary **"Pick up where you left off"**
@@ -73,7 +89,8 @@ chapters as cards in a 3 by 3 grid, each with its icon, its whole introduction a
 "Started" pill; "Make it count" (below); the essentials folded under one line ("If someone only
 does a little... 9 in place, 1 not sure yet.") with **"See all 25"**, which opens the checklist (a
 tick for done, "Doesn't apply" under a skipped one), so a phone isn't a long scroll; and below them
-the circle (initials, name, role, "Change your circle") and "More" (print, download, for the
+the circle (initials, name, role, "Change your circle", or "Invite someone" while she's the only
+one in it) and "More" (print, download, for the
 planner "How your plan is passed on", "Removed in the last 30 days", and "Delete this plan"). On a
 phone everything is one column and each chapter is a row with its pill under the title.
 
@@ -339,7 +356,7 @@ was written, the obituary or funeral home if given, and what happens next. "Only
 know it to be true." Primary: **"Yes, I confirm it"**. The reporter can't confirm their own report,
 and only a trusted contact in the circle for at least 30 days can confirm one: a helper reads "Only
 Margaret's trusted contacts can confirm this", a newer trusted contact reads why, and both can still
-say it's a mistake. Unconfirmed, it lapses after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
+say it's a mistake. Unconfirmed, it ends after 14 days. If nobody else in the circle could confirm, the wait is doubled instead (twice
 the planner's wait, at least 14 days), and the release page warns the planner of this. The reporter
 is told so too: "Nobody else in the circle can confirm it, so we'll wait twice as long before
 anything is passed on."

@@ -8,9 +8,12 @@ import { Submit } from "./Submit";
 export function ChangePersonForm({
   planId,
   member,
+  means,
 }: {
   planId: string;
   member: { id: string; role: "helper" | "trusted"; executor: boolean; relationship: string };
+  /** What a helper and a trusted contact do, in the words the circle page uses. */
+  means: { helper: string; trusted: string };
 }) {
   const [state, action] = useActionState<FormState, FormData>(changePerson, { turn: 0 });
   return (
@@ -39,7 +42,7 @@ export function ChangePersonForm({
             defaultChecked={member.role === "helper"}
           />
           <span>
-            <strong>Helper.</strong> Can see and add to the plan now.
+            <strong>Helper.</strong> {means.helper}
           </span>
         </label>
         <label className="choice">
@@ -50,8 +53,7 @@ export function ChangePersonForm({
             defaultChecked={member.role === "trusted"}
           />
           <span>
-            <strong>Trusted contact.</strong> Sees only what's shared with everyone, until the time
-            comes.
+            <strong>Trusted contact.</strong> {means.trusted}
           </span>
         </label>
       </fieldset>

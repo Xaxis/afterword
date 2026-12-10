@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Email } from "@/components/Email";
 import { Problem } from "@/components/Problem";
 
 async function post(path: string, body: unknown) {
@@ -73,8 +74,11 @@ export function RecoverForm() {
           Check your new email
         </h1>
         <p className="text-lead mb-8 font-serif">
-          We sent six numbers to <strong className="break-all">{sentTo}</strong>. Typing them in
-          shows the address is yours. They work for 30 minutes.
+          We sent six numbers to{" "}
+          <strong>
+            <Email address={sentTo} />
+          </strong>
+          . Typing them in shows the address is yours. They work for 30 minutes.
         </p>
         {error ? <Problem items={[{ field: "code", message: error }]} /> : null}
         <div className="mb-8">

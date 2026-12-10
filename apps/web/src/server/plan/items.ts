@@ -7,6 +7,7 @@
  * daily sweep deletes it for good. Nothing a person typed is ever lost to a mistaken tap.
  */
 import {
+  answersFor,
   canEditEntry,
   canSeeEntry,
   canShare,
@@ -507,7 +508,11 @@ export async function setSkipped(
 ): Promise<void> {
   requireNotReleased(p);
   if (p.role === "trusted") throw new AppError(403, "read_only", "You can't change this plan.");
-  if (!kindOf(kindKey)) throw new AppError(400, "bad_kind", "No such kind of entry.");
+  const kind = kindOf(kindKey);
+  if (!kind) throw new AppError(400, "bad_kind", "No such kind of entry.");
+  if (answer !== "undo" && !answersFor(kind).includes(answer)) {
+    throw new AppError(400, "bad_answer", "That answer doesn't fit this question.");
+  }
   if (answer === "undo") {
     await pg()`delete from afterword.skips where plan_id = ${p.plan.id} and kind = ${kindKey}`;
   } else {

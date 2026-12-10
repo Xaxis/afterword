@@ -461,7 +461,9 @@ export default async function Contents({
               {p.isPlanner ? "Your circle" : `${owner}'s circle`}
             </h2>
             <p className="note mb-3">
-              The people who help now, and who receive what was chosen for them after a death.
+              {p.isPlanner
+                ? "The people who help you now, and who receive what you chose for them after you die."
+                : `The people who help ${owner} now, and who receive what ${owner} chose for them.`}
             </p>
             <ul className="mb-4 list-none space-y-3 p-0">
               {members.map((m) => (
@@ -485,9 +487,18 @@ export default async function Contents({
                 </li>
               ))}
             </ul>
-            <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
-              {p.isPlanner ? "Change your circle" : "See the circle"}
-            </Link>
+            {p.isPlanner && members.length === 1 ? (
+              <Link
+                href={`/plan/${id}/circle/invite`}
+                className="button button-secondary button-block"
+              >
+                Invite someone
+              </Link>
+            ) : (
+              <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
+                {p.isPlanner ? "Change your circle" : "See the circle"}
+              </Link>
+            )}
           </section>
           <section aria-labelledby="h-more" className="card card-pad">
             <h2 id="h-more" className="mb-2 text-h3">

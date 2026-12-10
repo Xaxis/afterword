@@ -7,13 +7,25 @@ export const ROLE_NAME: Record<MemberRow["role"], string> = {
   trusted: "Trusted contact",
 };
 
-export const ROLE_MEANS: Record<MemberRow["role"], string> = {
-  planner: "Whose plan it is. Decides everything.",
-  helper:
-    "Sees what the planner shares with helpers, and adds to it, to help put the plan together. Money and property shows after their first week.",
-  trusted:
-    "Sees nothing now unless it's shared with everyone. Receives what's meant for them after the planner dies, and can let Afterword know.",
-};
+/**
+ * What each role does, said the same way on every page. `owner` is the planner's first name for
+ * anyone else reading; left out, it speaks to the planner ("you").
+ */
+export function roleMeans(role: MemberRow["role"], owner?: string): string {
+  const you = !owner;
+  switch (role) {
+    case "planner":
+      return you ? "Your plan. You decide everything." : "Whose plan it is. Decides everything.";
+    case "helper":
+      return you
+        ? "Sees what you share with helpers, and adds to it, to help put your plan together. Money and property shows after their first week."
+        : `Sees what ${owner} shares with helpers, and adds to it, to help put the plan together. Money and property shows after their first week.`;
+    case "trusted":
+      return you
+        ? "Sees nothing now unless you share it with everyone. If you die or can no longer manage, they confirm it, and then receive what you chose for them."
+        : `Sees nothing now unless ${owner} shares it with everyone. If ${owner} dies or can no longer manage, they confirm it, and then receive what ${owner} chose for them.`;
+  }
+}
 
 export function possessive(name: string): string {
   return name.endsWith("s") ? `${name}'` : `${name}'s`;

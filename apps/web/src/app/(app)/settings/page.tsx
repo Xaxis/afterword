@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { AddPasskey } from "@/components/AddPasskey";
+import { Email } from "@/components/Email";
 import { LocalTime } from "@/components/LocalTime";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
@@ -89,7 +90,10 @@ export default async function Settings({
           You
         </h2>
         <p className="mb-6 font-sans text-[1.125rem]">
-          Signed in as <strong className="break-all">{v.user.email}</strong>
+          Signed in as{" "}
+          <strong>
+            <Email address={v.user.email} />
+          </strong>
         </p>
         <form action={saveName}>
           <label htmlFor="f-name" className="label">
@@ -111,6 +115,112 @@ export default async function Settings({
           ) : null}
         </form>
       </section>
+
+      <section id="pages" aria-labelledby="h-pages" className="card card-pad mb-6 scroll-mt-8">
+        <h2 id="h-pages" className="text-h2 mb-4 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <ALargeSmall className="size-6" strokeWidth={1.75} />
+          </span>
+          How pages look
+        </h2>
+        <form action={savePages}>
+          <fieldset className="mb-6">
+            <legend className="label">Size of the writing</legend>
+            {[
+              ["regular", "Regular"],
+              ["larger", "Larger"],
+              ["largest", "Largest"],
+            ].map(([v2, label]) => (
+              <label key={v2} className="choice">
+                <input type="radio" name="text" value={v2} defaultChecked={text === v2} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="mb-4">
+            <legend className="label">Light or dark</legend>
+            {[
+              ["device", "Follow this device's setting"],
+              ["light", "Light pages, dark writing"],
+              ["dark", "Dark pages, light writing"],
+            ].map(([v2, label]) => (
+              <label key={v2} className="choice">
+                <input type="radio" name="pages" value={v2} defaultChecked={pages === v2} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <Submit kind="secondary">Save</Submit>
+          {sp.pages ? (
+            <span role="status" className="ml-4 font-sans">
+              Saved.
+            </span>
+          ) : null}
+        </form>
+        <p className="note mt-4">
+          This is remembered on this device. To make writing bigger still, hold the Control key (or
+          Command on a Mac) and press the plus key; on a phone or tablet, use its text size setting.
+        </p>
+      </section>
+
+      {ownPlans.length ? (
+        <section id="emails" aria-labelledby="h-emails" className="card card-pad mb-6 scroll-mt-8">
+          <h2 id="h-emails" className="text-h2 mb-2 flex items-center gap-3">
+            <span className="icon-chip" aria-hidden="true">
+              <Mail className="size-6" strokeWidth={1.75} />
+            </span>
+            Emails about your plan
+          </h2>
+          <p className="mb-5">
+            When your plan hasn't been changed or opened for a while, we send one short email saying
+            when you last changed it, in case something has changed since. Nothing from your plan is
+            ever in it.
+          </p>
+          {ownPlans.map((op) => (
+            <form key={op.id} action={saveNudge} className="mb-2">
+              <input type="hidden" name="plan" value={op.id} />
+              <fieldset className="mb-5">
+                <legend className="label">
+                  {ownPlans.length > 1 ? `For ${op.title}: write` : "Write to me"}
+                </legend>
+                {NUDGE_MONTHS.map((m) => (
+                  <label key={m} className="choice">
+                    <input
+                      type="radio"
+                      name="months"
+                      value={m}
+                      defaultChecked={op.nudgeMonths === m}
+                    />
+                    <span>
+                      {m === 12 ? "Once a year" : `Every ${spanWords(m)}`}
+                      {m === 6 ? " (most people choose this)" : ""}
+                    </span>
+                  </label>
+                ))}
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="months"
+                    value="never"
+                    defaultChecked={op.nudgeMonths === null}
+                  />
+                  <span>Never</span>
+                </label>
+              </fieldset>
+              <Submit kind="secondary">Save</Submit>
+              {sp.emails ? (
+                <span role="status" className="ml-4 font-sans">
+                  Saved.
+                </span>
+              ) : null}
+            </form>
+          ))}
+          <p className="note mt-4">
+            If you live alone, Afterword can also check on you when we haven't heard from you: see{" "}
+            <Link href={`/plan/${ownPlans[0]!.id}/release#check-on-me`}>Check on me</Link>.
+          </p>
+        </section>
+      ) : null}
 
       {plan ? (
         <section id="plan" aria-labelledby="h-plan" className="card card-pad mb-6 scroll-mt-8">
@@ -179,117 +289,12 @@ export default async function Settings({
             </>
           )}
           <p className="note mt-4">
-            When a plan is passed on after a death, billing stops that day, and the family reads it
-            free. Nothing is ever deleted because a payment stops.
+            {plan.keeper
+              ? "When a plan is passed on after a death, billing stops that day, and the family reads it free. Nothing is ever deleted because a payment stops."
+              : "When a plan is passed on after a death, the family reads it free."}
           </p>
         </section>
       ) : null}
-
-      {ownPlans.length ? (
-        <section id="emails" aria-labelledby="h-emails" className="card card-pad mb-6 scroll-mt-8">
-          <h2 id="h-emails" className="text-h2 mb-2 flex items-center gap-3">
-            <span className="icon-chip" aria-hidden="true">
-              <Mail className="size-6" strokeWidth={1.75} />
-            </span>
-            Emails about your plan
-          </h2>
-          <p className="mb-5">
-            When your plan hasn't been changed or opened for a while, we send one short email saying
-            when you last changed it, in case something has changed since. Nothing from your plan is
-            ever in it.
-          </p>
-          {ownPlans.map((op) => (
-            <form key={op.id} action={saveNudge} className="mb-2">
-              <input type="hidden" name="plan" value={op.id} />
-              <fieldset className="mb-5">
-                <legend className="label">
-                  {ownPlans.length > 1 ? `For ${op.title}: write` : "Write to me"}
-                </legend>
-                {NUDGE_MONTHS.map((m) => (
-                  <label key={m} className="choice">
-                    <input
-                      type="radio"
-                      name="months"
-                      value={m}
-                      defaultChecked={op.nudgeMonths === m}
-                    />
-                    <span>
-                      {m === 12 ? "Once a year" : `Every ${spanWords(m)}`}
-                      {m === 6 ? " (most people choose this)" : ""}
-                    </span>
-                  </label>
-                ))}
-                <label className="choice">
-                  <input
-                    type="radio"
-                    name="months"
-                    value="never"
-                    defaultChecked={op.nudgeMonths === null}
-                  />
-                  <span>Never</span>
-                </label>
-              </fieldset>
-              <Submit kind="secondary">Save</Submit>
-              {sp.emails ? (
-                <span role="status" className="ml-4 font-sans">
-                  Saved.
-                </span>
-              ) : null}
-            </form>
-          ))}
-          <p className="note mt-4">
-            If you live alone, Afterword can also check on you when we haven't heard from you: see{" "}
-            <Link href={`/plan/${ownPlans[0]!.id}/release#check-on-me`}>Check on me</Link>.
-          </p>
-        </section>
-      ) : null}
-
-      <section id="pages" aria-labelledby="h-pages" className="card card-pad mb-6 scroll-mt-8">
-        <h2 id="h-pages" className="text-h2 mb-4 flex items-center gap-3">
-          <span className="icon-chip" aria-hidden="true">
-            <ALargeSmall className="size-6" strokeWidth={1.75} />
-          </span>
-          How pages look
-        </h2>
-        <form action={savePages}>
-          <fieldset className="mb-6">
-            <legend className="label">Size of the writing</legend>
-            {[
-              ["regular", "Regular"],
-              ["larger", "Larger"],
-              ["largest", "Largest"],
-            ].map(([v2, label]) => (
-              <label key={v2} className="choice">
-                <input type="radio" name="text" value={v2} defaultChecked={text === v2} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <fieldset className="mb-4">
-            <legend className="label">Light or dark</legend>
-            {[
-              ["device", "Follow this device's setting"],
-              ["light", "Light pages, dark writing"],
-              ["dark", "Dark pages, light writing"],
-            ].map(([v2, label]) => (
-              <label key={v2} className="choice">
-                <input type="radio" name="pages" value={v2} defaultChecked={pages === v2} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <Submit kind="secondary">Save</Submit>
-          {sp.pages ? (
-            <span role="status" className="ml-4 font-sans">
-              Saved.
-            </span>
-          ) : null}
-        </form>
-        <p className="note mt-4">
-          This is remembered on this device. To make writing bigger still, hold the Control key (or
-          Command on a Mac) and press the plus key; on a phone or tablet, use its text size setting.
-        </p>
-      </section>
 
       <section id="devices" aria-labelledby="h-signin" className="card card-pad mb-6 scroll-mt-8">
         <h2 id="h-signin" className="text-h2 mb-2 flex items-center gap-3">

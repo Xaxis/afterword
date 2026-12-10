@@ -112,8 +112,8 @@ function inviteLetter(
   const planner = firstName(p.name);
   const what =
     m.role === "helper"
-      ? `As a helper you can see and add to ${planner}'s plan, so you can help put it together. ${planner} decides what you see and who receives what.`
-      : `As a trusted contact you won't see the plan now unless ${planner} shares something with everyone. If ${planner} dies or can no longer manage, you'll be able to let Afterword know, and you'll receive what ${planner} chose for you.`;
+      ? `As a helper you can see and add to what ${planner} shares with helpers, so you can help put the plan together. ${planner} decides what you see and who receives what.`
+      : `As a trusted contact you won't see the plan now unless ${planner} shares something with everyone. If ${planner} dies or can no longer manage, you'll be one of the people who confirm it, and then you'll receive what ${planner} chose for you.`;
   return letter({
     to: m.email,
     subject: `${fromName} asked you to join ${planTitle(p.name)} on Afterword`,

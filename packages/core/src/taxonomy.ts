@@ -13,6 +13,9 @@
 import type { Field } from "./fields";
 import type { Sharing } from "./sharing";
 
+/** The ways of answering a question without writing anything down. */
+export type SkipAnswer = "doesnt_apply" | "not_sure";
+
 export interface Kind {
   key: string;
   section: SectionKey;
@@ -24,6 +27,13 @@ export interface Kind {
   prompt: string;
   /** Why it matters, in one sentence, from the family's side. */
   why: string;
+  /** What the family has once it's written down, said to the planner after saving one. */
+  kept: string;
+  /**
+   * The ways of not answering that make sense for it. Everyone has a name, so "This doesn't
+   * apply to me" is nonsense there; most things can apply or not. Both, when left out.
+   */
+  answers?: readonly SkipAnswer[];
   fields: readonly Field[];
   /** The field whose value names an entry in lists, and what to call it when empty. */
   titleField: string;
@@ -140,6 +150,11 @@ const WHERE: Field = {
 
 const k = (kind: Kind): Kind => kind;
 
+/** How a question may be answered without an entry: both ways, unless the kind says fewer. */
+export function answersFor(kind: Kind): readonly SkipAnswer[] {
+  return kind.answers ?? ["doesnt_apply", "not_sure"];
+}
+
 export const KINDS: readonly Kind[] = [
   // ---------------------------------------------------------------- About me
   k({
@@ -147,8 +162,10 @@ export const KINDS: readonly Kind[] = [
     section: "about",
     label: "My details",
     plural: "My details",
-    prompt: "Shall we start with your full name and date of birth?",
+    prompt: "Shall we start with your full name, and when and where you were born?",
     why: "Almost every form after a death asks for these, exactly as on official records.",
+    kept: "Your family will have your name and birth date exactly as the forms ask for them.",
+    answers: [],
     titleField: "legal_name",
     many: false,
     essential: true,
@@ -160,21 +177,24 @@ export const KINDS: readonly Kind[] = [
         type: "text",
         hint: "As it appears on your birth certificate or passport.",
       },
+      { key: "born_on", label: "Date of birth", type: "date" },
+      { key: "born_in", label: "Place of birth", type: "text", hint: "Town, state or country." },
+      // The first form anyone fills in: three things, the rest behind "More details".
       {
         key: "other_names",
         label: "Other names you've gone by",
         type: "text",
         hint: "A maiden name, a nickname, a former married name.",
+        more: true,
       },
-      { key: "born_on", label: "Date of birth", type: "date" },
-      { key: "born_in", label: "Place of birth", type: "text", hint: "Town, state or country." },
-      { key: "address", label: "Home address", type: "long" },
-      { key: "phone", label: "Phone", type: "phone" },
+      { key: "address", label: "Home address", type: "long", more: true },
+      { key: "phone", label: "Phone", type: "phone", more: true },
       {
         key: "marital",
         label: "Married or single",
         type: "choice",
         options: ["Married", "Partnered", "Single", "Divorced", "Widowed"],
+        more: true,
       },
       NOTES,
     ],
@@ -186,6 +206,8 @@ export const KINDS: readonly Kind[] = [
     plural: "Facts for the death certificate",
     prompt: "Shall we note the facts a death certificate asks for, like your parents' names?",
     why: "The funeral home asks for these within a day or two, and families often don't know them. Some are also security questions, so they stay private until they're needed.",
+    kept: "The funeral home will have what the death certificate needs, without your family guessing.",
+    answers: ["not_sure"],
     titleField: "father",
     many: false,
     essential: true,
@@ -234,6 +256,8 @@ export const KINDS: readonly Kind[] = [
     prompt:
       "Do you know where your birth certificate, Social Security card, passport and Medicare card are?",
     why: "Your family will need originals or copies, and searching a house for them is hard at a sad time.",
+    kept: "Your family will know where your cards and certificates are, without searching the house.",
+    answers: ["not_sure"],
     titleField: "what",
     many: true,
     essential: true,
@@ -269,6 +293,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Military service",
     prompt: "Did you serve in the military?",
     why: "Veterans can have burial benefits, a flag and honors at the service, and the discharge papers (DD-214) are needed to claim them.",
+    kept: "Your family can ask for the honors and benefits your service earned.",
     titleField: "branch",
     many: false,
     essential: false,
@@ -322,6 +347,8 @@ export const KINDS: readonly Kind[] = [
     plural: "People to tell",
     prompt: "Who should be told first when you die?",
     why: "In the first hours your family has to call people, and nobody else knows who matters or how to reach them.",
+    kept: "Your family will know who to call first.",
+    answers: ["not_sure"],
     titleField: "name",
     many: true,
     essential: true,
@@ -358,6 +385,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Lawyer, accountant and other professionals",
     prompt: "Do you have a lawyer, accountant, financial advisor or insurance agent?",
     why: "They hold papers and know things your family doesn't, and calling them early saves weeks.",
+    kept: "Your family will know which professionals to call, and what each one does for you.",
     titleField: "name",
     many: true,
     essential: false,
@@ -391,6 +419,7 @@ export const KINDS: readonly Kind[] = [
     plural: "People who depend on me",
     prompt: "Does anyone depend on you for care or money, like a child, grandchild or relative?",
     why: "If you care for someone, they need a plan the day you die or can't care for them, before anything else.",
+    kept: "The people who depend on you won't be overlooked.",
     titleField: "name",
     many: true,
     essential: true,
@@ -417,6 +446,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Pets",
     prompt: "Do you have pets?",
     why: "Pets are often forgotten for days. A name, a vet and who will take them makes all the difference.",
+    kept: "Your pets will have someone ready to look after them.",
     titleField: "name",
     many: true,
     essential: true,
@@ -439,6 +469,8 @@ export const KINDS: readonly Kind[] = [
     plural: "My wishes for care",
     prompt: "If you were very ill and couldn't speak for yourself, what would matter most to you?",
     why: "Families who knew a person's wishes say the hardest decisions felt lighter. This is not a legal form, but it helps the people who decide.",
+    kept: "The people beside you will know what matters most to you.",
+    answers: ["not_sure"],
     titleField: "matters",
     many: false,
     essential: true,
@@ -491,6 +523,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Doctors",
     prompt: "Who are your doctors?",
     why: "In an emergency, your family will be asked for your doctor's name, and a doctor signs the death certificate.",
+    kept: "Your family will know which doctors to call.",
     titleField: "name",
     many: true,
     essential: true,
@@ -515,6 +548,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Medicines",
     prompt: "Which medicines do you take?",
     why: "A current list is the first thing paramedics and hospitals ask for.",
+    kept: "Your family can tell any doctor what you take.",
     titleField: "name",
     many: true,
     essential: true,
@@ -540,6 +574,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Health conditions and allergies",
     prompt: "Do you have health conditions, allergies or a device like a pacemaker?",
     why: "Allergies and devices matter in an emergency, and a pacemaker must be removed before a cremation.",
+    kept: "Your family can tell a doctor what to watch for.",
     titleField: "name",
     many: true,
     essential: true,
@@ -563,6 +598,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Health insurance",
     prompt: "What health insurance do you have, like Medicare or a supplement?",
     why: "Your family will need to call each insurer, and some policies pay benefits they may not know about.",
+    kept: "Your family will know which insurance covers you.",
     titleField: "insurer",
     many: true,
     essential: false,
@@ -604,6 +640,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Long-term care insurance",
     prompt: "Do you have long-term care insurance?",
     why: "It can pay for help at home, assisted living or a nursing home, but only if someone knows it exists and starts a claim.",
+    kept: "Your family will know the policy is there, so it can pay when you need care.",
     titleField: "insurer",
     many: true,
     essential: true,
@@ -666,6 +703,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Organ and body donation",
     prompt: "Would you like to be an organ donor, or donate your body to science?",
     why: "Donation decisions are made within hours. Knowing your wish spares your family a hard guess.",
+    kept: "Your family will know your wishes when it matters.",
     titleField: "wish",
     many: false,
     essential: false,
@@ -698,6 +736,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Will",
     prompt: "Do you have a will?",
     why: "The will names who handles your estate and who receives what. Your family needs the signed original, not a copy.",
+    kept: "Your family will know about your will, and where to find it.",
     titleField: "signed_on",
     many: false,
     essential: true,
@@ -745,6 +784,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Trusts",
     prompt: "Do you have a living trust or another trust?",
     why: "Property in a trust passes outside probate, and the successor trustee needs to know where the papers are.",
+    kept: "Your family will know about the trust, and where its papers are.",
     titleField: "name",
     many: true,
     essential: false,
@@ -766,6 +806,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Financial power of attorney",
     prompt: "Have you named someone to handle your money if you can't?",
     why: "Without one, your family may need a court to pay your bills while you're alive but unable to act.",
+    kept: "Your family will know who can handle your money if you can't.",
     titleField: "agent",
     many: false,
     essential: true,
@@ -793,6 +834,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Healthcare power of attorney and advance directive",
     prompt: "Have you named someone to make medical decisions if you can't?",
     why: "Doctors will ask who speaks for you. The signed form is what lets that person do it.",
+    kept: "Your doctors and family will know who speaks for you.",
     titleField: "agent",
     many: false,
     essential: true,
@@ -827,6 +869,7 @@ export const KINDS: readonly Kind[] = [
     plural: "POLST or MOLST form",
     prompt: "Has a doctor filled in a POLST (or MOLST) form with you?",
     why: "For people who are seriously ill, it's a medical order paramedics follow. It should be on the fridge or by the bed.",
+    kept: "Your family will know where the form is, so it can be followed.",
     titleField: "where",
     many: false,
     essential: false,
@@ -842,6 +885,7 @@ export const KINDS: readonly Kind[] = [
     prompt:
       "Are there other legal papers, like a prenuptial agreement, a deed, or guardianship papers?",
     why: "Your executor has to find every paper that could affect your estate.",
+    kept: "Your family will know about this paper, and where it is.",
     titleField: "what",
     many: true,
     essential: false,
@@ -862,6 +906,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Bank accounts",
     prompt: "Which banks or credit unions do you have accounts with?",
     why: "Accounts nobody knows about end up as unclaimed money, sometimes for years.",
+    kept: "Your family will know where your money is.",
     titleField: "bank",
     many: true,
     essential: true,
@@ -899,6 +944,7 @@ export const KINDS: readonly Kind[] = [
     prompt:
       "Do you have retirement or investment accounts, like an IRA, 401(k) or brokerage account?",
     why: "These go to whoever is named as beneficiary on the account, even if your will says otherwise, so the names matter.",
+    kept: "Your family will know about this account, so nothing is left unclaimed.",
     titleField: "firm",
     many: true,
     essential: true,
@@ -930,6 +976,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Pensions and regular income",
     prompt: "Do you get a pension, Social Security or other regular income?",
     why: "Payments after a death often must be returned, and a spouse may be owed survivor benefits.",
+    kept: "Your family will know which payments to tell about a death.",
     titleField: "source",
     many: true,
     essential: true,
@@ -955,6 +1002,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Life insurance",
     prompt: "Do you have life insurance, including through a past employer or a bank?",
     why: "Policies go unclaimed when families don't know they exist. The policy number is what the insurer asks for.",
+    kept: "Your family will know to claim it, so it isn't left unclaimed.",
     titleField: "insurer",
     many: true,
     essential: true,
@@ -981,6 +1029,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Homes and land",
     prompt: "Do you own a home or land?",
     why: "Your executor will need the deed, the mortgage, the insurance and the taxes, and someone has to look after the place.",
+    kept: "Your family will know what you own, and where the deed is.",
     titleField: "address",
     many: true,
     essential: true,
@@ -1006,6 +1055,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Cars and other vehicles",
     prompt: "Do you own a car, truck, boat or other vehicle?",
     why: "The title is needed to sell or pass it on, and the insurance must be kept up until then.",
+    kept: "Your family will know where the title is.",
     titleField: "what",
     many: true,
     essential: false,
@@ -1025,6 +1075,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Debts and credit cards",
     prompt: "Do you have credit cards, loans or other debts?",
     why: "Debts are paid from the estate, not by your family personally, but someone has to know about them to close them.",
+    kept: "Your family will know what's owed, and won't be surprised by it.",
     titleField: "lender",
     many: true,
     essential: true,
@@ -1062,6 +1113,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Safe deposit boxes and safes",
     prompt: "Do you have a safe deposit box, or a safe at home?",
     why: "People keep wills and deeds in them, and a box can be hard to open after a death without knowing it's there.",
+    kept: "Your family will know where it is, and who has the key.",
     titleField: "where",
     many: true,
     essential: false,
@@ -1082,6 +1134,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Businesses",
     prompt: "Do you own all or part of a business?",
     why: "A business can't wait for probate. Someone needs to know who to call and what keeps it running.",
+    kept: "Your partners and family will know what to do next.",
     titleField: "name",
     many: true,
     essential: false,
@@ -1101,6 +1154,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Cryptocurrency",
     prompt: "Do you have any Bitcoin or other cryptocurrency?",
     why: "Crypto is lost forever if nobody knows it exists and how to reach it.",
+    kept: "Your family will know it's there. Without that, it's often lost for good.",
     titleField: "where",
     many: true,
     essential: false,
@@ -1130,6 +1184,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Valuables",
     prompt: "Are there valuable things, like jewelry, art, collections or guns?",
     why: "Valuables need to be found, kept safe and often appraised. Guns may have rules about who can receive them.",
+    kept: "Your family will know what's valuable, and where it is.",
     titleField: "what",
     many: true,
     essential: false,
@@ -1148,6 +1203,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Taxes",
     prompt: "Who does your taxes, and where are past returns kept?",
     why: "A final tax return is due for the year of death. The last few returns show income your family may not know about.",
+    kept: "Your family will know who to ask about your taxes, and where past returns are.",
     titleField: "preparer",
     many: false,
     essential: false,
@@ -1167,6 +1223,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Bills and regular payments",
     prompt: "Which bills do you pay each month, like electricity, phone and insurance?",
     why: "Some bills must keep being paid (the house insurance, the heat), and others should be stopped.",
+    kept: "Your family will know what to pay, and what to stop.",
     titleField: "who",
     many: true,
     essential: true,
@@ -1203,6 +1260,7 @@ export const KINDS: readonly Kind[] = [
     prompt:
       "Is there anything only you know about the house, like spare keys, the alarm, or the water shut-off?",
     why: "Small things, like where the spare key is, become urgent the first day someone else has to look after the house.",
+    kept: "Your family will know what only you knew about the house.",
     titleField: "about",
     many: true,
     essential: false,
@@ -1225,6 +1283,7 @@ export const KINDS: readonly Kind[] = [
     plural: "People who help around the house",
     prompt: "Do people help around the house, like a cleaner, gardener, handyman or neighbor?",
     why: "They may need to be told, paid, or asked to keep an eye on the place.",
+    kept: "Your family will know who to thank, pay or tell.",
     titleField: "name",
     many: true,
     essential: false,
@@ -1245,6 +1304,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Phones, computers and tablets",
     prompt: "Which phone, computer or tablet do you use?",
     why: "Your phone holds the photos, contacts and the codes that open everything else. If nobody can unlock it, much is lost.",
+    kept: "Your family will know which phones and computers are yours.",
     titleField: "what",
     many: true,
     essential: true,
@@ -1289,6 +1349,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Passwords",
     prompt: "Where do you keep your passwords?",
     why: "Afterword never stores passwords. It's safer to keep them in a password manager or a notebook, and to tell your family where.",
+    kept: "Your family will know where to find your passwords, without them ever being written here.",
     titleField: "how",
     many: false,
     essential: true,
@@ -1349,6 +1410,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Email and online accounts",
     prompt: "Which email and online accounts matter, like email, Facebook or Amazon?",
     why: "Your email is how your family will reset everything else, and each service has its own process after a death.",
+    kept: "Your family will know which accounts to close, and which to keep.",
     titleField: "service",
     many: true,
     essential: false,
@@ -1389,6 +1451,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Subscriptions",
     prompt: "Do you pay for subscriptions, like streaming, newspapers or memberships?",
     why: "Subscriptions keep charging after a death until someone cancels them.",
+    kept: "Your family will know what to cancel.",
     titleField: "service",
     many: true,
     essential: false,
@@ -1408,6 +1471,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Funeral and service wishes",
     prompt: "Have you thought about what kind of service you'd like?",
     why: "Families make dozens of choices in a few days. Your wishes, even rough ones, take the guessing away.",
+    kept: "Your family won't have to guess the service you'd like.",
     titleField: "body",
     many: false,
     essential: true,
@@ -1466,6 +1530,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Prepaid plans and cemetery plots",
     prompt: "Have you paid ahead for a funeral, or bought a cemetery plot?",
     why: "Families often pay twice because nobody found the contract.",
+    kept: "Your family won't pay twice for what you've already arranged.",
     titleField: "provider",
     many: true,
     essential: false,
@@ -1484,6 +1549,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Obituary notes",
     prompt: "Is there anything you'd like said about your life in an obituary?",
     why: "An obituary written in a rush can miss what mattered most. A few notes from you help a lot.",
+    kept: "Your family will have your own words to start from.",
     titleField: "draft",
     many: false,
     essential: false,
@@ -1508,6 +1574,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Letters",
     prompt: "Is there someone you'd like to leave a letter for?",
     why: "Of everything people leave, families say a few words written to them are what they keep longest.",
+    kept: "Your letter is kept, and reaches them when you've chosen.",
     titleField: "to",
     many: true,
     essential: true,
@@ -1531,6 +1598,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Things to pass on",
     prompt: "Are there things you'd like particular people to have?",
     why: "Who gets the ring or the truck causes more hurt in families than money does. Saying it now helps.",
+    kept: "Your family will know who you wanted to have it.",
     titleField: "what",
     many: true,
     essential: false,
@@ -1551,6 +1619,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Stories and memories",
     prompt: "Is there a story you'd like your family to keep?",
     why: "Stories go with us unless they're written down.",
+    kept: "Your story is kept for your family.",
     titleField: "title",
     many: true,
     essential: false,
@@ -1567,6 +1636,7 @@ export const KINDS: readonly Kind[] = [
     plural: "Recipes",
     prompt: "Are there family recipes only you know how to make?",
     why: "A recipe in your own words is a way of still being at the table.",
+    kept: "Your family can still make it.",
     titleField: "name",
     many: true,
     essential: false,
@@ -1585,6 +1655,7 @@ export const KINDS: readonly Kind[] = [
     plural: "What I've learned",
     prompt: "Would you like to write down what you've learned, and what you hope for your family?",
     why: "Sometimes called an ethical will: not about things, but about what you'd want them to carry on.",
+    kept: "Your family will have this in your own words.",
     titleField: "body",
     many: false,
     essential: false,

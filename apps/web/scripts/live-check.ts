@@ -81,10 +81,10 @@ try {
   await expectText(page, "Check your email");
   await page.getByLabel("The code from the email").fill(await codeFor(email));
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/plans/);
+  // Someone new goes straight to starting their plan.
+  await page.waitForURL(/\/plans\/new/);
   step("signed up on the live site with a code that came by email");
 
-  await page.getByRole("link", { name: "Start your plan" }).click();
   await page.getByLabel("Your full name").fill("Live Check");
   await page.getByRole("button", { name: "Start my plan" }).click();
   await expectText(page, "Welcome, Live.");

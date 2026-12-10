@@ -21,7 +21,6 @@ export default async function Welcome({ params }: { params: Promise<{ id: string
     <Page>
       <p className="running mb-2">Your plan is ready</p>
       <h1 className="text-h1 mb-6">Welcome, {firstName(p.name)}.</h1>
-      <hr className="chapter-rule mb-8" />
       <div className="mb-10 space-y-5">
         <p>
           Your plan is like a book with {SECTIONS.length} chapters, from your details and your

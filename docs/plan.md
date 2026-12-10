@@ -76,7 +76,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    that allows them), allow it, and ask it to read the plan and add an entry.
 2. **Sit with the first user.** Watch the founder's mom start her plan on her own device, without
    help, and write down every place she pauses. Fix those before anything new. This is the test
-   the whole product answers to.
+   the whole product answers to. Until then, `apps/web/scripts/first-visit.ts` walks a first
+   visit on a phone and shoots every screen in order, for a read as a newcomer would see it. The
+   first such read (2026-12-10) found her asked her name twice, "This doesn't apply to me" under
+   her own name, a second press on a slow phone answering the same question twice, "Question 1
+   of 25", a sign-in page for someone who came to start, and a dozen smaller pauses; all fixed.
 3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Built: "Make it
    count" on every entry that needs signing, filing or a company's form, its steps tracked, and
    the next step of each on the front page; the plan's state, and that state's own rule on the

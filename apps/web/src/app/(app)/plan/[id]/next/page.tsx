@@ -1,9 +1,10 @@
-import { addWords, essentials, KINDS, kindOf, SECTIONS } from "@afterword/core";
+import { addWords, answersFor, essentials, KINDS, kindOf, SECTIONS } from "@afterword/core";
 import { CircleCheck, Clock, Coffee, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
+import { OneAnswer } from "@/components/OneAnswer";
 import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon, ProgressBar } from "@/components/ui";
@@ -47,7 +48,7 @@ export default async function Next({
         <BackLink href={`/plan/${id}`}>Contents</BackLink>
         {saved ? (
           <p role="status" className="inset inset-ok mb-8 font-sans text-[1.1875rem]">
-            Saved.
+            Saved. {saved.kept}
           </p>
         ) : null}
         <div className="card card-pad text-center">
@@ -59,7 +60,7 @@ export default async function Next({
           </h1>
           <p className="text-lead mx-auto mb-8 max-w-[34rem] font-serif">
             {missing.length
-              ? `There ${missing.length === 1 ? "is one essential" : `are ${missing.length} essentials`} you skipped for later. They'll be here when you're ready.`
+              ? "What you skipped for later will be here when you're ready."
               : "Thank you. Your family will be grateful for this. You can add more in any chapter, whenever you like."}
           </p>
           <Link href={`/plan/${id}`} className="button">
@@ -71,20 +72,26 @@ export default async function Next({
   }
 
   const section = SECTIONS.find((s) => s.key === next.section)!;
-  const position = essentials(tally).findIndex((e) => e.kind.key === next.key) + 1;
   const total = essentials(tally).length;
   const before = essentials(tally).filter((e) => e.state !== "missing").length;
+  const answers = answersFor(next);
   return (
     <Page>
       <BackLink href={`/plan/${id}`}>Contents</BackLink>
       {saved ? (
         <p
           role="status"
-          className="inset inset-ok mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-[1.1875rem]"
+          className="inset inset-ok mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 font-sans text-[1.1875rem]"
         >
-          <span className="flex items-center gap-2">
-            <CircleCheck aria-hidden="true" className="size-6 text-sage" strokeWidth={2.25} />
-            Saved.
+          <span className="flex items-start gap-3">
+            <CircleCheck
+              aria-hidden="true"
+              className="mt-0.5 size-6 shrink-0 text-sage"
+              strokeWidth={2.25}
+            />
+            <span>
+              <strong className="font-semibold">Saved.</strong> {saved.kept}
+            </span>
           </span>
           {saved.many ? (
             <Link href={`/plan/${id}/add/${saved.key}?then=next`} className="link-button">
@@ -96,12 +103,9 @@ export default async function Next({
       ) : null}
       <div className="card card-pad">
         <div className="mb-6">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 font-sans text-[1.0625rem] font-semibold text-ink-soft">
-            <span>{section.title}</span>
-            <span>
-              Question {position} of {total}
-            </span>
-          </div>
+          <p className="mb-2 font-sans text-[1.0625rem] font-semibold text-ink-soft">
+            {section.title}
+          </p>
           <ProgressBar done={before} of={total} label="Essentials in place" thin />
         </div>
         <div className="mb-5">
@@ -109,38 +113,44 @@ export default async function Next({
         </div>
         <h1 className="text-h1 mb-5">{next.prompt}</h1>
         <p className="text-lead mb-8 font-serif">{next.why}</p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <Link href={`/plan/${id}/add/${next.key}?then=next`} className="button">
-            {next.many ? addWords(next) : "Yes, let's write it down"}
-          </Link>
-          <form action={skipKind} className="contents">
-            <input type="hidden" name="plan" value={id} />
-            <input type="hidden" name="kind" value={next.key} />
-            <input type="hidden" name="back" value="next" />
-            <Submit kind="secondary" busy="Saving…">
-              This doesn't apply to me
-            </Submit>
-          </form>
-          <form action={skipKind} className="contents">
-            <input type="hidden" name="plan" value={id} />
-            <input type="hidden" name="kind" value={next.key} />
-            <input type="hidden" name="answer" value="not_sure" />
-            <input type="hidden" name="back" value="next" />
-            <Submit kind="secondary" busy="Saving…">
-              I'm not sure
-            </Submit>
-          </form>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-x-2 gap-y-1 border-t border-rule pt-4 -ml-4">
-          <Link href={`/plan/${id}/next?after=${next.key}`} className="button-quiet">
-            <Clock aria-hidden="true" className="size-5" />
-            Come back to this later
-          </Link>
-          <Link href={`/plan/${id}?rest=1`} className="button-quiet">
-            <Coffee aria-hidden="true" className="size-5" />
-            Stop for today
-          </Link>
-        </div>
+        <OneAnswer key={next.key}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link href={`/plan/${id}/add/${next.key}?then=next`} className="button">
+              {next.many ? addWords(next) : "Yes, let's write it down"}
+            </Link>
+            {answers.includes("doesnt_apply") ? (
+              <form action={skipKind} className="contents">
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="kind" value={next.key} />
+                <input type="hidden" name="back" value="next" />
+                <Submit kind="secondary" busy="Saving…">
+                  This doesn't apply to me
+                </Submit>
+              </form>
+            ) : null}
+            {answers.includes("not_sure") ? (
+              <form action={skipKind} className="contents">
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="kind" value={next.key} />
+                <input type="hidden" name="answer" value="not_sure" />
+                <input type="hidden" name="back" value="next" />
+                <Submit kind="secondary" busy="Saving…">
+                  I'm not sure
+                </Submit>
+              </form>
+            ) : null}
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-2 gap-y-1 border-t border-rule pt-4 -ml-4">
+            <Link href={`/plan/${id}/next?after=${next.key}`} className="button-quiet">
+              <Clock aria-hidden="true" className="size-5" />
+              Come back to this later
+            </Link>
+            <Link href={`/plan/${id}?rest=1`} className="button-quiet">
+              <Coffee aria-hidden="true" className="size-5" />
+              Stop for today
+            </Link>
+          </div>
+        </OneAnswer>
       </div>
     </Page>
   );

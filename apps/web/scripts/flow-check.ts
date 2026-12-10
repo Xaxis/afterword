@@ -50,9 +50,9 @@ try {
   step("code requested");
   await page.getByLabel("The code from the email").fill(await codeFor(email));
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/plans/);
+  // Someone new goes straight to starting their plan.
+  await page.waitForURL(/\/plans\/new/);
   step("signed in with the emailed code");
-  await page.getByRole("link", { name: "Start your plan" }).click();
   await page.getByLabel("Your full name").fill("Dorothy May Fields");
   await page.getByRole("button", { name: "Start my plan" }).click();
   await expectText(page, "Welcome, Dorothy.");
@@ -66,7 +66,7 @@ try {
   await expectText(page, "Saved.");
   step("first question answered");
   await page.getByRole("link", { name: "Contents" }).click();
-  await expectText(page, `1 of the ${ESSENTIALS} essentials are in place`);
+  await expectText(page, `1 of the ${ESSENTIALS} essentials is in place`);
   step("contents counts it");
   // A password typed into a note is named before it's saved.
   const planUrl = page.url();

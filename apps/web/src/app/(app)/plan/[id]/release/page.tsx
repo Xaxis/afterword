@@ -59,7 +59,7 @@ export default async function ReleasePage({
           {[
             "Someone in your circle tells Afterword that you have died, or can no longer manage.",
             "We email you straight away, and again on days 2, 4 and 6, with a link that stops it. Signing in stops it too.",
-            "One of your trusted contacts, in your circle for at least 30 days, confirms it within 14 days, or it lapses.",
+            "One of your trusted contacts, in your circle for at least 30 days, confirms it within 14 days. If nobody does, it ends there.",
             "Then we wait the time you choose below. Anyone in your circle can say it's a mistake.",
             "When the wait is over, each person can open what you chose for them, and nothing else. If you can't manage, that lasts 90 days unless your trusted contacts renew it.",
           ].map((step, i) => (
@@ -196,7 +196,7 @@ export default async function ReleasePage({
               <Link href={`/plan/${id}/circle/invite`}>Invite someone to your circle</Link>
             )}
           </p>
-          <Submit kind="secondary">Save</Submit>
+          <Submit kind="secondary">Save "Check on me"</Submit>
         </form>
       </section>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Email } from "@/components/Email";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -8,7 +9,7 @@ import { Submit } from "@/components/Submit";
 import { getViewer } from "@/server/auth/viewer";
 import { firstName, planTitle } from "@/server/plan/access";
 import { readInvitation } from "@/server/plan/circle";
-import { ROLE_MEANS, ROLE_NAME } from "@/server/plan/words";
+import { ROLE_NAME, roleMeans } from "@/server/plan/words";
 import { accept } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -48,9 +49,10 @@ export default async function InvitePage({
       <>
         <p className="running mb-2">An invitation</p>
         <h1 className="text-h1 mb-6">
-          {inv.inviter} has asked you to help with {planTitle(inv.planName)}
+          {inv.role === "helper"
+            ? `${inv.inviter} has asked you to help with ${planTitle(inv.planName)}`
+            : `${inv.inviter} has asked you to be a trusted contact for ${planTitle(inv.planName)}`}
         </h1>
-        <hr className="chapter-rule mb-8" />
         <p className="text-lead mb-6 font-serif">
           Afterword is where {owner} is gathering what family will need one day: wishes, documents,
           accounts and letters.
@@ -60,7 +62,7 @@ export default async function InvitePage({
             You'd be {inv.role === "helper" ? "a helper" : "a trusted contact"}
             {inv.executor ? ", and the executor" : ""}
           </dt>
-          <dd>{ROLE_MEANS[inv.role]}</dd>
+          <dd>{roleMeans(inv.role, owner)}</dd>
         </dl>
         {inv.expired ? (
           <div className="problem">
@@ -75,8 +77,15 @@ export default async function InvitePage({
         ) : viewer ? (
           <div className="inset">
             <p className="mb-4">
-              This invitation was sent to <strong>{inv.email}</strong>, but you're signed in as{" "}
-              <strong>{viewer.user.email}</strong>. Sign out, then sign in with {inv.email}.
+              This invitation was sent to{" "}
+              <strong>
+                <Email address={inv.email} />
+              </strong>
+              , but you're signed in as{" "}
+              <strong>
+                <Email address={viewer.user.email} />
+              </strong>
+              . Sign out, then sign in with {inv.email}.
             </p>
             <form action="/api/auth/signout" method="post">
               <button type="submit" className="button button-secondary">
@@ -87,8 +96,12 @@ export default async function InvitePage({
         ) : (
           <>
             <p className="mb-6">
-              To accept, sign in with <strong className="break-all">{inv.email}</strong>. If you're
-              new to Afterword, that makes your account. There's no password: we email you a code.
+              To accept, sign in with{" "}
+              <strong>
+                <Email address={inv.email} />
+              </strong>
+              . If you're new to Afterword, that makes your account. There's no password: we email
+              you a code.
             </p>
             <Link
               href={`/signin?next=${encodeURIComponent(here)}&email=${encodeURIComponent(inv.email)}`}

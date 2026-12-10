@@ -34,7 +34,7 @@ function PlanPreview() {
   return (
     <div className="relative" aria-hidden="true">
       <div className="card p-6 sm:p-7 sm:pb-20">
-        <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">Your plan</p>
+        <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">An example plan</p>
         <p className="mb-4 font-serif text-[1.75rem] leading-tight">Margaret's plan</p>
         <p className="mb-2 font-sans text-[1.0625rem] font-semibold">
           11 of {ESSENTIALS} essentials in place
@@ -82,7 +82,7 @@ export default async function Home() {
             chose, and not before.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/signin" className="button">
+            <Link href="/signin?start=1" className="button">
               Start your plan
               <ArrowRight aria-hidden="true" className="size-5" strokeWidth={2.5} />
             </Link>
@@ -101,7 +101,7 @@ export default async function Home() {
             </li>
             <li className="flex items-center gap-2">
               <Lock aria-hidden="true" className="size-5 shrink-0 text-sage" strokeWidth={2.25} />
-              Sealed with its own key
+              Each plan locked with its own key
             </li>
           </ul>
         </div>
@@ -270,7 +270,7 @@ export default async function Home() {
           <p className="text-lead mx-auto mb-8 max-w-[36rem] font-serif text-[var(--on-press)]">
             Most people begin with the people who should be told first, or where the will is kept.
           </p>
-          <Link href="/signin" className="button button-on-press">
+          <Link href="/signin?start=1" className="button button-on-press">
             Start your plan
             <ArrowRight aria-hidden="true" className="size-5" strokeWidth={2.5} />
           </Link>

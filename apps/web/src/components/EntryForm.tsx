@@ -18,16 +18,19 @@ export function EntryForm({
   item,
   then,
   cancelHref,
+  start,
 }: {
   planId: string;
   kindKey: string;
   item?: { id: string; rev: number; values: Record<string, string> };
   then?: "next";
   cancelHref: string;
+  /** What a new entry starts with, from something she already told us. */
+  start?: Record<string, string>;
 }) {
   const kind = kindOf(kindKey)!;
   const [state, action] = useActionState<EntryState, FormData>(saveEntry, { turn: 0 });
-  const values = state.values ?? item?.values ?? {};
+  const values = state.values ?? item?.values ?? start ?? {};
   const errors = state.errors ?? {};
   const main = kind.fields.filter((f) => !f.more);
   const more = kind.fields.filter((f) => f.more);

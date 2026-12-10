@@ -27,7 +27,8 @@ export default async function NewPlan() {
         </h2>
         <p>
           A plan belongs to the person it's about. Sit with them while they start it, or ask them to
-          start it and invite you as a helper. Then you can add to it together.
+          start it and invite you as a helper. Then you can add to it together. If they already
+          have, open the invitation in your email.
         </p>
       </aside>
     </Page>

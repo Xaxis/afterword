@@ -27,7 +27,6 @@ export default async function DeletePlan({
     <Page>
       <BackLink href={`/plan/${id}`}>Contents</BackLink>
       <h1 className="text-h1 mb-4">Delete this plan</h1>
-      <hr className="chapter-rule mb-8" />
       {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
       <p className="text-lead mb-6 font-serif">
         Everything in it goes: every entry, letter, paper and photo, and the record of who changed

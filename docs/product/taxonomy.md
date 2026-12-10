@@ -520,10 +520,12 @@ to the contents). The connector's `plan_overview` still counts progress for whoe
 ## Where the taxonomy is used beyond the forms
 
 **The guided start** (`apps/web/src/app/(app)/plan/[id]/next/page.tsx`). One essential per page, in
-`KINDS` order: the chapter and "question 4 of 25" as a running head, the kind's `prompt` as the
+`KINDS` order: the chapter as a running head (never "question 4 of 25"), the kind's `prompt` as the
 heading, its `why` under it, then the kind's add words ("Add a doctor") for kinds with several
-entries or "Yes, let's write it down" (one only), "This doesn't apply to me", and "Come back to this
-later". Only the planner sees it. See `flows.md`.
+entries or "Yes, let's write it down" (one only), the ways of not answering its `answers` allows
+("This doesn't apply to me", "I'm not sure"; both unless it says fewer), and "Come back to this
+later". After a save, "Saved." and its `kept`: what the family has now, in one sentence. Only the
+planner sees it. See `flows.md`.
 
 **Chapter pages** (`/plan/[id]/s/[section]`). Every kind in the section, with its `plural` as the
 heading, its entries listed, and, when empty, its `prompt` (to the planner) or its `why` (to anyone

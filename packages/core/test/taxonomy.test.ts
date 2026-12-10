@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cleanValue, cleanValues } from "../src/fields";
-import { essentials, progress, sections } from "../src/progress";
+import { essentials, progress, progressWords, sections } from "../src/progress";
 import { findSecrets, neverKept } from "../src/sensitive";
-import { addWords, entryTitle, KINDS, kindOf, SECTIONS } from "../src/taxonomy";
+import { addWords, answersFor, entryTitle, KINDS, kindOf, SECTIONS } from "../src/taxonomy";
 
 describe("the taxonomy", () => {
   it("gives every kind a known section, a unique key and its naming field", () => {
@@ -21,6 +21,33 @@ describe("the taxonomy", () => {
     const n = KINDS.filter((k) => k.essential).length;
     expect(n).toBeGreaterThanOrEqual(12);
     expect(n).toBeLessThanOrEqual(25);
+  });
+  it("says, for every kind, what the family has once it's written down", () => {
+    // Shown after "Saved." in the guided start: the research's "Done. Sarah will know who to call."
+    for (const k of KINDS) {
+      expect(k.kept, k.key).toMatch(/^[A-Z].{15,120}\.$/);
+      expect(k.kept, k.key).not.toMatch(/!|\u2014/);
+    }
+  });
+  it("offers only the ways of not answering that make sense", () => {
+    // Everyone has a name: "This doesn't apply to me" there reads as a template.
+    expect(answersFor(kindOf("me")!)).toEqual([]);
+    for (const key of ["certificate", "id_document", "contact", "care_wishes"]) {
+      expect(answersFor(kindOf(key)!), key).toEqual(["not_sure"]);
+    }
+    expect(answersFor(kindOf("pet")!)).toEqual(["doesnt_apply", "not_sure"]);
+  });
+  it("asks first for only a name, a birth date and a birthplace", () => {
+    const me = kindOf("me")!;
+    expect(me.fields.filter((f) => !f.more).map((f) => f.key)).toEqual([
+      "legal_name",
+      "born_on",
+      "born_in",
+    ]);
+  });
+  it("counts what's in place in plain grammar", () => {
+    expect(progressWords({ done: 1, of: 25 })).toBe("1 of the 25 essentials is in place.");
+    expect(progressWords({ done: 2, of: 25 })).toBe("2 of the 25 essentials are in place.");
   });
   it("asks for no secret: no field takes a password, PIN or full number", () => {
     for (const k of KINDS) {

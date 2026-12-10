@@ -498,6 +498,13 @@
     background: var(--press-wash);
     text-decoration: none;
   }
+  /* A question whose answer is being saved: the other answers rest until the next page. */
+  .answering {
+    cursor: progress;
+  }
+  .answering :is(a, button):not([aria-disabled="true"]) {
+    opacity: 0.5;
+  }
   .button-quiet-warning {
     color: var(--oxblood);
   }
@@ -636,8 +643,7 @@
     border: 0;
     border-top: 1px solid var(--rule);
   }
-  /* Under a title on screen the cards do the grouping, so the rule is space only; in print it is a
-   * 2px rule, the way a book opens a chapter. */
+  /* Only printed pages draw a rule under a title, the way a book opens a chapter (below). */
   .chapter-rule {
     border: 0;
   }

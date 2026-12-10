@@ -34,6 +34,9 @@ export default async function Plans({
     !sp.recovered
   )
     redirect(`/plan/${plans[0]!.id}`);
+  // Someone new, with no plan and nobody waiting for them: straight to starting their own.
+  if (!plans.length && !invitations.length && !sp.left && !sp.stay && !sp.deleted)
+    redirect("/plans/new");
   const own = plans.find((p) => p.role === "planner");
   const others = plans.filter((p) => p.role !== "planner");
 

@@ -5,6 +5,7 @@ import { InviteForm } from "@/components/InviteForm";
 import { Page } from "@/components/Page";
 import { firstName } from "@/server/plan/access";
 import { pagePlan } from "@/server/plan/page";
+import { roleMeans } from "@/server/plan/words";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invite someone" };
@@ -25,7 +26,14 @@ export default async function Invite({ params }: { params: Promise<{ id: string 
           : `${firstName(p.name)} will be asked first. Nobody is invited until ${firstName(p.name)} says yes.`}
       </p>
       <div className="card card-pad">
-        <InviteForm planId={id} isPlanner={p.isPlanner} />
+        <InviteForm
+          planId={id}
+          isPlanner={p.isPlanner}
+          means={{
+            helper: roleMeans("helper", p.isPlanner ? undefined : firstName(p.name)),
+            trusted: roleMeans("trusted", p.isPlanner ? undefined : firstName(p.name)),
+          }}
+        />
       </div>
     </Page>
   );

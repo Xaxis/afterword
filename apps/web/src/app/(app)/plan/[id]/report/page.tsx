@@ -65,7 +65,6 @@ export default async function ReportPage({
             {r.reporter.name === "you" ? "You" : r.reporter.name} told Afterword that {owner}{" "}
             {r.kind === "death" ? "has died" : "can no longer manage their own affairs"}
           </h1>
-          <hr className="chapter-rule mb-8" />
           <dl className="mb-10 space-y-3">
             <div>
               <dt className="font-sans font-bold">When</dt>
@@ -161,7 +160,6 @@ export default async function ReportPage({
       ) : (
         <>
           <h1 className="text-h1 mb-4">Let Afterword know about {owner}</h1>
-          <hr className="chapter-rule mb-6" />
           {open ? (
             <p className="inset mb-8">
               {owner}'s plan is open to the people who look after things until{" "}

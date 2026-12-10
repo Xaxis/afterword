@@ -2,6 +2,7 @@ import { Pencil, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { Email } from "@/components/Email";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
@@ -9,7 +10,7 @@ import { Avatar, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { pagePlan } from "@/server/plan/page";
-import { dateWords, ROLE_MEANS, ROLE_NAME } from "@/server/plan/words";
+import { dateWords, ROLE_NAME, roleMeans } from "@/server/plan/words";
 import { circleAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -165,13 +166,13 @@ export default async function Circle({
                   <p className="font-sans text-[1.125rem]">{m.relationship}</p>
                 ) : null}
                 {m.email ? (
-                  <p className="font-sans text-[1.125rem] text-ink-soft [overflow-wrap:anywhere]">
-                    {m.email}
+                  <p className="font-sans text-[1.125rem] text-ink-soft">
+                    <Email address={m.email} />
                   </p>
                 ) : null}
                 <p className="note mt-2">
                   {m.status === "joined"
-                    ? ROLE_MEANS[m.role]
+                    ? roleMeans(m.role, p.isPlanner ? undefined : owner)
                     : m.status === "invited"
                       ? "Invited. They haven't accepted yet."
                       : "The invitation ran out before they accepted."}
@@ -215,7 +216,7 @@ export default async function Circle({
           {(["helper", "trusted"] as const).map((r) => (
             <div key={r} className="mb-3">
               <dt className="font-sans font-bold">{ROLE_NAME[r]}</dt>
-              <dd>{ROLE_MEANS[r]}</dd>
+              <dd>{roleMeans(r, p.isPlanner ? undefined : owner)}</dd>
             </div>
           ))}
           <div>

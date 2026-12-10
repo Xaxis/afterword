@@ -50,7 +50,6 @@ export default async function NotesEmail({
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">Notes by email</h1>
-      <hr className="chapter-rule mb-6" />
       <p className="text-lead mb-8 font-serif">
         Your plan can have its own email address. Send it a photo, a document or a few lines, from
         your phone or computer, and Afterword reads it the same way: it suggests what to add, and

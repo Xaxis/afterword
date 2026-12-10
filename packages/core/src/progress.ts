@@ -97,5 +97,5 @@ export function sections(t: Tally): SectionState[] {
 export function progressWords(p: Pick<Progress, "done" | "of">): string {
   if (p.done === 0) return "Start with one thing. You can stop whenever you like and pick up here.";
   if (p.done === p.of) return "Every essential is in place. Your family will know where to start.";
-  return `${p.done} of the ${p.of} essentials are in place.`;
+  return `${p.done} of the ${p.of} essentials ${p.done === 1 ? "is" : "are"} in place.`;
 }
