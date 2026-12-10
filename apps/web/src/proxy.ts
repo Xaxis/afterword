@@ -20,6 +20,7 @@ const PUBLIC: RegExp[] = [
   /^\/(signin|privacy|security|terms|how-it-works|for-families|assistants)$/,
   /^\/invite\/[A-Za-z0-9_-]{20,80}$/,
   /^\/here\/[A-Za-z0-9_-]{20,80}$/,
+  /^\/fine\/[A-Za-z0-9_-]{20,80}$/,
   // A letter emailed to someone outside the circle: its link is the proof (server/plan/letters.ts).
   /^\/letter\/[A-Za-z0-9_-]{43}(\/file\/f_[0-9A-Za-z]{14})?$/,
   /^\/api\/auth\/(code|verify|signout)$/,

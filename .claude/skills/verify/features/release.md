@@ -3,7 +3,7 @@
 When the planner dies or can no longer manage, the circle reports it, a second person confirms,
 and after a wait the planner can stop with one press, each part goes to the people chosen.
 
-<!-- covers: page:/plan/[id]/report, page:/plan/[id]/release, page:/here/[token], api:GET /api/cron/release, page:/letter/[token], api:GET /letter/[token]/file/[file] -->
+<!-- covers: page:/plan/[id]/report, page:/plan/[id]/release, page:/here/[token], page:/fine/[token], api:GET /api/cron/release, page:/letter/[token], api:GET /letter/[token]/file/[file] -->
 
 ## Sub-features
 
@@ -37,6 +37,18 @@ and after a wait the planner can stop with one press, each part goes to the peop
   release (never an incapacity one) the cron emails each a link, `/letter/<43 chars>`, to a page
   with only that letter and its photos (`/letter/<link>/file/<file id>`). Taking the plan back or
   removing the letter stops the link.
+- check on me (`server/plan/touch.ts`, migration 0009; the card `#check-on-me` on
+  `/plan/<id>/release`): off unless the planner chooses 3, 6 or 12 months. After that long without
+  the planner opening their plan (`planner_seen_at`), the daily maintain cron starts a round:
+  "Are you all right, June?" on days 0, 7, 14 and 21, each with the same `/fine/<token>` link
+  (`fineToken`, an HMAC of the plan and the round's start, stored as `fine_hash`), and on day 30
+  "Please check on June" to everyone joined in the circle. It never starts a release. Any sign of
+  the planner (`signOfLife` in life.ts: a site visit, "I'm here", "I'm fine") ends the round, and
+  if the circle was asked, they get "June is all right". A helper's or an assistant's visit doesn't.
+- fine (`/fine/[token]`): "I'm fine" without signing in, a press (mail scanners follow links); a
+  used or ended link says "Nothing is waiting on this link".
+- the yearly note: a trusted contact joined a year ago (or reminded a year ago) gets "You're still
+  June's trusted contact" (`members.reminded_at`). Helpers don't.
 - cron (`/api/cron/release`, every 15 minutes): lapses unconfirmed reports, sends reminders,
   releases what's due, sends letters whose wait is over, ends incapacity releases at 90 days, then takes waiting email and reads
   waiting notes; pings Overlook's "Release cron" heartbeat.
@@ -46,7 +58,7 @@ and after a wait the planner can stop with one press, each part goes to the peop
 - Contents page (helper or trusted), under "Also" -> "Let Afterword know something has happened to
   Margaret" (`/plan/<id>/report`).
 - Planner: contents, in the "More" card -> "How your plan is passed on" (`/plan/<id>/release`).
-- The `/here/<token>` link in the planner's alert mail.
+- The `/here/<token>` link in the planner's alert mail; the `/fine/<token>` link in a check-in.
 - The `/letter/<link>` link in "A letter from ..." mail to someone outside the circle; signed out.
 - Vercel cron, or `curl` with the cron secret.
 
@@ -56,7 +68,10 @@ Static: `test/release.test.ts` (reports, confirmation, waits, stops, lapse, rele
 the first link still working after reminders, the planner told of a confirmation, taking back);
 `test/letters.test.ts` (planner only, letters only, sealed address, sent once after the wait,
 never on incapacity, the link opens that letter and its files alone, stopped by taking back or
-removing); `test/proxy.test.ts` (both letter routes get past the sign-in door).
+removing); `test/touch.test.ts` (check-ins on days 0, 7, 14 and 21, the circle asked on day 30
+and once, no release or report, "I'm fine" ends the round once and tells the circle, the planner's
+visit ends it and a helper's doesn't, planner only; the trusted contact's yearly note);
+`test/proxy.test.ts` (both letter routes and `/fine/` get past the sign-in door).
 
 Runtime (from `apps/web`):
 
@@ -64,6 +79,7 @@ Runtime (from `apps/web`):
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/release-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/takeback-check.ts $PORT
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/letters-check.ts $PORT
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/touch-check.ts $PORT
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/letter/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-secret-0123456789'
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
@@ -75,7 +91,11 @@ Margaret stops it from the link in her mail without signing in; Sarah reports th
 manage, Tom confirms, and Margaret opening her plan stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
 is taken back with one press); letters-check prints `letters check passed` (a throwaway plan's
 letter gets an address, the plan is marked passed on four days ago, the cron sends the mail, and a
-signed-out browser reads the letter at both widths; it erases its plan); a made-up letter link
+signed-out browser reads the letter at both widths; it erases its plan); touch-check prints `touch
+check passed` (a throwaway planner turns on "Check on me" at six months and sets "Emails about your
+plan" to once a year, the daily job run 400 days ahead mails "Are you all right, June?", and a
+signed-out browser presses "I'm fine" on its link, which ends the round; a second press finds
+nothing; `.local/shots/touch-*.png`; it erases its plan); a made-up letter link
 answers 200 with "This link doesn't open a letter"; the cron answers
 `{"ok":true,"lapsed":…,"reminded":…,"released":…,"letters":…,"ended":…,"emails":…,"notes":…}` with the
 secret and 401 without it.
@@ -84,8 +104,8 @@ secret and 401 without it.
 
 - release-check clears the demo plan's reports first and backdates the demo circle to 60 days in
   it (as `scripts/demo.ts` makes it), so Tom may confirm; it never releases the demo plan.
-- A new migration (0006 added `reports.evidence_sealed`) needs the dev server restarted before
-  the release pages work.
+- A new migration (0006 added `reports.evidence_sealed`, 0009 the keeping-in-touch columns) needs
+  the dev server restarted before the release pages work.
 - `runRelease(now)` with no list covers every plan in the database, as the cron does. Test files
   share one database and run at once, so a test always passes its own plans
   (`runRelease(later(8), [planId])`): a run dated weeks ahead once lapsed another file's report.

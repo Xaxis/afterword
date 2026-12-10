@@ -6,6 +6,7 @@ import { BackLink } from "@/components/BackLink";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
+import { listMembers } from "@/server/plan/circle";
 import { pagePlan } from "@/server/plan/page";
 import {
   type PreviewItem,
@@ -13,7 +14,8 @@ import {
   type Received as ReceivedShape,
   WAITS,
 } from "@/server/plan/release";
-import { saveWait } from "../release-actions";
+import { CHECK_ON_MONTHS, spanWords } from "@/server/plan/touch";
+import { saveCheckOn, saveWait } from "../release-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Passing your plan on" };
@@ -30,7 +32,8 @@ export default async function ReleasePage({
   const here = `/plan/${id}/release`;
   const { p, viewer } = await pagePlan(id, here);
   if (!p.isPlanner) redirect(`/plan/${id}/report`);
-  const shares = await preview(p);
+  const [shares, members] = await Promise.all([preview(p), listMembers(p)]);
+  const askable = members.filter((m) => !m.isYou && m.status === "joined");
   const reporters = shares.people;
 
   return (
@@ -125,6 +128,76 @@ export default async function ReleasePage({
             </Link>
           </>
         )}
+      </section>
+
+      <section
+        id="check-on-me"
+        aria-labelledby="h-checkon"
+        className="card card-pad mb-6 scroll-mt-8"
+      >
+        <h2 id="h-checkon" className="text-h2 mb-3">
+          Check on me
+        </h2>
+        {sp.checkon ? (
+          <p role="status" className="inset inset-ok mb-5 font-sans text-[1.1875rem]">
+            {sp.checkon === "on"
+              ? "Saved. We'll check on you if we don't hear from you."
+              : "Saved. We won't check on you."}
+          </p>
+        ) : null}
+        <p className="mb-3">
+          If you live alone, Afterword can notice when we haven't heard from you. If you haven't
+          opened your plan for the time you choose, we email to ask if you're all right, four times
+          over three weeks. If there's still no answer, we ask the people in your circle to check on
+          you.
+        </p>
+        <p className="mb-5">
+          It never passes your plan on. Opening your plan, or pressing "I'm fine" in one of our
+          emails, is all it takes.
+        </p>
+        <form action={saveCheckOn}>
+          <input type="hidden" name="plan" value={id} />
+          <fieldset className="mb-5">
+            <legend className="mb-2 font-sans text-[1.1875rem] font-semibold">
+              Check on me if you haven't heard from me in
+            </legend>
+            {CHECK_ON_MONTHS.map((m) => (
+              <label key={m} className="choice">
+                <input
+                  type="radio"
+                  name="months"
+                  value={m}
+                  defaultChecked={p.plan.check_on_months === m}
+                />
+                <span>
+                  {spanWords(m).replace(/^./, (c) => c.toUpperCase())}
+                  {m === 6 ? " (most people who use it choose this)" : ""}
+                </span>
+              </label>
+            ))}
+            <label className="choice">
+              <input
+                type="radio"
+                name="months"
+                value="off"
+                defaultChecked={p.plan.check_on_months === null}
+              />
+              <span>Don't check on me</span>
+            </label>
+          </fieldset>
+          <p className="note mb-5">
+            {askable.length
+              ? `We would ask ${askable
+                  .map((m) => m.name)
+                  .join(", ")
+                  .replace(/, ([^,]*)$/, " and $1")}.`
+              : "There's nobody in your circle yet for us to ask. "}
+            {askable.length ? null : (
+              <Link href={`/plan/${id}/circle/invite`}>Invite someone to your circle</Link>
+            )}
+          </p>
+          <Submit kind="secondary">Save</Submit>
+        </form>
       </section>
 
       <section aria-labelledby="h-who" className="card card-pad mb-8">

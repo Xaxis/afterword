@@ -11,8 +11,10 @@ import { billingPortal, keeperCheckout } from "@/server/billing";
 import { env } from "@/server/env";
 import { logEvent } from "@/server/events";
 import { AppError } from "@/server/http";
+import { openPlan } from "@/server/plan/access";
 import { removeOwnKey, setOwnKey } from "@/server/plan/own-key";
 import { isNextSignal, messageFor } from "@/server/plan/page";
+import { setNudge } from "@/server/plan/touch";
 
 const back = (note: string) => redirect(`/settings?${note}#${note.split("=")[0]}`);
 
@@ -134,4 +136,18 @@ export async function manageBilling(): Promise<void> {
     redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#plan`);
   }
   redirect(url);
+}
+
+/** "Emails about your plan": every 3, 6 or 12 months, or never. */
+export async function saveNudge(form: FormData): Promise<void> {
+  const v = await requireViewer("/settings");
+  const months = String(form.get("months") ?? "");
+  try {
+    const p = await openPlan(v.actor, v.user.id, String(form.get("plan") ?? ""));
+    await setNudge(p, months === "never" ? null : Number(months));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#emails`);
+  }
+  back("emails=1");
 }

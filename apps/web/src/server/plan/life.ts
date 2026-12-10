@@ -46,6 +46,29 @@ export async function signOfLife(
   plan: { id: string; release_state: string },
   planName: string,
 ): Promise<{ stopped: "report" | "incapacity" | null }> {
+  // "Check on me": any sign of the planner ends a round of check-ins. If the circle was asked to
+  // check on them, the circle hears they're all right.
+  const [round] = await pg()<{ circle_asked_at: Date | null }[]>`
+    update afterword.plans p set checkin_started_at = null, checkins_sent = 0, circle_asked_at = null,
+      fine_hash = null
+    from (select id, circle_asked_at from afterword.plans
+          where id = ${plan.id} and checkin_started_at is not null for update) old
+    where p.id = old.id
+    returning old.circle_asked_at`;
+  if (round) {
+    await logEvent(actor, { planId: plan.id, action: "touch.round_ended" });
+    if (round.circle_asked_at) {
+      await tellCircle(
+        plan.id,
+        planName,
+        `${first(planName)} is all right`,
+        [
+          `${first(planName)} has been in touch with Afterword, so there's no need to check on them for us. Thank you for looking out for them.`,
+        ],
+        `fine:${plan.id}:${round.circle_asked_at.toISOString()}`,
+      );
+    }
+  }
   const stopped = await pg()<{ id: string; kind: string }[]>`
     update afterword.reports set status = 'cancelled', cancelled_at = now(), cancelled_by = ${actor.id},
       cancel_reason = 'planner', cancel_hash = null

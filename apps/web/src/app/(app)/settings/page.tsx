@@ -1,4 +1,4 @@
-import { ALargeSmall, Archive, Bot, Fingerprint, LogOut, UserRound } from "lucide-react";
+import { ALargeSmall, Archive, Bot, Fingerprint, LogOut, Mail, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -13,7 +13,9 @@ import { browserName } from "@/server/auth/people";
 import { listSessions } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { keeperPrice, money, planSummary } from "@/server/billing";
+import { listPlans } from "@/server/plan/access";
 import { ownKeyShown } from "@/server/plan/own-key";
+import { NUDGE_MONTHS, spanWords } from "@/server/plan/touch";
 import { dateWords } from "@/server/plan/words";
 import {
   disconnect,
@@ -22,6 +24,7 @@ import {
   getKeeper,
   manageBilling,
   saveName,
+  saveNudge,
   saveOwnKey,
   savePages,
   signOutOne,
@@ -38,14 +41,16 @@ export default async function Settings({
 }) {
   const sp = await searchParams;
   const v = await requireViewer("/settings");
-  const [passkeys, sessions, connections, ownKey, plan, price] = await Promise.all([
+  const [passkeys, sessions, connections, ownKey, plan, price, plans] = await Promise.all([
     listPasskeys(v.user.id),
     listSessions(v.user.id),
     listConnections(v.user.id),
     ownKeyShown(v.user.id),
     planSummary(v.user.id),
     keeperPrice(),
+    listPlans(v.user.id),
   ]);
+  const ownPlans = plans.filter((x) => x.role === "planner" && x.state === "none");
   const limit = (k: string) => plan?.limits[k]?.limit;
   // This device first, then the five seen most recently; the rest are summed up.
   const shownSessions = [
@@ -162,6 +167,65 @@ export default async function Settings({
           <p className="note mt-4">
             When a plan is passed on after a death, billing stops that day, and the family reads it
             free. Nothing is ever deleted because a payment stops.
+          </p>
+        </section>
+      ) : null}
+
+      {ownPlans.length ? (
+        <section id="emails" aria-labelledby="h-emails" className="card card-pad mb-6 scroll-mt-8">
+          <h2 id="h-emails" className="text-h2 mb-2 flex items-center gap-3">
+            <span className="icon-chip" aria-hidden="true">
+              <Mail className="size-6" strokeWidth={1.75} />
+            </span>
+            Emails about your plan
+          </h2>
+          <p className="mb-5">
+            When your plan hasn't been changed or opened for a while, we send one short email saying
+            when you last changed it, in case something has changed since. Nothing from your plan is
+            ever in it.
+          </p>
+          {ownPlans.map((op) => (
+            <form key={op.id} action={saveNudge} className="mb-2">
+              <input type="hidden" name="plan" value={op.id} />
+              <fieldset className="mb-5">
+                <legend className="label">
+                  {ownPlans.length > 1 ? `For ${op.title}: write` : "Write to me"}
+                </legend>
+                {NUDGE_MONTHS.map((m) => (
+                  <label key={m} className="choice">
+                    <input
+                      type="radio"
+                      name="months"
+                      value={m}
+                      defaultChecked={op.nudgeMonths === m}
+                    />
+                    <span>
+                      {m === 12 ? "Once a year" : `Every ${spanWords(m)}`}
+                      {m === 6 ? " (most people choose this)" : ""}
+                    </span>
+                  </label>
+                ))}
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="months"
+                    value="never"
+                    defaultChecked={op.nudgeMonths === null}
+                  />
+                  <span>Never</span>
+                </label>
+              </fieldset>
+              <Submit kind="secondary">Save</Submit>
+              {sp.emails ? (
+                <span role="status" className="ml-4 font-sans">
+                  Saved.
+                </span>
+              ) : null}
+            </form>
+          ))}
+          <p className="note mt-4">
+            If you live alone, Afterword can also check on you when we haven't heard from you: see{" "}
+            <Link href={`/plan/${ownPlans[0]!.id}/release#check-on-me`}>Check on me</Link>.
           </p>
         </section>
       ) : null}

@@ -22,6 +22,10 @@ export interface PlanRow {
   wait_days: number;
   planner_seen_at: Date | null;
   home_state: string | null;
+  /** "Your plan, six months on": every 3, 6 or 12 months, or never (null). */
+  nudge_months: number | null;
+  /** "Check on me" after 3, 6 or 12 months of silence; off (null) unless chosen. */
+  check_on_months: number | null;
   created_at: Date;
   updated_at: Date;
   revision: number;
@@ -64,7 +68,7 @@ export interface OpenPlan {
 
 export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
 export const memberRelAad = (m: { id: string }) => `member:${m.id}:relationship`;
-const planNameAad = (id: string) => `plan:${id}:name`;
+export const planNameAad = (id: string) => `plan:${id}:name`;
 
 export function memberName(key: Buffer, m: MemberRow): string {
   return unseal(key, m.name_sealed, memberNameAad(m));
@@ -132,10 +136,17 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
 }
 
 /** The plans a person can open, newest first, their own first. */
-export async function listPlans(
-  userId: string,
-): Promise<
-  { id: string; title: string; name: string; role: Role; state: ReleaseState; executor: boolean }[]
+export async function listPlans(userId: string): Promise<
+  {
+    id: string;
+    title: string;
+    name: string;
+    role: Role;
+    state: ReleaseState;
+    executor: boolean;
+    /** How often the planner hears about it (touch.ts); only meaningful to the planner. */
+    nudgeMonths: number | null;
+  }[]
 > {
   const rows = await pg()<(PlanRow & { role: Role; executor: boolean })[]>`
     select p.*, m.role, m.executor
@@ -153,6 +164,7 @@ export async function listPlans(
       role: r.role,
       state: r.release_state,
       executor: r.executor,
+      nudgeMonths: r.nudge_months,
     };
   });
 }

@@ -518,3 +518,38 @@ reached, nobody is stopped.
 
 Driven by `test/billing.test.ts` against a fake Admission; the Settings card by `shots.ts settings`
 against Admission's test mode.
+
+## 18. Keeping in touch
+
+`apps/web/src/server/plan/touch.ts`, run daily by `/api/cron/maintain`. No email carries anything
+from the plan but first names and dates.
+
+**"Your plan, six months on."** When a plan hasn't been changed or opened in the time its planner
+chose, Afterword writes once (research 07, the nudge email): "Hello June, You last changed your
+plan on September 4. Nothing needs doing. If something has changed, such as a new address, a new
+bank or someone new in your life, it takes a few minutes to update." with **"Open your plan"**, and
+"You can change how often we write, or stop these emails, in Settings." Settings, "Emails about
+your plan": every three months, every six months (most people choose this, and it's where a plan
+starts), once a year, or never. Never after a death.
+
+**Check on me** (research 03, section 1.9), a card on "How your plan is passed on": "If you live
+alone, Afterword can notice when we haven't heard from you..." Off until the planner chooses three
+months, six months (most people who use it choose this) or a year; it names who would be asked, or
+says "There's nobody in your circle yet for us to ask" with "Invite someone to your circle". After
+that long without the planner opening their plan on the site, she gets "Are you all right, June?"
+on days 0, 7, 14 and 21, each with the same **"I'm fine"** link: "If we don't hear from you by
+January 9, we'll ask the people in your circle to check on you. Nothing in your plan is passed on
+because of this." The link opens `/fine/<token>`, "Are you all right?", with one button (a press,
+since mail scanners follow links); then "Thank you. We're glad you're well." On day 30 everyone
+joined in her circle gets "Please check on June": "We haven't heard from June in seven months...
+Please check on June: a call or a visit... Nothing in June's plan is passed on because of this. If
+June has died or can no longer manage their own affairs, you can tell Afterword from the plan's
+page." Silence never starts a release. Her visit, "I'm here" or "I'm fine" ends the round; if her
+circle was asked, they get "June is all right". A helper's visit or an assistant's call doesn't.
+Text messages and a phone call on day 14, as the research suggests, wait on a text-message
+provider.
+
+**A trusted contact's yearly note** (research 03, section 1.3): a year after joining, and each
+year after, "You're still June's trusted contact... Nothing is needed from you now. If June dies or
+can no longer manage their own affairs, you can tell Afterword... If you'd rather not be June's
+trusted contact any more, tell June: they can change their circle at any time."

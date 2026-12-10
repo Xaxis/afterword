@@ -10,6 +10,7 @@ import {
   stopReport,
   takeBackPlan,
 } from "@/server/plan/release";
+import { setCheckOn } from "@/server/plan/touch";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -66,6 +67,21 @@ export async function saveWait(form: FormData): Promise<void> {
     redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
   }
   redirect(`${back}?saved=1`);
+}
+
+/** "Check on me": after how many months of silence, or off. */
+export async function saveCheckOn(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}/release`;
+  const months = str(form, "months");
+  try {
+    const { p } = await pagePlan(planId, back);
+    await setCheckOn(p, months === "off" ? null : Number(months));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}#check-on-me`);
+  }
+  redirect(`${back}?checkon=${months === "off" ? "off" : "on"}#check-on-me`);
 }
 
 /** The planner, alive, after a death release: "It's me: take my plan back". */

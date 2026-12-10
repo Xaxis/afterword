@@ -17,8 +17,10 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
 - settings: name, how pages look (size of the writing: Regular, Larger 112.5%, Largest 125%,
   kept in the `aw_text` cookie and set on the root, which scales everything since all sizes are
   rem; light/dark/device in `aw_pages`), devices (this one plus the 5 latest, then
-  "And N more"), connected assistants with Disconnect, and the optional own AI key (Anthropic or
-  OpenAI), checked with one request before it's sealed.
+  "And N more"), connected assistants with Disconnect, the optional own AI key (Anthropic or
+  OpenAI), checked with one request before it's sealed, and "Emails about your plan" (`#emails`,
+  for each plan the person plans: every three or six months, once a year or never; `setNudge`,
+  server/plan/touch.ts; proven by touch-check and `test/touch.test.ts`).
 - your plan (billing, `server/billing.ts`, Admission product `afterword`): with `ADMISSION_KEY`
   set, Settings shows "Your plan: Free" or "Keeper", Free's limits (circle 3, letters 3, 100 MB,
   20 note pages a month), "Get Keeper" (Stripe Checkout, test mode) once Admission has a Keeper

@@ -9,12 +9,14 @@ import { beat } from "@/server/overlook";
 import { sweepEntryFiles } from "@/server/plan/entry-files";
 import { sweepRemoved } from "@/server/plan/items";
 import { sweepNotes } from "@/server/plan/notes";
+import { keepInTouch } from "@/server/plan/touch";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Daily: drops spent codes, sessions, limits and challenges, entries and papers removed 30 days
- * ago (with their stored bytes), and notes (with their photos) older than 30 days.
+ * ago (with their stored bytes), and notes (with their photos) older than 30 days; then keeps in
+ * touch (touch.ts): "Your plan, six months on", "Check on me", and trusted contacts' yearly note.
  */
 export async function GET(req: Request) {
   if (!cronAllowed(req)) return new Response("Not allowed", { status: 401 });
@@ -32,6 +34,7 @@ export async function GET(req: Request) {
       inbound: (
         await pg()`delete from afterword.inbound_events where received_at < now() - interval '30 days'`
       ).count,
+      touch: await keepInTouch(),
     };
     await beat("OVERLOOK_BEAT_MAINTAIN");
     return json(200, { ok: true, counts });

@@ -344,6 +344,16 @@
       "tests": []
     },
     {
+      "id": "page:/fine/[token]",
+      "kind": "page",
+      "entry": "apps/web/src/app/fine/[token]/page.tsx",
+      "reach": "http://localhost:$PORT/fine/[token]",
+      "area": "fine",
+      "tests": [
+        "apps/web/test/proxy.test.ts"
+      ]
+    },
+    {
       "id": "page:/for-families",
       "kind": "page",
       "entry": "apps/web/src/app/(site)/for-families/page.tsx",
@@ -430,6 +440,7 @@
         "apps/web/test/release.test.ts",
         "apps/web/test/sharing.test.ts",
         "apps/web/test/steps.test.ts",
+        "apps/web/test/touch.test.ts",
         "apps/web/test/world.ts"
       ]
     },
@@ -460,7 +471,8 @@
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/sharing.test.ts",
-        "apps/web/test/steps.test.ts"
+        "apps/web/test/steps.test.ts",
+        "apps/web/test/touch.test.ts"
       ]
     },
     {
@@ -482,7 +494,8 @@
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/sharing.test.ts",
-        "apps/web/test/steps.test.ts"
+        "apps/web/test/steps.test.ts",
+        "apps/web/test/touch.test.ts"
       ]
     },
     {

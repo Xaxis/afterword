@@ -132,6 +132,12 @@ The planner can preview what everyone, one person, or nobody would receive. Entr
 checked are passed on too, so the preview names them "(not yet checked)", and the release email
 goes to everyone who receives any entry, checked or not.
 
+**Silence never releases anything.** "Check on me" (`server/plan/touch.ts`, flows section 18) only
+writes: to the planner after the months of silence they chose, then to their circle on day 30 of a
+round. Its "I'm fine" link is an HMAC of the plan and the round's start (`fineToken`), stored only
+as a hash, the same in each email of a round and dead once the round ends; it takes a press, and
+it is a sign of life like "I'm here". The emails carry first names and dates, nothing from the plan.
+
 **Only the planner's own visit to the site is a sign of life.** An assistant answering whoever holds
 the planner's Claude or ChatGPT account must never stop a release (`openPlan()` checks
 `actor.via === "site"`, proven in `apps/web/test/mcp.test.ts`).
