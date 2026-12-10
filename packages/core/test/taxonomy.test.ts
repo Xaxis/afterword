@@ -18,7 +18,7 @@ describe("the taxonomy", () => {
   it("keeps the essentials to a list a person can finish", () => {
     const n = KINDS.filter((k) => k.essential).length;
     expect(n).toBeGreaterThanOrEqual(12);
-    expect(n).toBeLessThanOrEqual(20);
+    expect(n).toBeLessThanOrEqual(22);
   });
   it("asks for no secret: no field takes a password, PIN or full number", () => {
     for (const k of KINDS) {
@@ -44,7 +44,7 @@ describe("values", () => {
 
 describe("progress", () => {
   it("counts an essential done by an entry or by 'doesn't apply'", () => {
-    const t = { counts: { me: 1, will: 0 }, skipped: new Set(["pet", "will"]) };
+    const t = { counts: { me: 1, will: 0 }, skipped: new Set(["military", "will"]) };
     const all = essentials(t);
     expect(all.find((e) => e.kind.key === "me")!.state).toBe("done");
     expect(all.find((e) => e.kind.key === "will")!.state).toBe("skipped");

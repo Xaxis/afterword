@@ -4,6 +4,7 @@
  * page; then a typed secret is caught before saving. Usage: heavy pnpm exec tsx scripts/flow-check.ts [port]
  */
 import { readdir, readFile } from "node:fs/promises";
+import { KINDS } from "@afterword/core";
 import { chromium, type Page } from "playwright";
 import { root } from "./local-env";
 
@@ -11,6 +12,7 @@ const port = Number(process.argv[2] ?? process.env.PORT ?? 3570);
 const base = `http://localhost:${port}`;
 const mailDir = `${root}/.local/mail-${port}`;
 const email = `check.${Date.now()}@example.com`;
+const ESSENTIALS = KINDS.filter((k) => k.essential).length;
 
 async function codeFor(address: string): Promise<string> {
   for (let i = 0; i < 40; i++) {
@@ -64,7 +66,7 @@ try {
   await expectText(page, "Saved.");
   step("first question answered");
   await page.getByRole("link", { name: "Contents" }).click();
-  await expectText(page, "1 of the 19 essentials are in place");
+  await expectText(page, `1 of the ${ESSENTIALS} essentials are in place`);
   step("contents counts it");
   // A password typed into a note is named before it's saved.
   const planUrl = page.url();

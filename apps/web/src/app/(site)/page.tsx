@@ -1,4 +1,4 @@
-import { SECTIONS } from "@afterword/core";
+import { KINDS, SECTIONS } from "@afterword/core";
 import {
   ArrowRight,
   Bot,
@@ -20,6 +20,8 @@ import { getViewer } from "@/server/auth/viewer";
 
 export const dynamic = "force-dynamic";
 
+const ESSENTIALS = KINDS.filter((k) => k.essential).length;
+
 /** What a plan looks like, drawn from the real pieces: shown beside the opening words. */
 function PlanPreview() {
   const rows = [
@@ -35,10 +37,10 @@ function PlanPreview() {
         <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">Your plan</p>
         <p className="mb-4 font-serif text-[1.75rem] leading-tight">Margaret's plan</p>
         <p className="mb-2 font-sans text-[1.0625rem] font-semibold">
-          11 of 19 essentials in place
+          11 of {ESSENTIALS} essentials in place
         </p>
         <div className="progress mb-6">
-          <span style={{ width: "58%" }} />
+          <span style={{ width: `${Math.round((11 / ESSENTIALS) * 100)}%` }} />
         </div>
         <ul className="rows list-none p-0">
           {rows.map((r) => (

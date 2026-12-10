@@ -9,7 +9,7 @@ It lives in one file, `packages/core/src/taxonomy.ts`, and nothing else defines 
 guided start, progress, the notes reader, the connector for Claude and ChatGPT, the release preview
 and the printed plan all read it from there. Change it in one place and every one of those follows.
 
-As built: **9 sections, 47 kinds, 19 essentials, 14 kinds that hold only one entry.**
+As built: **9 sections, 48 kinds, 21 essentials, 14 kinds that hold only one entry.**
 
 ## Why the plan is shaped this way
 
@@ -218,7 +218,7 @@ family can find the rest on your card or tax papers.").
 | `contact` | Person to tell | Yes | No | Open |
 | `advisor` | Professional (heading: "Lawyer, accountant and other professionals") | No | No | Practical |
 | `dependent` | Someone who depends on me | No | No | Practical |
-| `pet` | Pet | No | No | Open |
+| `pet` | Pet | Yes | No | Open |
 
 Fields:
 - `contact`: name, relationship, phone (phone), email (email), when (choice: Right away, In the first few days, When there's news of the service, Later); more: address (long), notes (long)
@@ -243,6 +243,7 @@ plan; the circle (`/plan/[id]/circle`) is people with their own sign-in. See `fl
 | `medication` | Medicine | Yes | No | Health |
 | `condition` | Health condition or allergy | No | No | Health |
 | `health_insurance` | Health insurance | No | No | Health |
+| `long_term_care` | Long-term care insurance | Yes | No | Health |
 | `organ_donation` | Organ and body donation | No | Yes | Open |
 
 Fields:
@@ -251,6 +252,7 @@ Fields:
 - `medication`: name, dose, for; more: prescriber, pharmacy, notes (long)
 - `condition`: name, kind (choice), detail (long); more: notes (long)
 - `health_insurance`: insurer, kind (choice), phone (phone), where; more: member_last4 (last4), notes (long)
+- `long_term_care`: insurer, policy, pays, premium, where; more: waiting, lasts, claim (long), agent, notes (long)
 - `organ_donation`: wish (choice), registered (yesno); more: program, notes (long)
 
 Caution:
@@ -261,6 +263,7 @@ Professional note:
 
 Official steps:
 - `care_wishes`: "Free advance directive forms for every state (AARP)"; "The Conversation Project starter kit".
+- `long_term_care`: "What long-term care insurance covers (U.S. Administration for Community Living)"; "Long-term care insurance guide (NAIC)".
 - `organ_donation`: "Register as a donor (US)" (organdonor.gov).
 
 `care_wishes` says plainly what it is not: "This is not a legal form, but it helps the people who
@@ -485,7 +488,7 @@ off" goes.
 **`progressWords()`** says what is there, never what is left:
 
 - Nothing yet: "Start with one thing. You can stop whenever you like and pick up here."
-- Some: "6 of the 19 essentials are in place."
+- Some: "6 of the 21 essentials are in place."
 - All: "Every essential is in place. Your family will know where to start."
 
 **`sections()`** gives each chapter its entry count and its essentials done, which the contents page
@@ -541,7 +544,7 @@ same `cleanValue()` as typed input, anything that looks like a secret is left ou
 - `add_entries` and `list_entries` validate `kind` against `KIND_KEYS` and `section` against
   `SECTION_KEYS`, both taken from the taxonomy. Unknown field keys are refused with the kind's real
   field list, rather than dropped quietly (`knownFields`).
-- `plan_overview` reports "6 of 19 essentials done", each section's "x of y", and every missing
+- `plan_overview` reports "6 of 21 essentials done", each section's "x of y", and every missing
   essential with its `why` and its `prompt` (as `ask`), so an assistant can pick up the guided start
   in conversation.
 
@@ -580,10 +583,9 @@ entry is called by its kind ("Will"). An entry nobody has checked ends with "(no
    behind `more: true`. Never a field for a password, PIN, passcode, full number or recovery phrase:
    use `last4` or "where is it kept".
 5. **Sharing**: start from a preset. Anything about money stays "only the planner" now.
-6. **Essential?** Only if families say it is among what they needed most. The test allows 12 to 20
-   essentials, and there are 19, so adding one leaves room for exactly one more. If you add an
-   essential, update the literal "19" in `apps/web/scripts/flow-check.ts` ("1 of the 19 essentials
-   are in place").
+6. **Essential?** Only if families say it is among what they needed most, or the owner asks (pets
+   and long-term care insurance, 2026-12-09). The test allows 12 to 22 essentials, and there are 21.
+   `apps/web/scripts/flow-check.ts` reads the count from the taxonomy.
 7. **Caution, professional, steps**: add a caution wherever a person might be tempted to write a
    secret; a professional note wherever Afterword stops and a lawyer or doctor starts; steps only to
    official pages.
