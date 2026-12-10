@@ -1,0 +1,957 @@
+[
+  {
+    "state": "AL",
+    "name": "Alabama",
+    "acknowledgment": null,
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://alaleg.gov/code-of-alabama?section=35-4-29",
+    "witnesses": null,
+    "notaryMayWitness": null,
+    "witnessSource": null,
+    "notes": "check: Alabama's code site refuses automated reading, so the form (Ala. Code 35-4-29), the witness rule (35-4-20) and the homestead spouse signature (6-10-3) are unverified. Remote notarization is remote ink only (36-20-73.1)."
+  },
+  {
+    "state": "AK",
+    "name": "Alaska",
+    "acknowledgment": [
+      "State of {state}",
+      "________ Judicial District (or County of ________ or Municipality of ________)",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "Signature of Person Taking Acknowledgment",
+      "Title or Rank",
+      "Serial Number, if any"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=09.63.010&secEnd=09.63.130",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=34.15.010&secEnd=34.15.160",
+    "notes": "No counties: the venue line names the judicial district. A married owner's spouse joins a deed of the family home (AS 34.15.010(b))."
+  },
+  {
+    "state": "AZ",
+    "name": "Arizona",
+    "acknowledgment": [
+      "State of {state}",
+      "(County) of {county}",
+      "This record was acknowledged before me on {date}",
+      "by {signers}",
+      "________________________",
+      "Signature of notarial officer",
+      "Stamp",
+      "(________________________)",
+      "Title of office",
+      "(My commission expires: ________)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.azleg.gov/ars/41/00265.htm",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.azleg.gov/ars/33/00401.htm",
+    "notes": "Both spouses sign and acknowledge a deed of community property (A.R.S. 33-452). Recorders must accept a notary-certified paper copy of a remote online deed (41-268(C))."
+  },
+  {
+    "state": "AR",
+    "name": "Arkansas",
+    "acknowledgment": [
+      "State of Arkansas",
+      "County of {county}",
+      "On this the ________ day of ________, 20____, before me, {notary_name}, the undersigned notary, personally appeared {signers} known to me (or satisfactorily proven) to be the person whose name(s) is/are subscribed to the within instrument and acknowledged that he/she/they executed the same for the purposes therein contained.",
+      "In witness whereof I hereunto set my hand and official seal.",
+      "________________________________",
+      "Signature of Notary Public",
+      "[Seal of Office]",
+      "My commission expires:________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.sos.arkansas.gov/uploads/Affidavit_Acknowledgement.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://media.ark.org/pulaskiclerk/RERecordingRequirementsStatute-1.pdf",
+    "notes": "check: the form is the Secretary of State's suggested form, not the statutory text (Ark. Code 16-47-207), and spouse joinder (homestead, dower, curtesy) is unverified. Since April 2025 a grantor who records their own deed must show photo ID (Act 752)."
+  },
+  {
+    "state": "CA",
+    "name": "California",
+    "acknowledgment": [
+      "A notary public or other officer completing this certificate verifies only the identity of the individual who signed the document to which this certificate is attached, and not the truthfulness, accuracy, or validity of that document.",
+      "State of California",
+      "County of {county}",
+      "On {date} before me, {notary_name}, Notary Public, personally appeared {signers}, who proved to me on the basis of satisfactory evidence to be the person(s) whose name(s) is/are subscribed to the within instrument and acknowledged to me that he/she/they executed the same in his/her/their authorized capacity(ies), and that by his/her/their signature(s) on the instrument the person(s), or the entity upon behalf of which the person(s) acted, executed the instrument.",
+      "I certify under PENALTY OF PERJURY under the laws of the State of California that the foregoing paragraph is true and correct.",
+      "WITNESS my hand and official seal.",
+      "Signature ________________________ (Seal)"
+    ],
+    "acknowledgmentExact": true,
+    "acknowledgmentSource": "https://notary.cdn.sos.ca.gov/forms/notary-handbook-current.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://california.public.law/codes/ca_gov't_code_section_27287",
+    "notes": "Exact form required, boxed notice at the top; the notary takes a thumbprint for a deed (Gov. Code 8206). Both spouses sign for community real property (Fam. Code 1102); California notaries cannot notarize remotely until 2030 at the latest."
+  },
+  {
+    "state": "CO",
+    "name": "Colorado",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________________________",
+      "Signature of notarial officer",
+      "Stamp",
+      "(________________________ (Title of office))",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.coloradosos.gov/pubs/info_center/laws/RULONA.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://colorado.public.law/statutes/crs_38-35-101",
+    "notes": "A spouse not on title signs only if a homestead instrument was recorded (C.R.S. 38-41-202). Remote notarization covers electronic records only."
+  },
+  {
+    "state": "CT",
+    "name": "Connecticut",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of person taking acknowledgment)",
+      "(Title or rank)",
+      "(Serial number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.cga.ct.gov/current/pub/chap_008.htm",
+    "witnesses": 2,
+    "notaryMayWitness": true,
+    "witnessSource": "https://www.cga.ct.gov/current/pub/chap_821.htm",
+    "notes": "Two witnesses; the Secretary of the State's manual says a witness may also notarize. Remote notarization is barred for trust instruments and real estate closings (3-95b(i))."
+  },
+  {
+    "state": "DE",
+    "name": "Delaware",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________________________________",
+      "Signature of notarial officer",
+      "Stamp",
+      "[________________________________ Title of office]",
+      "[My commission expires: ________________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://delcode.delaware.gov/title29/c043/sc02/index.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://delcode.delaware.gov/title25/c001/sc02/index.html",
+    "notes": "The statutory deed form has two witness lines, but no statute requires witnesses. Dower and curtesy are abolished."
+  },
+  {
+    "state": "DC",
+    "name": "District of Columbia",
+    "acknowledgment": [
+      "District of Columbia",
+      "This record was acknowledged before me on {date} by {signers}",
+      "__________________________________",
+      "Signature of notarial officer",
+      "[Seal]",
+      "[__________________________________]",
+      "Title of office",
+      "[My commission expires: _________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://code.dccouncil.gov/us/dc/council/code/sections/1-1231.15",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://code.dccouncil.gov/us/dc/council/code/sections/42-401",
+    "notes": "The form has no county line. Dower and curtesy are abolished."
+  },
+  {
+    "state": "FL",
+    "name": "Florida",
+    "acknowledgment": [
+      "STATE OF {state}",
+      "COUNTY OF {county}",
+      "The foregoing instrument was acknowledged before me by means of ☐ physical presence or ☐ online notarization, this {date} by {signers}, who is personally known to me or who has produced (type of identification) as identification.",
+      "(Signature of person taking acknowledgment)",
+      "(Name typed, printed or stamped)",
+      "(Title or rank)",
+      "(Serial number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0695/Sections/0695.25.html",
+    "witnesses": 2,
+    "notaryMayWitness": true,
+    "witnessSource": "http://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0689/Sections/0689.01.html",
+    "notes": "Two witnesses with printed names and post office addresses (695.26); the notary may be one. A spouse joins a deed of homestead even when not on title (Const. art. X, s. 4(c))."
+  },
+  {
+    "state": "GA",
+    "name": "Georgia",
+    "acknowledgment": null,
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://law.resource.org/pub/us/code/ga/gov.ga.ocga.2019.08.21.release.73.zip",
+    "witnesses": 2,
+    "notaryMayWitness": true,
+    "witnessSource": "https://law.resource.org/pub/us/code/ga/gov.ga.ocga.2019.08.21.release.73.zip",
+    "notes": "No statutory certificate: the deed is attested by the notary as official witness plus one unofficial witness, and the notary may not also be the unofficial one. No remote online notarization in the code read; 2026 bills would add it (check)."
+  },
+  {
+    "state": "HI",
+    "name": "Hawaii",
+    "acknowledgment": [
+      "State of {state} ) ss.",
+      "County of {county} )",
+      "On {date}, before me personally appeared {signers}, to me known to be the person or persons described in and who executed the foregoing instrument, and acknowledged that the person or persons executed the same as the person's or persons' free act and deed."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://data.capitol.hawaii.gov/hrscurrent/Vol12_Ch0501-0588/HRS0502/HRS_0502-0041.htm",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://data.capitol.hawaii.gov/hrscurrent/Vol12_Ch0501-0588/HRS0502/HRS_0502-0041.htm",
+    "notes": "The statute's form has no signature block: the notary adds signature, printed name, commission expiration and seal (HRS 456-21), and a caption naming state and place."
+  },
+  {
+    "state": "ID",
+    "name": "Idaho",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notary public",
+      "(Stamp)",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://legislature.idaho.gov/statutesrules/idstat/Title51/T51CH1/SECT51-116",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://legislature.idaho.gov/statutesrules/idstat/Title55/T55CH6/SECT55-601",
+    "notes": "Both spouses sign a deed of community real estate (Idaho Code 32-912)."
+  },
+  {
+    "state": "IL",
+    "name": "Illinois",
+    "acknowledgment": [
+      "State of {state}, )",
+      ") ss.",
+      "County of {county}.)",
+      "I {notary_name}, Notary Public certify that {signers} personally known to me to be the same person whose name is (or are) subscribed to the foregoing instrument, appeared before me this day in person, and acknowledged that he (she or they) signed and delivered the instrument as his (her or their) free and voluntary act, for the uses and purposes therein set forth.",
+      "Dated {date}.",
+      "(Signature of officer).",
+      "(Seal)."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://ftp.ilga.gov/ILCS/Ch%200765/Act%200005/076500050K26.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://ftp.ilga.gov/ILCS/Ch%200765/Act%200005/076500050K20.html",
+    "notes": "A spouse signs to release homestead (735 ILCS 5/12-904, 765 ILCS 5/27). The Uniform Recognition of Acknowledgments Act short form is also accepted."
+  },
+  {
+    "state": "IN",
+    "name": "Indiana",
+    "acknowledgment": [
+      "Before me, {notary_name}, a _________________ (describe the notarial officer type) this {date}, {signers} acknowledged the execution of the foregoing or annexed _______________ (describe the type of instrument)."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://iga.in.gov/ic/2026/Title_32.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://iga.in.gov/ic/2026/Title_32.html",
+    "notes": "Recording also needs a preparer statement and a Social Security number redaction affirmation. Property held by the entirety needs both spouses."
+  },
+  {
+    "state": "IA",
+    "name": "Iowa",
+    "acknowledgment": [
+      "State of {state}",
+      "[County] of {county}",
+      "This record was acknowledged before me on {date}",
+      "by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Stamp",
+      "[________]",
+      "Title of office",
+      "[My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.legis.iowa.gov/docs/code/9B.16.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.legis.iowa.gov/docs/code/558.20.pdf",
+    "notes": "A married owner's spouse must sign a deed of the homestead (Iowa Code 561.13)."
+  },
+  {
+    "state": "KS",
+    "name": "Kansas",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Official Stamp",
+      "________",
+      "Title of office",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://sos.ks.gov/general-services/notary_public/NotaryHandbook.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.ksrevisor.gov/statutes/chapters/ch58/058_022_0009.html",
+    "notes": "The homestead cannot be conveyed without both spouses' consent (Kan. Const. art. 15, s. 9)."
+  },
+  {
+    "state": "KY",
+    "name": "Kentucky",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of person taking acknowledgment)",
+      "(Title or rank)",
+      "(Serial number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=18237",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35592",
+    "notes": "A spouse not on title signs to release dower or curtesy (KRS 392.020). The deed's sworn consideration certificate is signed by grantor and grantee (KRS 382.135), so the trustee also signs before a notary."
+  },
+  {
+    "state": "LA",
+    "name": "Louisiana",
+    "acknowledgment": [
+      "On this ________ day of ________, 20__, ________ before me personally appeared {signers}, to me known to be the person (or persons) described in and who executed the foregoing instrument, and acknowledged that he (or they) executed it as his (or their) free act and deed."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://legis.la.gov/legis/LawPrint.aspx?d=92667",
+    "witnesses": 2,
+    "notaryMayWitness": false,
+    "witnessSource": "https://legis.la.gov/legis/LawPrint.aspx?d=109075",
+    "notes": "Notary plus two witnesses, names printed under signatures (C.C. 1833, 1836; R.S. 35:12); the notary is not one of the two. Remote online notarization may not be used for trust instruments, and community immovables need both spouses (C.C. 2347)."
+  },
+  {
+    "state": "ME",
+    "name": "Maine",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Stamp or printed name {notary_name}",
+      "[________]",
+      "Title of office",
+      "[My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://legislature.maine.gov/statutes/4/title4sec1917.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://legislature.maine.gov/statutes/33/title33sec203.html",
+    "notes": "Registers must accept an acknowledgment that follows RULONA (33 M.R.S. 203). No spousal joinder rule found."
+  },
+  {
+    "state": "MD",
+    "name": "Maryland",
+    "acknowledgment": [
+      "State of {state} County of {county}",
+      "This record was acknowledged before me on the ________ day of ________, 20________ by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Title of office",
+      "Stamp",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsg&section=18-216&enactments=false",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=4-101&enactments=false",
+    "notes": "A deed needs a preparer certification (Real Prop. 3-104(f)). No spousal joinder rule found."
+  },
+  {
+    "state": "MA",
+    "name": "Massachusetts",
+    "acknowledgment": [
+      "On this ________ day of ________, 20________, before me, the undersigned notary public, {signers} personally appeared, proved to me through satisfactory evidence of identification, which were ________, to be the person whose name is signed on the preceding or attached document, and acknowledged to me that (he) (she) signed it voluntarily for its stated purpose.",
+      "________ (official signature and seal of notary public)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter222/Section15",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://malegislature.gov/Laws/GeneralLaws/PartII/TitleI/Chapter183/Section29",
+    "notes": "The statutory form has no venue line. A spouse living in the home keeps a homestead estate unless they sign or release it; a deed to a trust for the grantor's benefit keeps the grantor's homestead (c. 188, s. 10)."
+  },
+  {
+    "state": "MI",
+    "name": "Michigan",
+    "acknowledgment": [
+      "Acknowledged by {signers} before me on the ________ day of ________, ________",
+      "Signature ________",
+      "Printed name {notary_name}",
+      "Notary public, State of Michigan, County of ________",
+      "My commission expires ________",
+      "Acting in the County of ________ (Included when performing a notarial act outside of the Notary's county of commission)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.michigan.gov/sos/-/media/Project/Websites/sos/Notary/Acknowledgement.pdf?rev=971b55c8f4274f49af05a3687ce8694d&hash=DB1A8245455B9F92F0D06116474EF988",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-565-8",
+    "notes": "No statutory short form: the Secretary of State prescribes it (MCL 55.285(9)). Witnesses were dropped in 2002 and dower in 2017."
+  },
+  {
+    "state": "MN",
+    "name": "Minnesota",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This instrument was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Signature of notarial officer)",
+      "(Stamp)",
+      "________",
+      "Title (and Rank)",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.revisor.mn.gov/statutes/cite/358.66",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.revisor.mn.gov/statutes/cite/507.24",
+    "notes": "Both spouses must sign a deed of the homestead (Minn. Stat. 507.02)."
+  },
+  {
+    "state": "MS",
+    "name": "Mississippi",
+    "acknowledgment": [
+      "STATE OF {state}",
+      "COUNTY OF {county}",
+      "This record was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Signature of notarial officer)",
+      "________",
+      "(Title of office)",
+      "My commission expires:",
+      "________",
+      "(Affix official seal, if applicable)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://billstatus.ls.state.ms.us/documents/2020/pdf/HB/1100-1199/HB1156SG.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://billstatus.ls.state.ms.us/documents/2020/pdf/HB/1100-1199/HB1156SG.pdf",
+    "notes": "The spouse must sign a deed of the homestead (Miss. Code 89-1-29). Mississippi has no remote online notarization."
+  },
+  {
+    "state": "MO",
+    "name": "Missouri",
+    "acknowledgment": [
+      "State of Missouri",
+      "County (and/or City) of {county}",
+      "On this ________ day of ________, 20________, before me, the undersigned notary, personally appeared {signers}, (personally known to me)(proved to me through identification documents, which were ________,) (proved to me on the oath or affirmation of ________, who is personally known to me and stated to me that (he)(she) personally knows the document signer and is unaffected by the document,) (proved to me on the oath or affirmation of ________ and ________, whose identities have been proven to me through identification documents and who have stated to me that they personally know the document signer and are unaffected by the document,) to be the person whose name is signed on the preceding or attached document, and acknowledged to me that (he)(she) signed it voluntarily for its stated purpose(.)",
+      "________ (official signature and seal of notary)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://revisor.mo.gov/main/OneSection.aspx?section=486.750",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://revisor.mo.gov/main/OneSection.aspx?section=442.130",
+    "notes": "The deed must state whether each signer is married (RSMo 442.130); without the spouse's joinder a conveyance is presumed in fraud of marital rights (474.150)."
+  },
+  {
+    "state": "MT",
+    "name": "Montana",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "(Signature of notarial officer)",
+      "(Official Stamp)",
+      "{notary_name}, Notary Public",
+      "Printed name and title of officer (if not shown in stamp)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://leg.mt.gov/bills/mca/title_0010/chapter_0050/part_0060/section_0100/0010-0050-0060-0100.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://leg.mt.gov/bills/mca/title_0700/chapter_0210/part_0020/section_0030/0700-0210-0020-0030.html",
+    "notes": "Both spouses sign and acknowledge a deed of a declared homestead (Mont. Code 70-32-301)."
+  },
+  {
+    "state": "NE",
+    "name": "Nebraska",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of Person Taking Acknowledgment)",
+      "(Title or Rank)",
+      "(Serial Number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://nebraskalegislature.gov/laws/statutes.php?statute=64-206",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://nebraskalegislature.gov/laws/statutes.php?statute=76-211",
+    "notes": "Both spouses sign and acknowledge a deed of the homestead (Neb. Rev. Stat. 40-104)."
+  },
+  {
+    "state": "NV",
+    "name": "Nevada",
+    "acknowledgment": [
+      "State of Nevada",
+      "County of {county}",
+      "This instrument was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Signature of notarial officer)",
+      "(Seal, if any)",
+      "________",
+      "(Title and rank (optional))"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.leg.state.nv.us/NRS/NRS-240.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.leg.state.nv.us/NRS/NRS-111.html",
+    "notes": "Both spouses join and acknowledge a deed of community real property (NRS 123.230)."
+  },
+  {
+    "state": "NH",
+    "name": "New Hampshire",
+    "acknowledgment": [
+      "State of {state}",
+      "(County) of {county}",
+      "This instrument was acknowledged before me on {date} by {signers}",
+      "________",
+      "(Signature of notarial officer)",
+      "(Seal, if any)",
+      "________",
+      "Title (and Rank)",
+      "[My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.gencourt.state.nh.us/rsa/html/XLII/456-B/456-B-mrg.htm",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.gencourt.state.nh.us/rsa/html/XLVIII/477/477-mrg.htm",
+    "notes": "A spouse joins a deed of the homestead (RSA 480:5-a); a deed to trustees of a revocable trust keeps homestead rights unless expressly released (480:9)."
+  },
+  {
+    "state": "NJ",
+    "name": "New Jersey",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Stamp",
+      "________",
+      "Title of office",
+      "(My commission expires: ________)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/46893/47088?f=templates$fn=document-frame.htm$3.0$vid=Publish:10.1048/Enu",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/44323/44838?f=templates$fn=document-frame.htm$3.0$vid=Publish:10.1048/Enu",
+    "notes": "A spouse's right of joint possession of the marital home survives a deed unless released (N.J.S.A. 3B:28-3), so the spouse usually signs."
+  },
+  {
+    "state": "NM",
+    "name": "New Mexico",
+    "acknowledgment": [
+      "State of {state}",
+      "[County] of {county}",
+      "This record was acknowledged before me on {date}",
+      "by {signers}.",
+      "________",
+      "Signature of notarial officer",
+      "Stamp",
+      "[________]",
+      "Title of office",
+      "[New Mexico state bar identification number, judicial district or area, county or notary public commission number and date of commission expiration: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://nmonesource.com/nmos/nmsa/en/4383/1/document.do",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://nmonesource.com/nmos/nmsa/en/4408/1/document.do",
+    "notes": "Both spouses join a deed of community real property (NMSA 40-3-13)."
+  },
+  {
+    "state": "NY",
+    "name": "New York",
+    "acknowledgment": [
+      "State of New York }ss.:",
+      "County of {county} }",
+      "On the ________ day of ________ in the year ________ before me, the undersigned, personally appeared {signers}, personally known to me or proved to me on the basis of satisfactory evidence to be the individual(s) whose name(s) is (are) subscribed to the within instrument and acknowledged to me that he/she/they executed the same in his/her/their capacity(ies), and that by his/her/their signature(s) on the instrument, the individual(s), or the person upon behalf of which the individual(s) acted, executed the instrument.",
+      "(Signature and office of individual taking acknowledgement.)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.nysenate.gov/legislation/laws/RPP/309-A",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.nysenate.gov/legislation/laws/RPP/291",
+    "notes": "The date is three blanks (day, month, year). Out-of-state acknowledgments use RPL 309-b."
+  },
+  {
+    "state": "NC",
+    "name": "North Carolina",
+    "acknowledgment": [
+      "{county} County, North Carolina",
+      "I certify that the following person(s) personally appeared before me this day, each acknowledging to me that he or she signed the foregoing document: {signers}.",
+      "Date: {date}",
+      "Official Signature of Notary",
+      "{notary_name}, Notary Public",
+      "(Official Seal)",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_10B/GS_10B-41.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_47/GS_47-14.pdf",
+    "notes": "A spouse not on title signs to waive the elective life estate (G.S. 39-7). Remote electronic notarization may not be used for trust instruments other than a certification of trust."
+  },
+  {
+    "state": "ND",
+    "name": "North Dakota",
+    "acknowledgment": [
+      "State of {state}",
+      "[County] of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Stamp",
+      "[________]",
+      "Title of office",
+      "[My commission expires: ________.]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.ndlegis.gov/cencode/t44c06-1.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.ndlegis.gov/cencode/t47c19.pdf",
+    "notes": "Both spouses sign and acknowledge a deed of the homestead (N.D. Cent. Code 47-18-05)."
+  },
+  {
+    "state": "OH",
+    "name": "Ohio",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of person taking acknowledgment)",
+      "(Title or rank)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://codes.ohio.gov/ohio-revised-code/section-147.55",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://codes.ohio.gov/ohio-revised-code/section-5301.01",
+    "notes": "Witnesses were dropped on February 1, 2002. A spouse not on title signs to release dower (R.C. 2103.02)."
+  },
+  {
+    "state": "OK",
+    "name": "Oklahoma",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This instrument was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Signature of notarial officer)",
+      "(Seal, if any)",
+      "________",
+      "Title (and Rank)",
+      "(My commission expires: ________)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=80037",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=66325",
+    "notes": "Both spouses sign a deed of the homestead (16 O.S. 4); no witness is needed (16 O.S. 2)."
+  },
+  {
+    "state": "OR",
+    "name": "Oregon",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}.",
+      "Signature of notarial officer: ________",
+      "Stamp (if required):",
+      "Title of office: ________",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.oregonlegislature.gov/bills_laws/ors/ors194.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.oregonlegislature.gov/bills_laws/ors/ors093.html",
+    "notes": "Dower and curtesy are abolished. Recorders may, not must, accept a paper copy of a remote online deed."
+  },
+  {
+    "state": "PA",
+    "name": "Pennsylvania",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on",
+      "{date}",
+      "by {signers}",
+      "________",
+      "Signature of notarial officer ________",
+      "Stamp",
+      "________",
+      "Title of office ________",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=PDF&ttl=57&div=0&chpt=003.&subchpt=000.",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.phila.gov/records/DocumentRecording/Deeds.html",
+    "notes": "No witness rule found; checked against the Philadelphia recorder's requirements, not the statute. Philadelphia advises people not to prepare their own deeds."
+  },
+  {
+    "state": "RI",
+    "name": "Rhode Island",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "On this ________ day of ________, 20__, before me, the undersigned notary public, personally appeared {signers}, and provided to me, through satisfactory evidence of the identification, which was ________ to be the person whose name is signed on the preceding or attached document, and acknowledged that s/he signed the document voluntarily for its stated purpose.",
+      "Notary Public",
+      "{notary_name}",
+      "[Notary ID Number]",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://docs.sos.ri.gov/documents/BusinessServices/notary-standards-of-conduct-for-notaries-amended.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://webserver.rilegislature.gov/Statutes/TITLE34/34-11/34-11-1.htm",
+    "notes": "No statutory short form: the certificate must express the ideas in R.I. Gen. Laws 34-12-1; this is the Department of State's form."
+  },
+  {
+    "state": "SC",
+    "name": "South Carolina",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of Person Taking Acknowledgment)",
+      "(Title or Rank)",
+      "(Serial Number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.scstatehouse.gov/code/t26c003.php",
+    "witnesses": 2,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.scstatehouse.gov/code/t27c007.php",
+    "notes": "Two witnesses, then a witness affidavit (probate) or the grantor's acknowledgment before recording (S.C. Code 30-5-30); whether the notary may be the second witness is check. No remote online notarization."
+  },
+  {
+    "state": "SD",
+    "name": "South Dakota",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "On this the ________ day of ________, 20__, before me, {notary_name}, the undersigned officer, personally appeared {signers}, known to me or satisfactorily proven to be the person whose name ________ subscribed to the within instrument and acknowledged that -- he -- executed the same for the purposes therein contained.",
+      "In witness whereof I hereunto set my hand and official seal.",
+      "________",
+      "________",
+      "Title of officer."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://sdlegislature.gov/api/Statutes/18-5-8.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://sdlegislature.gov/api/Statutes/43-28-8.html",
+    "notes": "Both spouses sign a deed of the homestead (SDCL 43-31-17). The two hyphens around \"he\" are in the statute."
+  },
+  {
+    "state": "TN",
+    "name": "Tennessee",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "Personally appeared before me, {notary_name}, Notary Public, {signers}, with whom I am personally acquainted, and who acknowledged that he or she executed the within instrument for the purposes therein contained",
+      "Witness my hand, at office,",
+      "This ________ day of ________, 20________."
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.knoxcounty.org/clerk/pdfs/NotaryPublicHandbook.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://register.shelby.tn.us/filing-guidelines",
+    "notes": "Form is T.C.A. 66-22-114 as quoted in the CTAS notary handbook (2016); no specific wording is required (66-22-114(b)). Witness rule from the Shelby County Register; spouse joinder is check."
+  },
+  {
+    "state": "TX",
+    "name": "Texas",
+    "acknowledgment": [
+      "State of Texas",
+      "County of {county}",
+      "This instrument was acknowledged before me on {date} by {signers}.",
+      "(Signature of officer)",
+      "(Title of officer)",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://tcss.legis.texas.gov/resources/CP/htm/CP.121.htm",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://tcss.legis.texas.gov/resources/PR/htm/PR.12.htm",
+    "notes": "Both spouses join a deed of the homestead (Fam. Code 5.001); a home in a revocable trust keeps homestead status (Prop. Code 41.0021)."
+  },
+  {
+    "state": "UT",
+    "name": "Utah",
+    "acknowledgment": [
+      "State of Utah",
+      "§",
+      "County of {county}",
+      "On this ________ day of ________, in the year ________, before me {notary_name}, a notary public, personally appeared {signers}, proved on the basis of satisfactory evidence to be the person(s) whose name(s) (is/are) subscribed to in this document, and acknowledged (he/she/they) executed the same.",
+      "(Notary's Official Seal)",
+      "________",
+      "Notary Signature"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://le.utah.gov/xcode/Title46/Chapter1/C46-1-S6.5_2019051420191101.html",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://le.utah.gov/xcode/Title57/Chapter3/C57-3-S101_2025110620251206.html",
+    "notes": "No spousal joinder statute found. Utah also accepts the Recognition of Acknowledgments Act short form (Utah Code 57-2a-7)."
+  },
+  {
+    "state": "VT",
+    "name": "Vermont",
+    "acknowledgment": [
+      "State of Vermont [County] of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "Signature of notary public ________",
+      "Stamp ________ [________]",
+      "Title of office ________ [My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://legislature.vermont.gov/statutes/fullchapter/26/103",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://legislature.vermont.gov/statutes/section/27/005/00341",
+    "notes": "Witnesses were dropped in 2004. A spouse joins a deed of the homestead (27 V.S.A. 141)."
+  },
+  {
+    "state": "VA",
+    "name": "Virginia",
+    "acknowledgment": [
+      "State of {state}",
+      "County or city of {county}",
+      "The foregoing instrument was acknowledged before me this {date} by {signers}.",
+      "(Signature of Person Taking Acknowledgment)",
+      "(Title or Rank)",
+      "(Serial Number, if any)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://law.lis.virginia.gov/vacodefull/title55.1/chapter6/",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://law.lis.virginia.gov/vacodefull/title55.1/chapter6/",
+    "notes": "The notary adds a commission expiration line, seal and registration number (Va. Code 47.1-16). Property held by the entirety needs both spouses."
+  },
+  {
+    "state": "WA",
+    "name": "Washington",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Signature of notary public)",
+      "(Stamp)",
+      "________",
+      "(Title of office)",
+      "My commission expires:",
+      "________",
+      "(date)"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://app.leg.wa.gov/RCW/default.aspx?cite=42.45.140",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://app.leg.wa.gov/RCW/default.aspx?cite=64.04&full=true",
+    "notes": "Both spouses sign and acknowledge a deed of community real property or a homestead (RCW 26.16.030, 6.13.060)."
+  },
+  {
+    "state": "WV",
+    "name": "West Virginia",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}",
+      "________",
+      "Signature of notarial officer",
+      "Stamp",
+      "________",
+      "Title of office",
+      "My commission expires: ________"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://www.wvlegislature.gov/Bill_Text_HTML/2014_SESSIONS/RS/bills/HB4012%20SUB%20ENR.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://www.wvlegislature.gov/Bill_Text_HTML/2025_SESSIONS/RS/bills/sb102%20sub1%20enr.pdf",
+    "notes": "Since July 11, 2025 a quitclaim deed without consideration must also be signed and acknowledged by the grantee, unless between close family, or it is void (W. Va. Code 39-1-2(b)(2)). Spouse joinder is check."
+  },
+  {
+    "state": "WI",
+    "name": "Wisconsin",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}.",
+      "________ (Signature of notarial officer)",
+      "Stamp",
+      "________ (Title of office)",
+      "[My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://docs.legis.wisconsin.gov/document/statutes/140.16",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://docs.legis.wisconsin.gov/document/statutes/706.05",
+    "notes": "A spouse signs a deed of the homestead (Wis. Stat. 706.02(1)(f)). Missing witnesses never block recording (706.05(6))."
+  },
+  {
+    "state": "WY",
+    "name": "Wyoming",
+    "acknowledgment": [
+      "State of {state}",
+      "County of {county}",
+      "This record was acknowledged before me on {date} by {signers}.",
+      "________",
+      "(Stamp) (Signature of notarial officer)",
+      "________",
+      "Title (and Rank)",
+      "[My commission expires: ________]"
+    ],
+    "acknowledgmentExact": false,
+    "acknowledgmentSource": "https://wyoleg.gov/statutes/compress/title32.pdf",
+    "witnesses": 0,
+    "notaryMayWitness": null,
+    "witnessSource": "https://wyoleg.gov/statutes/compress/title34.pdf",
+    "notes": "A homestead deed must contain the release of homestead clause and be signed and acknowledged by both spouses (W.S. 34-2-121)."
+  }
+]

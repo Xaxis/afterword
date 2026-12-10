@@ -1,0 +1,1141 @@
+[
+  {
+    "state": "AL",
+    "name": "Alabama",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": "3 x 3 inch blank space in the top right corner of page one (Tuscaloosa County)",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.tuscco.com/probate/records-and-recordings/",
+    "transferTaxExemptForOwnTrust": false,
+    "requiredForms": [
+      {
+        "name": "Real Estate Sales Validation Form (Form RT-1), unless the deed itself states the purchase price or actual value",
+        "url": "https://www.revenue.alabama.gov/wp-content/uploads/2021/10/RT-1.pdf"
+      }
+    ],
+    "reassessmentRisk": "check: homestead exemption needs an owner who owns and occupies the home; trust ownership not verified",
+    "taxSource": "https://codes.findlaw.com/al/title-40-revenue-and-taxation/al-code-sect-40-22-1.html",
+    "notes": "Deed tax ($0.50 per $500 of value) has no trust exemption unless the probate judge accepts the nominal 'perfecting title' exemption: check. Page one needs the preparer (35-4-110) and the grantor's marital status (35-4-73)."
+  },
+  {
+    "state": "AK",
+    "name": "Alaska",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "opaque white, not larger than 8.5 x 14 in",
+      "topMarginFirstPage": "at least 2 inches blank across the top of page one",
+      "otherMargins": "at least 1 inch on the rest of page one and on all other pages",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=11.06.040&secEnd=11.06.040",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Senior and disabled veteran exemption (first $150,000 of assessed value) requires the home be owned and occupied by the resident (AS 29.45.030(e)); whether trust ownership qualifies is set by each municipality: check",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "The deed must give every grantor's and grantee's mailing address, the recording district and a return address (AS 40.17.030). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "AZ",
+    "name": "Arizona",
+    "customaryDeed": "check (statutory warranty and quitclaim forms, A.R.S. 33-402)",
+    "formatRules": {
+      "paper": "not larger than 8.5 x 14 in",
+      "topMarginFirstPage": "at least 2 inches reserved for recording; the left 3.5 inches may show the requester and return name and address",
+      "otherMargins": "at least 0.5 inch top, bottom, left and right on every page",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.azleg.gov/ars/11/00480.htm",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Senior valuation protection counts the majority beneficial owner of a living trust as the owner (Ariz. Const. art. 9, sec. 18(7)); the senior tax deferral also allows a home held under a real estate trust (A.R.S. 42-17302)",
+    "taxSource": "https://www.azleg.gov/const/9/24.htm",
+    "notes": "State the exemption on the deed ('Exempt under A.R.S. 11-1134(B)(8)') and no Affidavit of Property Value is needed. A deed to a trustee must name the beneficiaries with addresses and identify the trust, or it is voidable (A.R.S. 33-404)."
+  },
+  {
+    "state": "AR",
+    "name": "Arkansas",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 in",
+      "topMarginFirstPage": "2.5 inch margin at the right top of page one, reserved for the recorder's file mark",
+      "otherMargins": "0.5 inch on the sides and bottom of all pages; 2.5 inches at the bottom of the last page",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://media.ark.org/pulaskiclerk/RERecordingRequirementsStatute-1.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Real Property Transfer Tax Affidavit of Compliance Form (claim 'Consideration of $100 or less')",
+        "url": "https://www.dfa.arkansas.gov/wp-content/uploads/realestatecertificate_1.pdf"
+      }
+    ],
+    "reassessmentRisk": "Homestead includes a dwelling owned by a revocable trust and used as the principal residence of the person who formed it (Ark. Code 26-26-1122), so the credit and the age 65 freeze can continue; register proof with the county assessor.",
+    "taxSource": "https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/miscellaneous-tax/arkansas-miscellaneous-tax-laws/real-property-transfer/",
+    "notes": "Page one needs the preparer's name and address (Ark. Code 14-15-403). Since August 2025 the person filing a deed must show photo ID."
+  },
+  {
+    "state": "CA",
+    "name": "California",
+    "customaryDeed": "grant deed or trust transfer deed",
+    "formatRules": {
+      "paper": "8.5 x 11 in page (sheets up to 8.5 x 14 in)",
+      "topMarginFirstPage": "top 2.5 inches of page one reserved for recording; left 3.5 inches for requester and return name and address",
+      "otherMargins": "at least 0.5 inch on both vertical sides",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://california.public.law/codes/ca_gov%27t_code_section_27361.6",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Preliminary Change of Ownership Report (BOE-502-A)",
+        "url": "https://www.lavote.gov/docs/rrcc/documents/PCOR.pdf"
+      }
+    ],
+    "reassessmentRisk": "None while the trust is revocable or the transferor is the present beneficiary (R&T 62(d), Property Tax Rule 462.160). Homeowners' exemption stays available to a trustor living in the home under a revocable living trust. Prop 19 matters later, when the home passes at death.",
+    "taxSource": "https://california.public.law/codes/ca_rev_and_tax_code_section_11930",
+    "notes": "The deed face must state '$0, this conveyance transfers the grantor's interest into his or her revocable trust, R&T 11930' (R&T 11932), the APN and the tax-statement address (Gov. Code 27321.5). Without a PCOR the recorder may add a $20 fee."
+  },
+  {
+    "state": "CO",
+    "name": "Colorado",
+    "customaryDeed": "check (statutory quitclaim and bargain and sale forms, C.R.S. 38-30-113)",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": "at least 1 inch",
+      "otherMargins": "at least 0.5 inch left, right and bottom",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://colorado.public.law/statutes/crs_30-10-406",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Senior homestead exemption survives if the home is in an estate planning trust, but the senior must use the Long Form application",
+    "taxSource": "https://colorado.public.law/statutes/crs_39-13-102",
+    "notes": "No documentary fee without consideration, so no TD-1000. The deed must state the grantee's legal address and the street address with the legal description (C.R.S. 38-35-109, 38-35-122)."
+  },
+  {
+    "state": "CT",
+    "name": "Connecticut",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "page up to 8.5 x 14 in",
+      "topMarginFirstPage": "return address and addressee at the top of page one",
+      "otherMargins": "at least 0.75 inch blank margin around every page",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.cga.ct.gov/current/pub/chap_092.htm",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Form OP-236, Connecticut Real Estate Conveyance Tax Return (with exemption code)",
+        "url": "https://portal.ct.gov/drs/drs-forms/current-year-forms/real-estate-tax-forms"
+      },
+      {
+        "name": "OP-236 Schedule B, Grantees (grantee is a trust: beneficiaries' names, addresses, TINs)",
+        "url": "https://portal.ct.gov/drs/drs-forms/current-year-forms/real-estate-tax-forms"
+      }
+    ],
+    "reassessmentRisk": "No transfer-triggered reassessment found. Elderly and disabled homeowner credit covers a home held in trust when the owner (or owner and spouse) is grantor and beneficiary (C.G.S. 12-170aa(b)(1)).",
+    "taxSource": "https://www.cga.ct.gov/current/pub/chap_223.htm",
+    "notes": "Exempt as a no-consideration transfer or a mere change in form (C.G.S. 12-494, 12-498(a)(17)); ask the town clerk whether an OP-236 is wanted. Deeds record with the town clerk."
+  },
+  {
+    "state": "DE",
+    "name": "Delaware",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "up to 8.5 x 14 in, white 20 lb, one side only",
+      "topMarginFirstPage": "2 inches; tax map and parcel number, then preparer name and address, in the upper left within it",
+      "otherMargins": "1 inch top and sides of each page; 2 inches at the bottom of the last page",
+      "minFontPt": 12,
+      "setBy": "county"
+    },
+    "formatSource": "https://sussexcountyde.gov/recording-information-requirements",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "State of Delaware Realty Transfer Tax Affidavit, Form RTT-TAX (complete Part D, exempt conveyance)",
+        "url": "https://sussexcountyde.gov/sites/default/files/forms/RTT-TAX.pdf"
+      }
+    ],
+    "reassessmentRisk": "Senior school property tax credit allows title held by a trustee for a person otherwise entitled (14 Del. C. 1917(c)(4)); Kent County's senior exemption accepts a revocable grantor trust. Check with the county.",
+    "taxSource": "https://delcode.delaware.gov/title30/c054/sc01/index.html",
+    "notes": "A conveyance to a trustee for the grantor as beneficial owner is not taxable (30 Del. C. 5401). Page one needs the tax parcel number and a prepared-by block (9 Del. C. 9605); format shown is Sussex County's."
+  },
+  {
+    "state": "DC",
+    "name": "District of Columbia",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 or 8.5 x 14 in; double-sided accepted",
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://otr.cfo.dc.gov/page/rod-faqs",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Real Property Recordation and Transfer Tax Form (FP 7/C)",
+        "url": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/ROD%201%20-%20Real%20Property%20Recordation%20and%20Transfer%20Tax%20%28Form%20FP%207C%29.pdf"
+      },
+      {
+        "name": "Copy of the complete revocable trust or a certification of trust (ROD-4 exemption documentation)",
+        "url": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/documents/ROD-4%20Documentation%20Required%20for%20Claiming%20Exemption_0.pdf"
+      }
+    ],
+    "reassessmentRisk": "Homestead deduction continues if the home goes to a revocable trust, not for consideration, and stays the trustor's principal residence; senior relief not checked",
+    "taxSource": "https://code.dccouncil.gov/us/dc/council/code/sections/42-1102",
+    "notes": "Exempt from recordation and transfer tax (D.C. Code 42-1102(17), 47-902(12)) with FP 7/C and the trust or a certification attached. A $250 late fee applies if the deed is recorded more than 30 days after signing."
+  },
+  {
+    "state": "FL",
+    "name": "Florida",
+    "customaryDeed": "check (Florida Bar advises an attorney; homestead language matters)",
+    "formatRules": {
+      "paper": "Not set by statute. Miami-Dade charges plat rates above 8.5 x 14 in (county practice).",
+      "topMarginFirstPage": "3 x 3 in blank space at the top right corner of page one; 1 x 3 in at top right of each later page (695.26(1)(e))",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.flsenate.gov/Laws/Statutes/2025/695.26",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Low if the trust gives the owner a present right to live there: no Save Our Homes reset (193.155(3)(a)) and homestead continues (12D-7.011). The Florida Bar says some counties want specific trust and deed language.",
+    "taxSource": "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-12B-4-013",
+    "notes": "Doc stamps are exempt to the extent of the grantor's own beneficial interest, even if mortgaged (12B-4.013(28)); others' shares are taxed. The deed must show preparer and grantee post-office addresses (695.26), and a spouse must join to convey homestead."
+  },
+  {
+    "state": "GA",
+    "name": "Georgia",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 in or 8.5 x 14 in",
+      "topMarginFirstPage": "3 in top margin for the clerk's notation (15-6-61(a)(10)); the text does not limit it to page one, so check the clerk for later pages",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://codes.findlaw.com/ga/title-15-courts/ga-code-sect-15-6-61.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Form PT-61 Real Estate Transfer Tax Declaration, filed online at GSCCCA with an exemption code selected (required even when no tax is due)",
+        "url": "http://apps.gsccca.org/pt61efiling/"
+      }
+    ],
+    "reassessmentRisk": "Homestead requires ownership and residence on January 1 and a recorded deed (O.C.G.A. 48-5-40); the statute is silent on trusts, so ask the county tax assessor whether a new application is needed. Many counties have base-year freezes.",
+    "taxSource": "https://codes.findlaw.com/ga/title-48-revenue-and-taxation/ga-code-sect-48-6-2.html",
+    "notes": "PT-61 is filed online for every deed, with the exemption selected (48-6-2(a)(9)). The return-to name and address must be at the top of page one (44-2-14(b))."
+  },
+  {
+    "state": "HI",
+    "name": "Hawaii",
+    "customaryDeed": "check (Bureau of Conveyances describes quitclaim deeds generally)",
+    "formatRules": {
+      "paper": "8.5 x 11 in max, single-sided",
+      "topMarginFirstPage": "Top 3.5 in of page one reserved for the Registrar; return mailing address typed 1.5 in from the left edge, lines no wider than 3.5 in",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://dlnr.hawaii.gov/boc/files/2014/05/BOC-Reject-form.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Form P-64B Exemption from Conveyance Tax, Part IV (conveyance from the grantor to the grantor's revocable living trust); file it with the deed at the Bureau of Conveyances",
+        "url": "https://files.hawaii.gov/tax/forms/current/p64b.pdf"
+      }
+    ],
+    "reassessmentRisk": "Honolulu: report the change within 30 days and give a certification of trust or the trust to keep the home exemption. Other counties: check.",
+    "taxSource": "https://files.hawaii.gov/tax/forms/current/p64bins.pdf",
+    "notes": "One statewide recorder (Bureau of Conveyances); file Form P-64B with the deed. Page one needs the Tax Map Key and full names, and Land Court deeds cite the Certificate of Title."
+  },
+  {
+    "state": "ID",
+    "name": "Idaho",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 14 in max per page; typewritten or legible (31-3205(6))",
+      "topMarginFirstPage": null,
+      "otherMargins": "No statewide margins found. Ada County: room for a recording label or a cover sheet is added (extra fee).",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH32/SECT31-3205/",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Low: the homeowner's exemption counts the beneficiary of a revocable trust with the right to occupy (Idaho Code 63-701, 63-602G).",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "The deed must state the grantee's complete mailing address (Idaho Code 55-601). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "IL",
+    "name": "Illinois",
+    "customaryDeed": "deed in trust to the trustee, with trustee powers language",
+    "formatRules": {
+      "paper": "8.5 x 11 in, white, 20 lb",
+      "topMarginFirstPage": "3 x 5 in blank box in the upper right of page one, for clerk's use",
+      "otherMargins": "0.5 in on all sides",
+      "minFontPt": 10,
+      "setBy": "county"
+    },
+    "formatSource": "https://cookcountyclerkil.gov/publications/standard-format-and-deed-checklist",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Cook County only: Grantor/Grantee Affidavit (sworn statements by grantor and grantee) for a deed exempt from the transfer declaration",
+        "url": "https://www.cookcountyclerkil.gov/recordings/forms-recording"
+      }
+    ],
+    "reassessmentRisk": "Low. The general homestead exemption covers a person with a legal or equitable ownership interest who lives there and pays the taxes (15-175(f)); the senior exemption is similar (15-170). Whether a new application is needed after the deed: check with the county.",
+    "taxSource": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003502000K31-45",
+    "notes": "State the exemption on the deed (35 ILCS 200/31-45(e) and, in Cook County, Ord. 93-O-27), so no PTAX-203; Chicago's MyDec Form 7551 for an exempt trust deed: check. The deed must show the preparer and the tax-bill name and address (55 ILCS 5/3-5022, 3-5020)."
+  },
+  {
+    "state": "IN",
+    "name": "Indiana",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 14 in max, white paper of at least 20 lb",
+      "topMarginFirstPage": "2 in at top and bottom of the first and last pages, 0.5 in each side",
+      "otherMargins": "0.5 in top, bottom and sides on other pages",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://codes.findlaw.com/in/title-36-local-government/in-code-sect-36-2-11-16-5.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "A trust gets deductions for property occupied by an individual with a beneficial interest in it (IC 6-1.1-12-17.9). Whether the homestead deduction must be refiled after the deed: check with the county auditor.",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "No sales disclosure form for a no-consideration transfer, and no state transfer tax (NCSL). The deed needs a prepared-by line and the SSN redaction affirmation (IC 36-2-11-15), and the auditor endorses it before the recorder takes it."
+  },
+  {
+    "state": "IA",
+    "name": "Iowa",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "Size not set; white paper of at least 20 lb, no watermarks (331.606B(1)(d))",
+      "topMarginFirstPage": "3 in across the top of page one reserved for the recorder",
+      "otherMargins": "At least 0.75 in on all other margins",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.legis.iowa.gov/docs/code/331.606B.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Homestead credit: when property is sold or transferred, the transferee who wants the credit must refile (425.2). How the assessor treats the trust as 'owner' (425.11) is not spelled out: check.",
+    "taxSource": "https://www.legis.iowa.gov/docs/code/428A.1.pdf",
+    "notes": "No declaration of value when consideration is $500 or less (428A.1(2)); the groundwater hazard statement normally rides with that declaration (558.69), so ask the recorder how it wants it. Page one must list preparer, taxpayer, return address, title, parties and legal description (331.606B)."
+  },
+  {
+    "state": "KS",
+    "name": "Kansas",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 14 in (legal size) max for a standard page fee (28-115)",
+      "topMarginFirstPage": null,
+      "otherMargins": "No statutory margin; if there is no room for recording data an added page is charged (28-115(e))",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.ksrevisor.org/statutes/chapters/ch28/028_001_0015.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Low in the sources read. The homestead refund program counts a beneficiary under a trust as an owner (79-4502(d)).",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "No sales validation questionnaire for a no-consideration transfer to a trust, but the deed must state the exemption (K.S.A. 79-1437e). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "KY",
+    "name": "Kentucky",
+    "customaryDeed": "check (form vendors say quitclaim or special warranty to the grantor as trustee)",
+    "formatRules": {
+      "paper": "8.5 x 11 in preferred, 8.5 x 14 in accepted",
+      "topMarginFirstPage": "3 in recommended for recorder use, especially the right side",
+      "otherMargins": "1 in",
+      "minFontPt": 10,
+      "setBy": "county"
+    },
+    "formatSource": "https://boonecountyclerk.ky.gov/wp-content/uploads/2023/05/Recording-Format-Standards-.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Consideration certificate inside the deed (sworn, notarized, signed by grantor and grantee; for a gift or no consideration it states the transfer is a gift and gives estimated fair cash value), KRS 382.135",
+        "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47942"
+      }
+    ],
+    "reassessmentRisk": "Homestead exemption continues after a move into a revocable trust if the owners keep the right to live there and do. The transfer must be reported to the PVA (KRS 132.810(2)(h)).",
+    "taxSource": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43160",
+    "notes": "The deed needs a signed preparer statement, grantee address, source of title by book and page, and a sworn consideration certificate signed by grantor and grantee (KRS 382.335, 382.110, 382.135). Cite the trust exemption KRS 142.050(8)."
+  },
+  {
+    "state": "LA",
+    "name": "Louisiana",
+    "customaryDeed": "act of donation to the trustee, as an authentic act",
+    "formatRules": {
+      "paper": "8.5 x 11 in or 8.5 x 14 in; other sizes cost $20 more per page",
+      "topMarginFirstPage": "2 in",
+      "otherMargins": "1 in bottom and sides of the first page",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://legis.la.gov/Legis/Law.aspx?d=78106",
+    "transferTaxExemptForOwnTrust": null,
+    "requiredForms": [
+      {
+        "name": "Trust instrument or extract of trust, filed for record in each parish where the home is (La. R.S. 9:2092)",
+        "url": "https://legis.la.gov/Legis/Law.aspx?d=106918"
+      }
+    ],
+    "reassessmentRisk": "Homestead exemption extends to a trust whose settlors are the principal beneficiaries, were the immediate prior owners and live there (La. Const. art. VII, sec. 20(A)(3)). A trust can hold the senior special assessment level (art. VII, sec. 18(G)(6)).",
+    "taxSource": "https://orleanscivilclerk.com/doctax.htm",
+    "notes": "No state transfer tax (NCSL), but New Orleans charges a flat $325 documentary tax with no trust exemption found. File the trust or an extract of trust in each parish where the home is (La. R.S. 9:2092)."
+  },
+  {
+    "state": "ME",
+    "name": "Maine",
+    "customaryDeed": "check (statutory quitclaim deed with covenant, or warranty deed)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max",
+      "topMarginFirstPage": "1.75 in across the top, nothing written in it",
+      "otherMargins": "0.75 in sides on all pages; 1 in top on other pages; 1.5 in bottom of last page",
+      "minFontPt": 10,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.cumberlandcountyme.gov/departments/registry_of_deeds/recording_requirements.php",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Real Estate Transfer Tax Declaration (Form RETTD), with the exemption code (22, deed to a trustee, 36 M.R.S. sec. 4641-C(15)); needed even when exempt",
+        "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2024-10/RETT_declaration_form.pdf"
+      }
+    ],
+    "reassessmentRisk": "Homestead exemption covers property held in a revocable living trust for the applicant (36 M.R.S. sec. 681(2)(A)). Tell the assessor promptly about the ownership change (sec. 684).",
+    "taxSource": "https://legislature.maine.gov/statutes/36/title36sec4641-C.html",
+    "notes": "File the RETTD declaration with exemption code 22 (36 M.R.S. 4641-C(15)); Cumberland County wants its DLN typed on page one. Names must be typed under signatures (33 M.R.S. 651-A)."
+  },
+  {
+    "state": "MD",
+    "name": "Maryland",
+    "customaryDeed": "check (deed to the trustee reciting no consideration)",
+    "formatRules": {
+      "paper": "white paper",
+      "topMarginFirstPage": "none required (the 3 in rule was repealed October 1, 2026)",
+      "otherMargins": "none required (the 1 in side margin rule was repealed October 1, 2026)",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://mgaleg.maryland.gov/2026RS/Chapters_noln/CH_745_sb0760t.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Land Instrument Intake Sheet (Real Property sec. 3-104(g)), plus a copy of the deed for SDAT",
+        "url": "https://www.mdcourts.gov/sites/default/files/court-forms/courtforms/circuit/intakesheet_download.pdf/intakesheet_download.pdf"
+      },
+      {
+        "name": "Certification of preparation on the deed, by a Maryland attorney or by a party named in the deed (Real Property sec. 3-104(f))",
+        "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=3-104&enactments=false"
+      },
+      {
+        "name": "Residency certification under penalty of perjury in the deed recitals or a recorded affidavit, to avoid nonresident withholding (Tax-General sec. 10-912(d))",
+        "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-912&enactments=false"
+      }
+    ],
+    "reassessmentRisk": "Homestead tax credit continues: a settlor or beneficiary living rent free in a home titled to the trust counts as the homeowner, and the credit ends only on a transfer for consideration (Tax-Property sec. 9-105).",
+    "taxSource": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=14.5-1001&enactments=false",
+    "notes": "The deed must certify that a Maryland lawyer or a party prepared it (Real Prop. 3-104(f)) and come with the intake sheet; taxes must be paid first. The margin rule was repealed October 1, 2026; 8 point black type remains."
+  },
+  {
+    "state": "MA",
+    "name": "Massachusetts",
+    "customaryDeed": "quitclaim deed (statutory form, carries quitclaim covenants)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max, one side only",
+      "topMarginFirstPage": "Enough blank space on page one for the registry's recording information; no number set",
+      "otherMargins": "Enough to scan legibly; no number set",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.salemdeeds.com/SalemDeeds/pdf/IndexStandards2025.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "A deed to a trustee of a trust for the grantor's benefit does not end the grantor's existing declared homestead; it continues as to the grantor's interest as trust beneficiary (MGL c. 188, sec. 10(a)(1)). Any new declaration for a home in trust is signed by the trustee (sec. 5(a)(4)).",
+    "taxSource": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter64D/Section1",
+    "notes": "The deed must state the grantee's address and the full consideration (MGL c. 183, sec. 6). Record a trustee certificate (MGL c. 184, sec. 35) so the trustee can deal with the home later."
+  },
+  {
+    "state": "MI",
+    "name": "Michigan",
+    "customaryDeed": "check (statutory quitclaim or warranty deed to the grantor as trustee)",
+    "formatRules": {
+      "paper": "8.5 x 11 in min, 8.5 x 14 in max, white 20 lb",
+      "topMarginFirstPage": "2.5 in",
+      "otherMargins": "0.5 in on all other sides",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-565-201",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Property Transfer Affidavit, Form 2766 (L-4260), filed by the new owner with the city or township assessor within 45 days, not with the register; check the trust exemption box",
+        "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/treasury/Forms/Local-Government/2766.pdf"
+      }
+    ],
+    "reassessmentRisk": "No uncapping: a conveyance to a trust by the settlor or spouse, where they are the sole present beneficiaries, is not a transfer of ownership (MCL 211.27a(7)(g)). Principal residence exemption continues: a grantor who placed the home in a revocable trust is an owner (MCL 211.7dd).",
+    "taxSource": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-526",
+    "notes": "The first line of page one names the instrument; the drafter, grantee addresses and printed names are required (MCL 565.201). File the Property Transfer Affidavit with the assessor within 45 days."
+  },
+  {
+    "state": "MN",
+    "name": "Minnesota",
+    "customaryDeed": "check (Uniform Conveyancing Blanks: quitclaim or warranty)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max, white 20 lb",
+      "topMarginFirstPage": "3 in blank space; right half for the recorder, left half for tax certification",
+      "otherMargins": "0.5 in on each side and bottom of page one; 0.5 in all around on other pages",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.revisor.mn.gov/statutes/cite/507.093",
+    "transferTaxExemptForOwnTrust": false,
+    "requiredForms": [],
+    "reassessmentRisk": "Assessor removes homestead classification for the next year after a transfer unless the grantee files a new homestead application (Minn. Stat. 272.115, subd. 3). Trust property qualifies when the grantor occupies it as a homestead (273.124, subd. 21).",
+    "taxSource": "https://www.revisor.mn.gov/statutes/cite/287.21",
+    "notes": "Not exempt: a no-consideration deed pays the $1.65 minimum deed tax (287.21). The deed must name the drafter and the person to receive tax statements (507.091, 507.092)."
+  },
+  {
+    "state": "MS",
+    "name": "Mississippi",
+    "customaryDeed": "check (warranty, special warranty or quitclaim)",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": "3 in",
+      "otherMargins": "0.75 in",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://codes.findlaw.com/ms/title-89-real-and-personal-property/ms-code-sect-89-5-24.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Trust title can hold homestead if the beneficiary lives there, but file a new homestead application after recording (check with the assessor).",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "Page one must give the preparer's and every party's name, address and phone, a return address, title and legal description (Miss. Code 89-5-24). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "MO",
+    "name": "Missouri",
+    "customaryDeed": "check (quitclaim or warranty)",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": "3 in top margin reserved for the recorder",
+      "otherMargins": "0.75 in on all sides",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://revisor.mo.gov/main/OneSection.aspx?section=59.310",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "No transfer-triggered reassessment found. Where a county has adopted the senior tax credit (RSMo 137.1050), eligibility counts a legal or equitable interest shown by a written instrument, so a settlor-beneficiary should still qualify (check the county).",
+    "taxSource": "https://revisor.mo.gov/main/PageSelect.aspx?section=X%20%20%20%2025&bid=32062&constit=y",
+    "notes": "Page one below the margin shows title, date, grantors with marital status, grantees, addresses and legal description (RSMo 59.310). Nonconforming deeds record for $25 more."
+  },
+  {
+    "state": "MT",
+    "name": "Montana",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 or 8.5 x 14 in, white, blue or black ink",
+      "topMarginFirstPage": "At least 3 in clear at the top of page one; at least 1 in at the top of later pages",
+      "otherMargins": "At least 1 in at the bottom and 1/2 in on the sides of each page",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://leg.mt.gov/bills/mca/title_0070/chapter_0040/part_0260/section_0360/0070-0040-0260-0360.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Realty Transfer Certificate (Form RTC)",
+        "url": "https://revenuefiles.mt.gov/files/Forms/Realty_Transfer_Certificate_Form_RTC.pdf"
+      }
+    ],
+    "reassessmentRisk": "The homestead reduced rate ends with a change in ownership; the trustee of the grantor's revocable trust can reapply (MCA 15-6-405).",
+    "taxSource": "https://leg.mt.gov/bills/mca/title_0000/article_0080/part_0010/section_0170/0000-0080-0010-0170.html",
+    "notes": "No transfer tax (the constitution bars one); file the Realty Transfer Certificate. Return-to name and address go in the upper left of page one."
+  },
+  {
+    "state": "NE",
+    "name": "Nebraska",
+    "customaryDeed": "check (Form 521 marks the deed type Trust/Trustee)",
+    "formatRules": {
+      "paper": "8.5 x 11 to 8.5 x 14 in, white 20-lb paper, black ink, no watermarks",
+      "topMarginFirstPage": "Blank space at least 3 in by 8.5 in at the top of page one",
+      "otherMargins": "1 in on both sides and the bottom (printed forms)",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://nebraskalegislature.gov/laws/statutes.php?statute=23-1503.01",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Real Estate Transfer Statement, Form 521",
+        "url": "https://revenue.nebraska.gov/sites/default/files/doc/pad/forms/521_Real_Estate_Transfer_Statement.pdf"
+      },
+      {
+        "name": "Affidavit Refuting Foreign Government Affiliation, Form 521-AFF (only in counties with an active Air Force missile field)",
+        "url": "https://revenue.nebraska.gov/sites/default/files/doc/pad/forms/521_Affidavit.pdf"
+      }
+    ],
+    "reassessmentRisk": "Homestead exemption survives: the DOR guide counts a beneficiary of a trust that owns the home as the owner, but trust papers must be filed with Form 458 by June 30.",
+    "taxSource": "https://revenue.nebraska.gov/sites/revenue.nebraska.gov/files/doc/pad/legal/dir_12-2_deeds_to_trustees.pdf",
+    "notes": "Exempt under Neb. Rev. Stat. 76-902(4) if the register is satisfied the trust is revocable (DOR Directive 23-2). Form 521 must be signed by the grantee."
+  },
+  {
+    "state": "NV",
+    "name": "Nevada",
+    "customaryDeed": "check (grant, bargain and sale, or quitclaim deed)",
+    "formatRules": {
+      "paper": "8.5 x 11 in, white 20-lb paper, one side only, black ink",
+      "topMarginFirstPage": "3 x 3 in blank space at the upper right of page one; 1 in top margin on later pages",
+      "otherMargins": "1 in on the left, right and bottom of each page",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.leg.state.nv.us/nrs/nrs-247.html#NRS247Sec110",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "State of Nevada Declaration of Value (LGS-F049), claiming exemption 7",
+        "url": "https://www.clarkcountynv.gov/assets/documents/government/elected_officials/county_recorder/dv-packet-2025.pdf"
+      }
+    ],
+    "reassessmentRisk": "The 3 percent tax cap abatement for an owner-occupied home is kept when the owner places title in a trust for estate planning (NRS 361.4723(5)(b)).",
+    "taxSource": "https://www.leg.state.nv.us/nrs/nrs-375.html#NRS375Sec090",
+    "notes": "Declaration of Value claiming exemption 7, with a certificate of trust shown at recording. The APN goes at the top left of page one with the grantee address and tax-statement address (NRS 111.312)."
+  },
+  {
+    "state": "NH",
+    "name": "New Hampshire",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 to 8.5 x 14 in, white, 20 lb, one side",
+      "topMarginFirstPage": "3 in on the right half of page one; left half may hold return-to information",
+      "otherMargins": "1 in on all other edges and pages",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.nhdeeds.org/hillsborough-national-recording",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "CD-57-S Real Estate Transfer Tax Declaration of Consideration (Seller), filed with DRA within 30 days after recording",
+        "url": "https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/cd-57-s.pdf"
+      },
+      {
+        "name": "CD-57-P Real Estate Transfer Tax Declaration of Consideration (Purchaser), filed with DRA within 30 days after recording",
+        "url": "https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/cd-57-p.pdf"
+      },
+      {
+        "name": "PA-34 Inventory of Property Transfer, filed with DRA and the town assessor within 30 days after recording",
+        "url": "https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/pa-34-inventory-property-transfer-form.pdf"
+      }
+    ],
+    "reassessmentRisk": "Low: for elderly, veteran, blind and disabled exemptions and credits, owner includes a person who placed the property in a grantor or revocable trust (RSA 72:29, VI).",
+    "taxSource": "https://gc.nh.gov/rsa/html/V/78-B/78-B-2.htm",
+    "notes": "Exempt as noncontractual (RSA 78-B:2, IX), but that exemption still requires CD-57-S and CD-57-P (RSA 78-B:10). Page one needs the grantee mailing address and the town named in the first sentence of the description (RSA 478:4-a)."
+  },
+  {
+    "state": "NJ",
+    "name": "New Jersey",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 14 in max, legibly printed",
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://codes.findlaw.com/nj/title-46-property/nj-st-sect-46-26a-5/",
+    "transferTaxExemptForOwnTrust": null,
+    "requiredForms": [
+      {
+        "name": "RTF-1 Affidavit of Consideration for Use by Seller (filed with any deed claiming a full or partial exemption)",
+        "url": "https://www.nj.gov/treasury/taxation/pdf/other_forms/lpt/rtfexempt.pdf"
+      },
+      {
+        "name": "GIT/REP-3 Seller's Residency Certification/Exemption",
+        "url": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/gitrep3.pdf"
+      }
+    ],
+    "reassessmentRisk": "Senior Freeze and ANCHOR: a trust beneficiary can qualify but must send a copy of the trust agreement. The senior partial realty transfer fee exemption is personal, so the trust cannot use it when the home is later sold.",
+    "taxSource": "https://www.nj.gov/treasury/taxation/lpt/rtffaqs.shtml",
+    "notes": "Unsettled: Treasury's FAQ points a senior's transfer to a trust to the debt-security exemption, taxes transfers for other beneficiaries, and counts a remaining mortgage as consideration. Use a New Jersey attorney."
+  },
+  {
+    "state": "NM",
+    "name": "New Mexico",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "check"
+    },
+    "formatSource": null,
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Low: not a change of ownership, so the 3 percent valuation cap continues (NMSA 7-36-21.2). The 65+ freeze does not mention trusts: check.",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "No transfer declaration affidavit for a transfer to a trustee for nominal consideration (NMSA 7-38-12.1). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "NY",
+    "name": "New York",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "page no larger than 9 x 14 in",
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.nysenate.gov/legislation/laws/CVP/8019",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "TP-584 Combined Real Estate Transfer Tax Return (Schedule B Part 3 exemption d or f; Schedule D for resident sellers)",
+        "url": "https://www.tax.ny.gov/pdf/current_forms/property/tp584_fill_in.pdf"
+      },
+      {
+        "name": "TP-584.1 Schedule F, only if claiming exemption f (mere change of identity)",
+        "url": "https://www.tax.ny.gov/pdf/current_forms/property/tp584i.pdf"
+      },
+      {
+        "name": "RP-5217-PDF Real Property Transfer Report, outside NYC ($125 fee for residential)",
+        "url": "https://www.tax.ny.gov/pit/property/new-homebuyers/filing-rp5217.htm"
+      },
+      {
+        "name": "NYC only: ACRIS cover page, RP-5217 and NYC-RPT return, filed even when no tax is due",
+        "url": "https://www.nyc.gov/site/finance/property/property-real-property-transfer-tax-rptt.page"
+      }
+    ],
+    "reassessmentRisk": "STAR is kept: when trustees hold title, the beneficial owner is deemed the owner (RPTL 425(3)(c)), and DTF says a beneficiary who still lives in the home keeps STAR.",
+    "taxSource": "https://www.nysenate.gov/legislation/laws/TAX/1405",
+    "notes": "TP-584 and RP-5217 go with every deed even when exempt (Tax Law 1405(b)(4) or (b)(6)). Page size and 8 point type are statewide (CPLR 8019); cover pages and margins are each county clerk's."
+  },
+  {
+    "state": "NC",
+    "name": "North Carolina",
+    "customaryDeed": "non-warranty or quitclaim deed to the owner as trustee",
+    "formatRules": {
+      "paper": "8.5 x 11 or 8.5 x 14 in, black on white, one side only",
+      "topMarginFirstPage": "3 in blank at the top of page one",
+      "otherMargins": "At least 1/2 in on the other sides of page one and on all sides of later pages",
+      "minFontPt": 9,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_161/GS_161-14.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "The elderly or disabled homestead exclusion defines owner as one holding legal or equitable title (G.S. 105-277.1(b)(1b)); the statute does not say whether a revocable-trust beneficiary qualifies: check with the county assessor.",
+    "taxSource": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-228.29.html",
+    "notes": "No excise tax on a gift or no-consideration deed (G.S. 105-228.29). Name the instrument at the top of page one; a non-warranty deed suits an owner who knows they own the home."
+  },
+  {
+    "state": "ND",
+    "name": "North Dakota",
+    "customaryDeed": "check (quitclaim or warranty)",
+    "formatRules": {
+      "paper": "Page is one side of a sheet no larger than 8.5 x 14 in",
+      "topMarginFirstPage": "At least 3 in blank across the top of the first page for the recorder; if missing the recorder adds a page and charges for it",
+      "otherMargins": "1 in top, bottom or side margin on each page for recording labels, or a $10 extra fee",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.ndlegis.gov/cencode/t11c18.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Statement of full consideration, or a statement naming the exemption that applies, certified by the grantee on the face of the deed (NDCC 11-18-02.2); no separate form required by the statute",
+        "url": "https://www.ndlegis.gov/cencode/t11c18.pdf"
+      },
+      {
+        "name": "County auditor's certificate of transfer on the deed, showing delinquent and current taxes and special assessments are paid (NDCC 11-18-02)",
+        "url": "https://www.ndlegis.gov/cencode/t11c18.pdf"
+      }
+    ],
+    "reassessmentRisk": "The primary residence credit counts a trust beneficiary only if the trust or deed gives the right to live there rent free (NDCC 57-02-01.2).",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "The deed carries a statement of consideration or the exemption, certified by the grantee (NDCC 11-18-02.2), and taxes must be paid before recording. No state transfer tax (NCSL)."
+  },
+  {
+    "state": "OH",
+    "name": "Ohio",
+    "customaryDeed": "check (statutory quit-claim or limited warranty deed)",
+    "formatRules": {
+      "paper": "8.5 x 11 in min, 8.5 x 14 in max",
+      "topMarginFirstPage": "3 in blank across the top of page 1; right half reserved for the recorder",
+      "otherMargins": "1 in sides and bottom on every page; 1.5 in top on later pages. Black or blue ink only, no highlighting",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://codes.ohio.gov/ohio-revised-code/section-317.114",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Statement of the reason for exemption from the real property conveyance fee, in the form the tax commissioner prescribes (R.C. 319.202; form DTE 100EX, form itself not opened)",
+        "url": "https://codes.ohio.gov/ohio-revised-code/section-319.202"
+      }
+    ],
+    "reassessmentRisk": "Homestead exemption survives: an owner includes the settlor of a revocable or irrevocable inter vivos trust that holds title to a homestead the settlor occupies (R.C. 323.151(A)(2)). Whether the auditor asks for a new application after the deed: check.",
+    "taxSource": "https://codes.ohio.gov/ohio-revised-code/section-319.54",
+    "notes": "File DTE 100EX claiming the exemption, and show who prepared the deed (R.C. 317.111). County auditors enforce local conveyance standards (R.C. 319.203)."
+  },
+  {
+    "state": "OK",
+    "name": "Oklahoma",
+    "customaryDeed": "check (statutory quitclaim or warranty deed)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max; paper color the clerk can copy",
+      "topMarginFirstPage": "No fixed margin; an area free of print big enough for documentary stamps and the clerk's recording information",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=67683",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Not a transfer that lifts the 5 percent valuation cap (68 O.S. 2802.1). Senior freeze and homestead after the deed: check with the assessor.",
+    "taxSource": "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93208",
+    "notes": "Exempt from documentary stamp tax as a deed to the person's own express revocable trust (68 O.S. 3202(4)). The deed must show the grantee's mailing address (19 O.S. 298)."
+  },
+  {
+    "state": "OR",
+    "name": "Oregon",
+    "customaryDeed": "check (title companies prefer the statutory bargain and sale deed to a quitclaim)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max (Multnomah: between 8.5 x 11 and 8.5 x 14)",
+      "topMarginFirstPage": "No statewide margin. First page must carry the transaction title, party names, return-to address, true consideration and tax statement address (ORS 205.234). Multnomah asks for a blank 4 x 2 in space for the recording sticker, upper right preferred",
+      "otherMargins": null,
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://oregon.public.law/statutes/ors_205.232",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Washington County only: Application for Exemption from Washington County Transfer Tax, J.13 (covers no-consideration transfers), sworn before a notary and filed within 15 days of recording",
+        "url": "https://washingtoncountyor.gov/at/recording/documents/j13-exemption-form-under-13999/download"
+      }
+    ],
+    "reassessmentRisk": "No reassessment (ORS 308.146). Senior deferral requires fee ownership (ORS 311.670): check with the Department of Revenue before deeding a deferred home.",
+    "taxSource": "https://oregon.public.law/statutes/ors_306.815",
+    "notes": "The deed must state the true consideration in dollars, the tax-statement address and the land use notice (ORS 93.030, 93.260, 93.040). Title companies prefer a bargain and sale deed to a quitclaim."
+  },
+  {
+    "state": "PA",
+    "name": "Pennsylvania",
+    "customaryDeed": "check (deed to the trustee for no or nominal consideration)",
+    "formatRules": {
+      "paper": "Philadelphia: white 8.5 x 11 in, printed one side only",
+      "topMarginFirstPage": "Philadelphia: 3 in at top of page 1; left side holds Prepared by and Return to name, address and phone",
+      "otherMargins": "Philadelphia: 1 in on all other sides and pages; black ink",
+      "minFontPt": 10,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.phila.gov/services/property-lots-housing/record-a-deed-or-other-document/",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "REV-183 Realty Transfer Tax Statement of Value, filed with the Recorder of Deeds, with a complete copy of the trust agreement and amendments",
+        "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/rtt/documents/rev-183.pdf"
+      },
+      {
+        "name": "Philadelphia only: Philadelphia Realty Transfer Tax Statement of Value (new form, required for every transfer deed from January 1, 2027)",
+        "url": "https://www.phila.gov/media/20261201114819/Philadelphia-Realty-Transfer-Tax-Statement-of-Value.pdf"
+      }
+    ],
+    "reassessmentRisk": "Homestead and farmstead exclusion continues: 'owner' includes a grantor who has placed the property in a revocable trust (53 Pa.C.S. 8401). The recorder reports the deed to the assessor, so confirm the exclusion stays.",
+    "taxSource": "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/061/chapter91/s91.156.html",
+    "notes": "Excluded from realty transfer tax only if REV-183 and a copy of the trust go to the recorder (61 Pa. Code 91.156). Philadelphia's own exemption depends on who the trust's beneficiaries are: check."
+  },
+  {
+    "state": "RI",
+    "name": "Rhode Island",
+    "customaryDeed": "check (statutory quitclaim or warranty forms)",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "check"
+    },
+    "formatSource": null,
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "check (homestead exemptions are set by each city or town)",
+    "taxSource": "http://webserver.rilegislature.gov/Statutes/TITLE44/44-25/44-25-1.htm",
+    "notes": "A no-consideration deed must state that no documentary stamps are required (44-25-1(c)). Deeds record with the city or town and need the grantee's name and address (34-11-1.2)."
+  },
+  {
+    "state": "SC",
+    "name": "South Carolina",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "Greenville County: 8.5 x 11 or 8.5 x 14 in",
+      "topMarginFirstPage": "Greenville County: 1.5 in at top for the recording stamp",
+      "otherMargins": "Greenville County: 1.5 in at bottom; black or dark blue ink, no highlighting",
+      "minFontPt": null,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.greenvillecounty.org/ROD/PDF/recordingrequirements.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Affidavit for the deed recording fee stating the reason the deed is exempt (S.C. Code 12-24-70); Greenville County Deed Affidavit form",
+        "url": "https://www.greenvillecounty.org/ROD/pdf/Affidavit_ff.pdf"
+      }
+    ],
+    "reassessmentRisk": "Not an assessable transfer (12-37-3150(B)(5)); the 4 percent residence ratio continues if the trustee certifies the beneficiary lives there (12-43-220).",
+    "taxSource": "https://www.scstatehouse.gov/code/t12c024.php",
+    "notes": "File the deed fee affidavit claiming exemption 8 (12-24-40(8)). Every deed needs a derivation clause and the grantee's mailing address (30-5-35)."
+  },
+  {
+    "state": "SD",
+    "name": "South Dakota",
+    "customaryDeed": "check (statutory quitclaim or warranty forms)",
+    "formatRules": {
+      "paper": "8.5 x 11 in min, 8.5 x 14 in max; white, at least 20 lb",
+      "topMarginFirstPage": "At least 3 in blank at top of page 1: right half for the register of deeds, left half for the preparer legend. Title shown below it",
+      "otherMargins": "1 in minimum; black ink (blue allowed for signatures, dates, notary)",
+      "minFontPt": 10,
+      "setBy": "state"
+    },
+    "formatSource": "https://sdlegislature.gov/api/Statutes/43-28-23.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Certificate of value, in the form the Department of Revenue prescribes, required with any deed used in a transfer of interest (SDCL 7-9-7(4), 7-9-7.2); form number and URL not verified",
+        "url": "https://sdlegislature.gov/api/Statutes/7-9-7.html"
+      }
+    ],
+    "reassessmentRisk": "Owner-occupied classification continues if the certificate of value is completed at the transfer (SDCL 10-13-40); the senior freeze counts a trust beneficiary.",
+    "taxSource": "https://sdlegislature.gov/api/Statutes/43-4-22.html",
+    "notes": "No transfer fee without consideration (SDCL 43-4-22(18)), but the certificate of value still goes with the deed. Page one needs a prepared-by legend and the grantee's address."
+  },
+  {
+    "state": "TN",
+    "name": "Tennessee",
+    "customaryDeed": "check (registers describe quitclaim or warranty deeds generally)",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": null,
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "check"
+    },
+    "formatSource": null,
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Oath of consideration (sworn statement of value; not required when the transfer is exempt, T.C.A. 67-4-409(a)(1)(E) per Shelby County Register)",
+        "url": "https://www.nashville.gov/sites/default/files/2025-09/OathOfConsiderationKJ.pdf?ct=1757089222"
+      }
+    ],
+    "reassessmentRisk": "Tax freeze (67-5-705) and elderly tax relief require the applicant to own and use the home; the Comptroller says an irrevocable trust is ineligible and does not address a revocable trust: check with the county trustee before deeding a frozen home.",
+    "taxSource": "https://register.shelby.tn.us/filing-guidelines",
+    "notes": "Exempt for a transfer to the transferor's own revocable living trust (T.C.A. 67-4-409(a)(1)(C)(vi), per Shelby County). The deed needs owner and tax-bill addresses, parcel number, preparer, derivation clause and an oath of consideration."
+  },
+  {
+    "state": "TX",
+    "name": "Texas",
+    "customaryDeed": "check (Texas sources steer away from quitclaims toward warranty or special warranty deeds)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max",
+      "topMarginFirstPage": "No statewide margin; a clear heading naming the document must be at the top of page one",
+      "otherMargins": null,
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://texas.public.law/statutes/tex._local_gov't_code_section_191.007",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Homestead continues only if the trust or deed gives the owner the right to live there rent free (Tax Code 11.13(j)); the appraisal district may ask for a new application.",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "Page one carries the Notice of Confidentiality Rights (Prop. Code 11.008); a quitclaim grantee is not a good faith purchaser until four years after recording (13.006). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "UT",
+    "name": "Utah",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 in, white, one side only (if the county adopts the standard)",
+      "topMarginFirstPage": "Blank space 2.5 in down and 4.5 in across in the upper right corner of page one; 1 in top margin on later pages",
+      "otherMargins": "1 in left, right and bottom on every page",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://le.utah.gov/xcode/Title17/Chapter71/17-71-S402.html",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [],
+    "reassessmentRisk": "Primary residential exemption follows primary-residence use. The assessor may send a Residential Property Declaration; not returning it can end the exemption (59-2-103.5(11)). Trust-specific rule not verified.",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "The deed must recite a mailing address for tax notices and a legal description (Utah Code 57-3-105). No state transfer tax (NCSL)."
+  },
+  {
+    "state": "VT",
+    "name": "Vermont",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": null,
+      "otherMargins": "printed area no larger than 7.5 x 14 in per page",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://legislature.vermont.gov/statutes/section/32/017/01671",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Vermont Property Transfer Tax Return, Form PTT-172 (delivered with the deed to the town clerk; required even when exempt, with the exemption number on Line E1)",
+        "url": "https://tax.vermont.gov/sites/tax/files/documents/PTT-172%20Instr.pdf"
+      }
+    ],
+    "reassessmentRisk": "A trust-held home is the claimant's homestead only if the claimant is the sole beneficiary and the claimant or spouse created a revocable trust (32 V.S.A. 6062(e), via 5401(7)(D)). Homestead declaration is filed yearly.",
+    "taxSource": "https://legislature.vermont.gov/statutes/section/32/231/09603",
+    "notes": "File the PTT-172 return with the town clerk claiming exemption 05 (32 V.S.A. 9603(5)). Deeds record with the town clerk."
+  },
+  {
+    "state": "VA",
+    "name": "Virginia",
+    "customaryDeed": "deed of gift to the trustee",
+    "formatRules": {
+      "paper": "8.5 x 11 to 8.5 x 14 in, white",
+      "topMarginFirstPage": "1 in (Fairfax)",
+      "otherMargins": "1 in top, left and bottom; 0.5 in right (Fairfax)",
+      "minFontPt": 9,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.fairfaxcounty.gov/circuit/sites/circuit/files/Assets/Documents/PDF/land-records-recordation-requirements.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Virginia Land Record Cover Sheet (Form A), optional statewide but a clerk may require it (17.1-227.1)",
+        "url": "https://www.vacourts.gov/forms/circuit/cc1570.pdf"
+      },
+      {
+        "name": "Fairfax Circuit Court Land Records Cover Sheet (mandatory in Fairfax; the state form is not accepted there)",
+        "url": "https://www.fairfaxcounty.gov/circuit/land-records/cover-sheet"
+      }
+    ],
+    "reassessmentRisk": "Local elderly and disabled tax relief treats a home held in a revocable trust the owner can revoke as owned by that person (58.1-3210(B)).",
+    "taxSource": "https://law.lis.virginia.gov/vacode/title58.1/chapter8/section58.1-811/",
+    "notes": "Write 'deed of gift' and the exemption statute on the deed (58.1-811(D), 17.1-223). Page one must name the title insurer or say it is unknown, and say the owner prepared it."
+  },
+  {
+    "state": "WA",
+    "name": "Washington",
+    "customaryDeed": "check (statutory quitclaim form, RCW 64.04.050)",
+    "formatRules": {
+      "paper": "8.5 x 14 in max",
+      "topMarginFirstPage": "3 in top margin on page one; return-to name and address at top left; document title just below the 3 in margin",
+      "otherMargins": "1 in bottom and sides on page one; 1 in on all sides of later pages",
+      "minFontPt": 8,
+      "setBy": "state"
+    },
+    "formatSource": "https://app.leg.wa.gov/RCW/default.aspx?cite=65.04.045",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Real Estate Excise Tax Affidavit, Form 84 0001A (deeded transfers, not the 84 0001B controlling-interest form); cite WAC 458-61A-211(2)(g) as the exemption",
+        "url": "https://dor.wa.gov/sites/default/files/2025-11/840001a_Single_blank_Jan2026.pdf"
+      }
+    ],
+    "reassessmentRisk": "Senior and disabled exemption: a settlor's lifetime beneficial interest in the trust that holds the residence counts as a life estate, which counts as ownership (WAC 458-16A-100(25)(b), (26)). The affidavit asks whether the seller was receiving that exemption.",
+    "taxSource": "https://app.leg.wa.gov/WAC/default.aspx?cite=458-61A-211",
+    "notes": "File the REET affidavit citing WAC 458-61A-211(2)(g). Page one needs the parties, an abbreviated legal description and the parcel number, and no SSN or birth date (RCW 65.04.045)."
+  },
+  {
+    "state": "WV",
+    "name": "West Virginia",
+    "customaryDeed": "general warranty deed to the owner as trustee, with a memorandum of trust",
+    "formatRules": {
+      "paper": null,
+      "topMarginFirstPage": "2 in (Jefferson County Clerk)",
+      "otherMargins": null,
+      "minFontPt": null,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.jeffersoncountywv.org/county-government/elected-officials/county-clerk/recording-indexing",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Sales Listing Form STC 12:39 (deed may not be recorded without it)",
+        "url": "https://tax.wv.gov/Documents/PropertyTax/stc1239.SalesListingForm.pdf"
+      }
+    ],
+    "reassessmentRisk": "The $20,000 senior and disabled homestead exemption is removed the next July 1 after a transfer by deed unless the new owner qualifies (W. Va. Code 11-6B-3); whether a trustee qualifies: check. File a new homestead claim with the assessor.",
+    "taxSource": "https://www.jeffersoncountywv.org/county-government/elected-officials/county-clerk/recording-indexing",
+    "notes": "Since July 2025 a no-tax deed must also be signed and acknowledged by the grantee (the trustee) or it is void (W. Va. Code 39-1-2(b)(2)). The declaration of consideration must say why it is exempt."
+  },
+  {
+    "state": "WI",
+    "name": "Wisconsin",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "8.5 x 11 or 8.5 x 14 in (within 0.25 in), white, at least 20 lb",
+      "topMarginFirstPage": "Blank space at least 3 x 3 in, upper right of page one (mandatory); document name 0.5 to 6 in from top; 0.5 in top margin on every page",
+      "otherMargins": "At least 0.25 in bottom and sides",
+      "minFontPt": null,
+      "setBy": "state"
+    },
+    "formatSource": "https://docs.legis.wisconsin.gov/document/statutes/59.43%282m%29",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Electronic Real Estate Transfer Return (eRETR), claiming exemption 77.25(16); filed electronically at or before recording (77.22(1), (2))",
+        "url": "https://www.revenue.wi.gov/Pages/RETR/home.aspx"
+      }
+    ],
+    "reassessmentRisk": "The lottery and gaming credit is claimed by the owner of a principal dwelling, and the transfer return includes the credit application (77.22(2), 79.10(5)). Trust-held treatment not verified.",
+    "taxSource": "https://docs.legis.wisconsin.gov/document/statutes/77.25",
+    "notes": "File the eRETR claiming exemption 77.25(16) before recording. The drafter's name must appear (59.43(2m))."
+  },
+  {
+    "state": "WY",
+    "name": "Wyoming",
+    "customaryDeed": "check",
+    "formatRules": {
+      "paper": "letter or legal",
+      "topMarginFirstPage": "2 in",
+      "otherMargins": "1 in top on later pages; 1 in left, right and bottom on all pages",
+      "minFontPt": 12,
+      "setBy": "county"
+    },
+    "formatSource": "https://www.laramiecountywy.gov/files/assets/public/v/1/clerk/documents/lc_erecording_standards_rev2020-03-13.pdf",
+    "transferTaxExemptForOwnTrust": true,
+    "requiredForms": [
+      {
+        "name": "Statement of Consideration, sworn by the grantee (W.S. 34-1-142); a transfer to the same party may be exempt: check",
+        "url": "https://www.laramiecountywy.gov/files/assets/public/v/1/assessor/documents/statement-of-consideration.pdf"
+      }
+    ],
+    "reassessmentRisk": "The long-term homeowner exemption (65+, 25 years of tax) counts a home held in a trust set up by or for the occupant (W.S. 39-11-105(a)(xlv)(C)(I)(4)). The 25% homeowner exemption (xlvi) has no trust language; check.",
+    "taxSource": "https://www.ncsl.org/fiscal/fy-2026-state-budget-update",
+    "notes": "The grantee's address must be given before recording (W.S. 34-1-119); the sworn statement of consideration may be excused for a transfer to the same party: check. No state transfer tax (NCSL)."
+  }
+]
