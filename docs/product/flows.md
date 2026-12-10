@@ -420,6 +420,20 @@ are not a substitute for the advice of an attorney," with free legal help (Elder
 Legal Services Corporation, the state bar). The planner's front page lists each entry's next step
 under "Make it count".
 
+**Your state's rules.** Where a step differs by state, the card asks the planner once, "Which state
+do you live in?" (a list of the 50 states and DC). From then on those steps show that state's own
+rule in a blue panel: "In Texas: Sign in front of two witnesses, who watch you sign and sign it too.
+Each witness must be at least 14," with its source ("Texas law, Estates Code 251.051, read on a copy
+of the law, as of December 9, 2026"). Five rules come from the state table
+(`packages/core/src/state-rules.ts`, from section 6 of `08-legal-pathways.md`): how a will is
+witnessed, how the health care agent form is signed, how a financial power of attorney is signed,
+the state's way to name the person who decides about a funeral, and whether the state has a
+transfer-on-death deed. A rule confirmed only from a secondary source is never shown as the state's
+rule: the step says "We haven't confirmed Alabama's rule for this yet. Follow the signing page of
+your state's official form, or ask a lawyer." A rule with a start date (Oklahoma's one-witness rule
+from July 1, 2027) changes on that day. Only the planner sets the state ("Showing the rules for
+Texas. Live somewhere else?" changes it); others see "Margaret hasn't said which state yet."
+
 Nothing here drafts, pre-fills or chooses for the person, or says a document is valid
 (`docs/research/08-legal-pathways.md`, section 4.4). Step progress is sealed with the entry and
 shared as the entry is. An assistant reads it through `get_entry` but can never set it.

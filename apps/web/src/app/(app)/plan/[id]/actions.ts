@@ -7,6 +7,7 @@
 import { type Finding, findSecretsIn, kindOf } from "@afterword/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setHomeState } from "@/server/plan/access";
 import {
   approveMember,
   changeMember,
@@ -195,6 +196,30 @@ export async function saveSectionSharing(prev: FormState, form: FormData): Promi
   }
   revalidatePath(`/plan/${planId}`, "layout");
   redirect(`/plan/${planId}/s/${encodeURIComponent(section)}?shared=${changed}`);
+}
+
+/**
+ * Which state the planner lives in, chosen where a step differs by state. Goes back to the page it
+ * came from, which must be inside this plan.
+ */
+export async function saveHomeState(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const raw = str(form, "state");
+  const wanted = str(form, "back");
+  const back =
+    wanted.startsWith(`/plan/${planId}/`) || wanted === `/plan/${planId}`
+      ? wanted
+      : `/plan/${planId}`;
+  const [path, hash = ""] = back.split("#");
+  try {
+    const { p } = await pagePlan(planId);
+    await setHomeState(p, raw === "" ? null : raw);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${path}?problem=${encodeURIComponent(messageFor(e))}${hash ? `#${hash}` : ""}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(back);
 }
 
 export async function inviteSomeone(prev: FormState, form: FormData): Promise<FormState> {

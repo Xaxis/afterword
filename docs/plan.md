@@ -69,9 +69,11 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    the whole product answers to.
 3. **A legal pathway for every part of a plan** (the owner's ask, 2026-12-09). Built: "Make it
    count" on every entry that needs signing, filing or a company's form, its steps tracked, and
-   the next step of each on the front page. Next: state-by-state detail from dated data (section 6
-   of `08-legal-pathways.md`, and the deed research in `09` and `10`), then the deed itself, which
-   needs the owner's decision (below). Each entry should end
+   the next step of each on the front page; the plan's state, and that state's own rule on the
+   steps that differ (wills, health care agents, financial powers of attorney, funeral agents,
+   transfer-on-death deeds), each with its source and date. Next: the deed research in `09` and
+   `10` (signing and recording a deed, transfer-tax forms), then the deed itself, which needs the
+   owner's decision (below). Each entry should end
    in the step that makes it count: the state's advance directive or POLST form, beneficiary and
    payable-on-death designations, a transfer-on-death deed, the providers' own legacy-contact
    tools, a guardian named in the will, the will signed with the right witnesses. Afterword points

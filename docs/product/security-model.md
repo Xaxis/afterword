@@ -30,7 +30,8 @@ come in as `v2`.
 
 **What stays readable**, because access and progress are decided from it: an entry's section, kind,
 sharing, status and timestamps. Around them: who is in each circle (addresses, roles, the executor
-mark), release state and wait, report kind and status, a file's type, size and SHA-256, account
+mark), release state and wait, the plan's state (two letters, so "Make it count" can choose that
+state's rules without unsealing anything; only the planner sets it), report kind and status, a file's type, size and SHA-256, account
 names and addresses, and the event log.
 
 Erasing is crypto-shredding. Deleting a plan (`apps/web/src/server/plan/erase.ts`) deletes its

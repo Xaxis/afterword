@@ -11,7 +11,7 @@ import { DELETE, GET, POST } from "../src/app/mcp/route";
 import { approve, parseAuthorize, type Scope, token } from "../src/server/auth/oauth";
 import type { User } from "../src/server/auth/users";
 import { pg } from "../src/server/db";
-import { openPlan } from "../src/server/plan/access";
+import { openPlan, setHomeState } from "../src/server/plan/access";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem, checkItem, listItems } from "../src/server/plan/items";
 import { setStep } from "../src/server/plan/steps";
@@ -293,6 +293,16 @@ describe("the connector", () => {
       status: "the person marked it done on 2026-05-03",
     });
     expect(got.json.make_it_count.note).toMatch(/not a substitute for the advice of an attorney/);
+    expect(got.json.make_it_count.state).toBeUndefined();
+    // Once the planner says which state, a step that differs gives that state's rule and source.
+    await setHomeState(await open(mom, p.plan.id), "TX");
+    const tx = await call(c, "get_entry", { entry_id: will.id });
+    expect(tx.json.make_it_count.state).toBe("Texas");
+    const witnesses = tx.json.make_it_count.steps.find(
+      (s: { step: string }) => s.step === "Sign in front of witnesses, who sign too",
+    );
+    expect(witnesses.in_this_state.rule).toMatch(/at least 14/);
+    expect(witnesses.in_this_state.source).toMatch(/^https:\/\//);
     // No tool sets a step: that stays with the person, on the site.
     const tools = (await c.listTools()).tools.map((t) => t.name);
     expect(tools.some((t) => /step/i.test(t))).toBe(false);

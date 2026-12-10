@@ -17,15 +17,18 @@ import {
   pathwayOf,
   pathwayProgress,
   progress,
+  type RuleTopic,
+  ruleFor,
   SECTION_KEYS,
   SECTIONS,
   sections as sectionStates,
+  stateName,
 } from "@afterword/core";
 import { z } from "zod";
 import { env } from "../env";
 import type { Actor } from "../events";
 import { AppError } from "../http";
-import { firstName, listPlans, type OpenPlan, openPlan } from "../plan/access";
+import { firstName, homeState, listPlans, type OpenPlan, openPlan } from "../plan/access";
 import { listMembers, memberNames } from "../plan/circle";
 import { listEntryFiles } from "../plan/entry-files";
 import {
@@ -300,6 +303,14 @@ export async function get_entry(c: Caller, a: Args<"get_entry">) {
   const item = await getItem(p, a.entry_id);
   const files = await listEntryFiles(p, item.id);
   const pathway = pathwayOf(item.kind.key);
+  const planState = homeState(p);
+  const today = new Date().toISOString().slice(0, 10);
+  const stateSays = (topic: RuleTopic) => {
+    const rule = ruleFor(planState, topic, today);
+    return rule.known
+      ? { rule: rule.says, source: rule.source.url, as_of: rule.readOn }
+      : { rule: "not confirmed yet: follow the state's official form, or ask a lawyer" };
+  };
   return {
     ...(await entryFull(p, item)),
     // Names only: the files themselves open on Afterword's site, for whoever may see the entry.
@@ -310,9 +321,11 @@ export async function get_entry(c: Caller, a: Args<"get_entry">) {
       ? {
           make_it_count: {
             what_makes_it_count: pathway.makesItCount,
+            ...(planState ? { state: stateName(planState) } : {}),
             steps: pathwayProgress(pathway, await stepsOf(p, item.id)).map(({ step, state }) => ({
               step: step.label,
               ...(step.byState ? { differs_by_state: true } : {}),
+              ...(step.stateRule && planState ? { in_this_state: stateSays(step.stateRule) } : {}),
               status:
                 state.status === "done"
                   ? `the person marked it done on ${state.on}`

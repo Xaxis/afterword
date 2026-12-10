@@ -2,7 +2,9 @@
  * Drives "Make it count" in Chromium against the running app: a new planner with a will sees it on
  * the front page with its next step, opens it, presses "Done" on "Sign it at the end", sees
  * "You marked this done on ...", takes it back with "Not done after all", and sees the notice that
- * this isn't legal advice with its links to free legal help. Erases its own plan at the end.
+ * this isn't legal advice with its links to free legal help. Then it answers "Which state do you
+ * live in?" with Texas and sees Texas's own witness rule with its source, and changes it to
+ * Alabama, whose rule isn't confirmed, and sees that said plainly. Erases its own plan at the end.
  * Screenshots into .local/shots/pathway-*.png.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/pathway-check.ts [port]
  */
@@ -65,6 +67,24 @@ try {
   await page.getByRole("button", { name: /^Done\b.*Sign it at the end/ }).waitFor();
   if (await page.getByText("You marked this done on").count()) throw new Error("still marked done");
   console.log("ok: and taken back");
+
+  // The plan's state: asked once, then each step that differs says that state's rule.
+  await page.getByText("Some of these steps differ from state to state").waitFor();
+  await page.getByLabel("Which state do you live in?").selectOption("TX");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Each witness must be at least 14.").waitFor();
+  await page.getByText("In Texas:").first().waitFor();
+  await page.getByRole("link", { name: /Texas law, Estates Code 251\.051/ }).waitFor();
+  await page.getByText("Showing the rules for Texas.").waitFor();
+  await page.locator("#step-witnesses").screenshot({ path: `${out}/pathway-state.png` });
+  console.log("ok: Texas's own witness rule, with its source");
+  await page.getByText("Showing the rules for Texas.").click();
+  await page.getByLabel("Which state do you live in?").selectOption("AL");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("We haven't confirmed Alabama's rule for this yet.").waitFor();
+  if (await page.getByText("at least 14").count()) throw new Error("Texas's rule still shown");
+  await page.screenshot({ path: `${out}/pathway-unconfirmed.png`, fullPage: true, caret: "initial" });
+  console.log("ok: a rule not confirmed from the law itself says so, never a guess");
   if (problems.length) throw new Error(problems.join("\n"));
   console.log("pathway check passed");
 } finally {

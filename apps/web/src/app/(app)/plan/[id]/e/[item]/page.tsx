@@ -24,7 +24,7 @@ import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon } from "@/components/ui";
-import { firstName } from "@/server/plan/access";
+import { firstName, homeState } from "@/server/plan/access";
 import { actorNames, memberNames } from "@/server/plan/circle";
 import { listEntryFiles } from "@/server/plan/entry-files";
 import { getItem } from "@/server/plan/items";
@@ -240,6 +240,9 @@ export default async function Entry({
               stored={stored}
               canMark={canSaveOrChange}
               owner={p.isPlanner ? undefined : firstName(p.name)}
+              state={homeState(p)}
+              canSetState={p.isPlanner && p.state !== "death"}
+              today={new Date().toISOString().slice(0, 10)}
             />
           ) : null}
 

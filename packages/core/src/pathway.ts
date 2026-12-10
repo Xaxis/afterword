@@ -11,6 +11,8 @@
  * Pure: no I/O, no clock. Dates come in as arguments.
  */
 
+import type { RuleTopic } from "./state-rules";
+
 /** The fixed vocabulary of steps. */
 export const STEP_KINDS = [
   "choose_form",
@@ -45,6 +47,8 @@ export interface PathwayStep {
   detail?: string;
   /** The rule differs by state: the step says so and sends them to their state's own form. */
   byState?: boolean;
+  /** Which rule in the state table (state-rules.ts) this step shows, when the state is known. */
+  stateRule?: RuleTopic;
   /** The person may mark it "not needed" (for example, spousal consent when unmarried). */
   optional?: boolean;
   links?: readonly Link[];
@@ -112,6 +116,7 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         detail:
           "Most states ask for two adult witnesses who get nothing under the will. A few accept a notary instead, and Louisiana asks for both.",
         byState: true,
+        stateRule: "will",
       },
       {
         key: "notary",
@@ -188,6 +193,8 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         kind: "notary",
         label: "Sign in front of a notary",
         detail: "Banks rely on a notarized power of attorney, and many states require it.",
+        byState: true,
+        stateRule: "financialPoa",
       },
       {
         key: "witnesses",
@@ -229,6 +236,7 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         label: "Sign in front of witnesses or a notary, as the form's signing page says",
         detail: "The signing page also says who may not be a witness.",
         byState: true,
+        stateRule: "healthAgent",
       },
       {
         key: "copies",
@@ -314,6 +322,8 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         label: "Decide with a lawyer how the home should pass",
         detail:
           "The usual ways are owning it jointly, a transfer-on-death deed (many states have one), or a deed into your living trust. Afterword doesn't choose for you.",
+        byState: true,
+        stateRule: "todDeed",
       },
       {
         key: "choose_form",
@@ -446,6 +456,7 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         kind: "choose_form",
         label: "Use your state's way of naming the person who decides",
         byState: true,
+        stateRule: "funeralAgent",
       },
       {
         key: "witnesses",

@@ -4,6 +4,7 @@
  * plan's rows by id without it. A member who hasn't accepted their invitation, has been removed,
  * or is a helper still waiting for the planner's yes, gets nothing.
  */
+import { isStateCode, type StateCode } from "@afterword/core";
 import type { ReleaseState, Role, Viewer as SharingViewer } from "@afterword/core/sharing";
 import { newId, newPlanKey, openPlanKey, seal, unseal } from "../crypto";
 import { pg } from "../db";
@@ -217,6 +218,27 @@ export function requireNotReleased(p: OpenPlan): void {
       "This plan is now kept as it was. Nothing in it can be changed.",
     );
   }
+}
+
+/** The plan's state, as a known code or null (an old or hand-edited value reads as unknown). */
+export function homeState(p: OpenPlan): StateCode | null {
+  return isStateCode(p.plan.home_state) ? p.plan.home_state : null;
+}
+
+/**
+ * Which state the planner lives in, so "Make it count" can show that state's own rules. A
+ * readable column, like section and kind (docs/product/security-model.md): coarse, and needed to
+ * choose rules without unsealing anything. Only the planner says it.
+ */
+export async function setHomeState(p: OpenPlan, state: string | null): Promise<void> {
+  requirePlanner(p);
+  requireNotReleased(p);
+  if (state !== null && !isStateCode(state)) {
+    throw new AppError(400, "bad_state", "Choose a state from the list.");
+  }
+  await pg()`update afterword.plans set home_state = ${state}, updated_at = now(),
+             revision = revision + 1 where id = ${p.plan.id}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "plan.state_set" });
 }
 
 export async function renamePlan(p: OpenPlan, name: string): Promise<void> {

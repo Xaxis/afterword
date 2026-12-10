@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { pg } from "../src/server/db";
-import { openPlan } from "../src/server/plan/access";
+import { homeState, openPlan, setHomeState } from "../src/server/plan/access";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem } from "../src/server/plan/items";
 import { setStep, stepsOf } from "../src/server/plan/steps";
@@ -87,5 +87,37 @@ describe("make it count", () => {
     await expect(
       setStep(await open(f.mom, f.planId), f.will.id, "sign", { status: "done", on: "2026-01-01" }),
     ).rejects.toMatchObject({ code: "kept" });
+  });
+});
+
+describe("the plan's state", () => {
+  it("is said by the planner alone, from the list, and can be cleared", async () => {
+    const f = await family();
+    await setHomeState(await open(f.mom, f.planId), "KY");
+    const mp = await open(f.mom, f.planId);
+    expect(homeState(mp)).toBe("KY");
+    // Nothing else may stand in for a state.
+    await expect(setHomeState(mp, "Kentucky")).rejects.toMatchObject({ code: "bad_state" });
+    await expect(setHomeState(mp, "ky")).rejects.toMatchObject({ code: "bad_state" });
+    // A helper can change entries, but not where the plan's rules come from.
+    await expect(setHomeState(await open(f.sarah, f.planId), "TX")).rejects.toMatchObject({
+      code: "planner_only",
+    });
+    expect(homeState(await open(f.mom, f.planId))).toBe("KY");
+    await setHomeState(await open(f.mom, f.planId), null);
+    expect(homeState(await open(f.mom, f.planId))).toBeNull();
+    const events = await pg()<{ action: string }[]>`
+      select action from afterword.events where plan_id = ${f.planId} and action = 'plan.state_set'`;
+    expect(events).toHaveLength(2);
+  });
+
+  it("reads a value that isn't a state as unknown, and is kept after a death", async () => {
+    const f = await family();
+    await pg()`update afterword.plans set home_state = 'Narnia' where id = ${f.planId}`;
+    expect(homeState(await open(f.mom, f.planId))).toBeNull();
+    await pg()`update afterword.plans set release_state = 'death', released_at = now() where id = ${f.planId}`;
+    await expect(setHomeState(await open(f.mom, f.planId), "OH")).rejects.toMatchObject({
+      code: "kept",
+    });
   });
 });
