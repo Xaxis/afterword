@@ -2,7 +2,8 @@
  * The live site, end to end, as a new person would use it: https://afterword.diy in Chromium. It
  * signs up with an emailed code (to a Resend test address, the code read back through Resend's API
  * with RESEND_FULL_KEY), starts a plan, answers the first question, adds a will and keeps a photo
- * with it, downloads everything, and deletes the plan; then it removes its own account
+ * with it, says the plan's state and sees that state's witness rule on the will, downloads
+ * everything, and deletes the plan; then it removes its own account
  * (DATABASE_URL_ADMIN), so nothing of it stays. No model is called and no real person is mailed.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/live-check.ts
  */
@@ -105,6 +106,10 @@ try {
     return !!img && img.complete && img.naturalWidth > 0;
   });
   step("kept a photo with the will, sealed in live storage, and it shows");
+  await page.getByLabel("Which state do you live in?").selectOption("TX");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expectText(page, "Each witness must be at least 14.");
+  step("said the plan's state, and the will shows Texas's own witness rule");
 
   await page.goto(planUrl);
   const [download] = await Promise.all([
