@@ -169,7 +169,10 @@ export async function resetOutside(planId: string, tx: Sql): Promise<void> {
 }
 
 /** Every 15 minutes, with the release job: email the letters whose wait is over. */
-export async function sendOutsideLetters(now = new Date()): Promise<number> {
+export async function sendOutsideLetters(
+  now = new Date(),
+  only?: readonly string[],
+): Promise<number> {
   const due = await pg()<(SendRow & { data_key: string; name_sealed: string })[]>`
     select s.*, p.data_key, p.name_sealed
     from afterword.letter_sends s
@@ -177,7 +180,8 @@ export async function sendOutsideLetters(now = new Date()): Promise<number> {
     join afterword.items i on i.id = s.item_id
     where s.sent_at is null and p.release_state = 'death' and i.deleted_at is null
       and i.kind = 'letter'
-      and p.released_at <= ${now}::timestamptz - make_interval(days => ${OUTSIDE_DELAY_DAYS})`;
+      and p.released_at <= ${now}::timestamptz - make_interval(days => ${OUTSIDE_DELAY_DAYS})
+      ${only ? pg()`and s.plan_id = any(${only as string[]})` : pg()``}`;
   let sent = 0;
   for (const r of due) {
     const token = randomToken();

@@ -187,7 +187,7 @@ describe("papers and photos on an entry", () => {
     // Sarah reports; Tom, a trusted contact, confirms.
     const r = await makeReport(await open(sarah, planId), { kind: "death" });
     await confirmReport(await open(tom, planId), r.id);
-    await runRelease(new Date(Date.now() + 30 * 86_400_000));
+    await runRelease(new Date(Date.now() + 30 * 86_400_000), [planId]);
     const tp = await open(tom, planId);
     expect(tp.state).toBe("death");
     expect((await entryFile(tp, item.id, f.id)).bytes.equals(bytes)).toBe(true);

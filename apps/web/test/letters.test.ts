@@ -67,7 +67,7 @@ async function family() {
 async function passOn(f: Awaited<ReturnType<typeof family>>, kind: "death" | "incapacity") {
   const r = await makeReport(await open(f.tom, f.planId), { kind });
   await confirmReport(await open(f.ann, f.planId), r.id);
-  await runRelease(later(8));
+  await runRelease(later(8), [f.planId]);
   expect((await open(f.tom, f.planId)).state).toBe(kind);
 }
 
@@ -132,9 +132,8 @@ describe("letters for people outside the circle", () => {
     await passOn(f, "death");
     // The circle hears that letters will follow, so they can tell Jamie first.
     expect((await mailTo(f.tom.email)).at(-1)?.text).toContain("outside the circle");
-    // runRelease serves every plan in the shared test database, and other test files run it with
-    // dates further ahead: so judge the wait by when the letter went, whoever sent it.
-    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 0.1));
+    // Three days after the release, the letter goes, and not before.
+    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 0.1), [f.planId]);
     const [when] = await pg()<{ sent_at: Date; released_at: Date }[]>`
       select s.sent_at, p.released_at from afterword.letter_sends s
       join afterword.plans p on p.id = s.plan_id where s.item_id = ${f.letterId}`;
@@ -147,7 +146,7 @@ describe("letters for people outside the circle", () => {
     const token = linkIn(mails[0]!.text)!;
     expect(token).toBeTruthy();
     // Once only.
-    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 1));
+    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 1), [f.planId]);
     expect(await mailTo(to)).toHaveLength(1);
 
     const l = await readLetter(token);
@@ -176,7 +175,7 @@ describe("letters for people outside the circle", () => {
     const to = outsider();
     await addOutside(await open(f.mom, f.planId), f.letterId, to);
     await passOn(f, "incapacity");
-    await runRelease(later(30));
+    await runRelease(later(30), [f.planId]);
     expect(await mailTo(to)).toEqual([]);
   });
 
@@ -192,7 +191,7 @@ describe("letters for people outside the circle", () => {
     await addOutside(await open(f.mom, f.planId), second.id, ruth);
     await removeItem(await open(f.mom, f.planId), second.id);
     await passOn(f, "death");
-    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 0.1));
+    await runRelease(later(8 + OUTSIDE_DELAY_DAYS + 0.1), [f.planId]);
     expect(await mailTo(ruth)).toEqual([]);
     const token = linkIn((await mailTo(to))[0]!.text)!;
     expect(await readLetter(token)).not.toBeNull();

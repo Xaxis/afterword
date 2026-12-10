@@ -86,8 +86,9 @@ secret and 401 without it.
   it (as `scripts/demo.ts` makes it), so Tom may confirm; it never releases the demo plan.
 - A new migration (0006 added `reports.evidence_sealed`) needs the dev server restarted before
   the release pages work.
-- `runRelease` covers every plan in the database: tests judge their own plan by its state or its
-  planner's mail, never by the counts it returns.
+- `runRelease(now)` with no list covers every plan in the database, as the cron does. Test files
+  share one database and run at once, so a test always passes its own plans
+  (`runRelease(later(8), [planId])`): a run dated weeks ahead once lapsed another file's report.
 - Production: `tools/deploy.sh` doesn't run the cron. To prove the heartbeat, call it once with the
   production `CRON_SECRET` through the protection bypass and read the beat in Overlook.
 - Never test a release on a plan someone uses: a death release can't be undone.

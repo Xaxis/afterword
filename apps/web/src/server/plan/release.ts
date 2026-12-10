@@ -627,7 +627,14 @@ export async function preview(
 }
 
 /** Every 15 minutes: lapse, remind, release, and send letters outside the circle. Counts only. */
-export async function runRelease(now = new Date()): Promise<{
+/**
+ * `only` limits it to some plans. The cron never passes it; tests do, because they share one
+ * database and a run with a date weeks ahead would otherwise lapse or release another test's plan.
+ */
+export async function runRelease(
+  now = new Date(),
+  only?: readonly string[],
+): Promise<{
   lapsed: number;
   reminded: number;
   released: number;
@@ -639,6 +646,7 @@ export async function runRelease(now = new Date()): Promise<{
   const lapsed = await pg()<{ id: string; plan_id: string; reported_by: string }[]>`
     update afterword.reports set status = 'cancelled', cancelled_at = ${now}, cancel_reason = 'expired', cancel_hash = null
     where status = 'waiting' and confirmed_at is null and confirm_by is not null and confirm_by < ${now}
+      ${only ? pg()`and plan_id = any(${only as string[]})` : pg()``}
     returning id, plan_id, reported_by`;
   for (const r of lapsed) {
     await logEvent(sys, { planId: r.plan_id, action: "release.lapsed", target: r.id });
@@ -665,6 +673,7 @@ export async function runRelease(now = new Date()): Promise<{
   const due = await pg()<(ReportRow & { data_key: string; name_sealed: string })[]>`
     select r.*, p.data_key, p.name_sealed from afterword.reports r join afterword.plans p on p.id = r.plan_id
     where r.status = 'waiting' and r.reminders < 3
+      ${only ? pg()`and r.plan_id = any(${only as string[]})` : pg()``}
       and coalesce(r.confirmed_at, r.created_at)
           <= ${now}::timestamptz - make_interval(days => 2 * (r.reminders + 1))`;
   let reminded = 0;
@@ -688,7 +697,8 @@ export async function runRelease(now = new Date()): Promise<{
   }
   // Release what's due.
   const ready = await pg()<ReportRow[]>`
-    select * from afterword.reports where status = 'waiting' and release_at is not null and release_at <= ${now}`;
+    select * from afterword.reports where status = 'waiting' and release_at is not null and release_at <= ${now}
+      ${only ? pg()`and plan_id = any(${only as string[]})` : pg()``}`;
   let released = 0;
   for (const r of ready) {
     const done = await pg().begin(async (tx) => {
@@ -707,8 +717,8 @@ export async function runRelease(now = new Date()): Promise<{
     released++;
     await tellRecipients(r.plan_id, r.kind, r.id, now);
   }
-  const letters = await sendOutsideLetters(now);
-  const ended = await endIncapacity(now);
+  const letters = await sendOutsideLetters(now, only);
+  const ended = await endIncapacity(now, only);
   return { lapsed: lapsed.length, reminded, released, letters, ended };
 }
 
@@ -717,12 +727,13 @@ export async function runRelease(now = new Date()): Promise<{
  * and keeps their rights, so access by others doesn't run on forever (03, section 1.7). Everyone
  * in the circle and the planner are told.
  */
-async function endIncapacity(now: Date): Promise<number> {
+async function endIncapacity(now: Date, only?: readonly string[]): Promise<number> {
   const sys = systemActor("release");
   const ended = await pg()<{ id: string; data_key: string; name_sealed: string }[]>`
     update afterword.plans set release_state = 'none', released_at = null
     where release_state = 'incapacity'
       and released_at <= ${now}::timestamptz - make_interval(days => ${INCAPACITY_DAYS})
+      ${only ? pg()`and id = any(${only as string[]})` : pg()``}
     returning id, data_key, name_sealed`;
   for (const plan of ended) {
     await logEvent(sys, { planId: plan.id, action: "release.incapacity_lapsed" });
