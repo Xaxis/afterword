@@ -28,7 +28,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 | Own AI key | Read notes with your own Anthropic or OpenAI account | notes-check |
 | Claude and ChatGPT | Connect over MCP: read, and add entries that wait as "needs checking" | `test/mcp.test.ts`, `scripts/connector-check.ts` |
 | Keeping in touch | "Your plan, six months on" to the planner (every 3, 6 or 12 months, or never); "Check on me" for someone who lives alone: check-ins with an "I'm fine" link, then the circle asked to check, never a release; a trusted contact's yearly note | `test/touch.test.ts`, `scripts/touch-check.ts` |
-| Safeguards | A helper's first week without money and property; "I'm worried about June" for trusted contacts, pausing every change that widens access for 14 days, with the Eldercare Locator; "What others have done" for the planner, and a weekly note of who did how much | `test/safeguards.test.ts`, `scripts/safeguards-check.ts` |
+| Safeguards | A helper's first week without money and property; "I'm worried about June" for trusted contacts, pausing every change that widens access for 14 days, with the Eldercare Locator; "What others have done" for the planner, and a weekly note of who did how much; a calm check before removing someone long in the circle soon after someone new | `test/safeguards.test.ts`, `scripts/safeguards-check.ts` |
 | Letters outside the circle | A letter emailed, three days after a death, to someone with no account: a link to a page with only that letter | `test/letters.test.ts`, `scripts/letters-check.ts` |
 | The look | Cards, real buttons, a progress bar, an icon per chapter, light and dark, phone and computer (`docs/product/design-direction.md`) | `scripts/shots.ts`, every check script |
 | Getting it out | Download everything you can see as one file: the plan as a page that opens offline, and every paper | `test/export.test.ts`, `scripts/export-check.ts`, live-check |
@@ -109,8 +109,8 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    yearly note (1.3), by email. Still to do: warnings and check-ins by text message as well as
    email, which needs a text-message provider (the owner's account and money). Section 5.4's
    safeguards: built, a helper's first week, the trusted contact's pause, and what others have
-   done with its weekly note; not yet, the 7-day hold on every widening change and the isolation
-   check.
+   done with its weekly note, and the isolation check; not yet, the 7-day hold on every widening
+   change, and session signals.
 6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`).
    Built: "I'm not sure" on every essential, kept as something to find out; "It's still right" and
    "Worth a look again" for entries untouched in a year; "Stop for today" on every question; pets,

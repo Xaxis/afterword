@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { pg } from "../src/server/db";
-import { acceptInvitation, changeMember, invite } from "../src/server/plan/circle";
+import { acceptInvitation, changeMember, invite, removeMember } from "../src/server/plan/circle";
 import { addItem, getItem, listItems, shareSection, updateItem } from "../src/server/plan/items";
 import { addOutside } from "../src/server/plan/letters";
 import { setWait } from "../src/server/plan/release";
@@ -128,6 +128,55 @@ describe("I'm worried about Margaret", () => {
     await acceptInvitation(await inviteToken(sarah.email), sarah);
     const helpers = await pauseChangesBy(f.planId);
     expect(helpers).toBe(1);
+  });
+});
+
+describe("the isolation check", () => {
+  it("asks before removing someone long in the circle soon after someone new, then tells the longest-standing, never who", async () => {
+    const f = await family();
+    // Tom and Ann have been there for months; Dan joined today.
+    await pg()`update afterword.members set created_at = now() - interval '120 days',
+                 accepted_at = now() - interval '120 days'
+               where plan_id = ${f.planId} and role = 'trusted'`;
+    const dan = await person("Dan");
+    await invite(await open(f.mom, f.planId), true, {
+      name: "Dan",
+      email: dan.email,
+      role: "helper",
+    });
+    await acceptInvitation(await inviteToken(dan.email), dan);
+    const tomId = (
+      await pg()<{ id: string }[]>`
+        select id from afterword.members where plan_id = ${f.planId} and user_id = ${f.tom.id}`
+    )[0]!.id;
+    await expect(removeMember(await open(f.mom, f.planId), true, tomId)).rejects.toMatchObject({
+      status: 409,
+      code: "check_first",
+    });
+    // Nothing changed until she says so; then it goes through.
+    expect((await listItems(await open(f.tom, f.planId))).length).toBeGreaterThan(0);
+    await removeMember(await open(f.mom, f.planId), true, tomId, { checked: true });
+    await expect(open(f.tom, f.planId)).rejects.toMatchObject({ status: 404 });
+    const toAnn = (await mailTo(f.ann.email)).at(-1)!;
+    expect(toAnn.subject).toBe("Margaret changed who is in their circle");
+    expect(toAnn.text).not.toContain("Tom");
+    expect((await mailTo(dan.email)).some((m) => m.subject.includes("changed who"))).toBe(false);
+    // Dan's first stretch without money and property is now two weeks.
+    const dp = await open(dan, f.planId);
+    const days = (dp.settlingUntil!.getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(13);
+  });
+
+  it("never asks when nobody is new, or when the one leaving is new", async () => {
+    const f = await family();
+    const ids = await pg()<{ id: string; user_id: string }[]>`
+      select id, user_id from afterword.members where plan_id = ${f.planId} and role = 'trusted'`;
+    // Everyone joined today: removing one is immediate.
+    await removeMember(await open(f.mom, f.planId), true, ids[0]!.id);
+    await pg()`update afterword.members set created_at = now() - interval '120 days'
+               where plan_id = ${f.planId} and role = 'trusted'`;
+    // Ann, long-standing, with nobody new: immediate too.
+    await removeMember(await open(f.mom, f.planId), true, ids[1]!.id);
   });
 });
 

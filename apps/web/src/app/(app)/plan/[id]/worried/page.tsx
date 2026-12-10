@@ -41,8 +41,11 @@ export default async function Worried({
         <li>If {owner} is in danger right now, call 911.</li>
         <li>
           To talk to someone about elder abuse or neglect near {owner}, call the Eldercare Locator:{" "}
-          <a href={`tel:+1${ELDERCARE.phone.replaceAll("-", "")}`}>{ELDERCARE.phone}</a>. It's free,
-          and it can put you in touch with Adult Protective Services in {owner}'s state.
+          <a href={`tel:+1${ELDERCARE.phone.replaceAll("-", "")}`} className="whitespace-nowrap">
+            {ELDERCARE.phone}
+          </a>
+          . It's free, and it can put you in touch with Adult Protective Services in {owner}'s
+          state.
           <a
             href={ELDERCARE.url}
             target="_blank"

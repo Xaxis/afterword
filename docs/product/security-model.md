@@ -140,7 +140,10 @@ change that widens access (invite, approve, accept, a new role or executor, shar
 `widens()`, a shorter wait, a letter to a new address), and never one that narrows it. The planner
 is told someone is looking out for them, never who. A pause reveals no content. The planner sees
 what others did (`server/plan/activity.ts`: changes, an assistant's reads, and anyone else opening
-an entry), on a page only they can open and in a weekly email of counts with no content.
+an entry), on a page only they can open and in a weekly email of counts with no content. Removing
+someone long in the circle within 30 days of someone new asks the planner first ("Is anyone asking
+you to make this change?"), tells the longest-standing trusted contacts the circle changed without
+saying who left, and doubles the newcomers' first week (`removeMember`, `newcomersBesides`).
 
 **Silence never releases anything.** "Check on me" (`server/plan/touch.ts`, flows section 18) only
 writes: to the planner after the months of silence they chose, then to their circle on day 30 of a
@@ -309,7 +312,7 @@ reach Admission (`test/setup.ts`).
   taking the plan back, which closes it to the people it was passed to and lets it be changed
   again. The circle is emailed when it happens.
 - **Not built from research 03:** a 7-day hold on every widening change (the trusted contact's
-  pause and a helper's first week stand in for it), the isolation check, session signals, a second channel for recipients, a hash-chained log, and
+  pause and a helper's first week stand in for it), session signals, a second channel for recipients, a hash-chained log, and
   any page that shows the log.
 - **No page deletes an account;** the privacy page says to write to privacy@afterword.diy. A plan
   can't be deleted here once it was passed on after a death; the executor asks instead.

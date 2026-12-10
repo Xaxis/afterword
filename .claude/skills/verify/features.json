@@ -516,6 +516,14 @@
       ]
     },
     {
+      "id": "page:/plan/[id]/circle/[member]/remove",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/circle/[member]/remove/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/circle/[member]/remove",
+      "area": "plan",
+      "tests": []
+    },
+    {
       "id": "page:/plan/[id]/circle/invite",
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/circle/invite/page.tsx",

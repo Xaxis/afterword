@@ -55,6 +55,8 @@ export interface MemberRow {
   removed_at: Date | null;
   approved_at: Date | null;
   created_at: Date;
+  /** How long a new helper waits for money and property: 7 days, or 14 after an isolation check. */
+  settle_days: number;
 }
 
 /** A plan opened for one person: its key, their place in it, and what they may do. */
@@ -134,7 +136,10 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
   // from when they said yes: an invitation is always approved before it can be accepted.
   const settlingUntil =
     member.role === "helper" && member.accepted_at
-      ? new Date(member.accepted_at.getTime() + SETTLING_DAYS * 86_400_000)
+      ? new Date(
+          member.accepted_at.getTime() +
+            Math.max(member.settle_days ?? SETTLING_DAYS, SETTLING_DAYS) * 86_400_000,
+        )
       : null;
   const settling = !!settlingUntil && settlingUntil.getTime() > Date.now();
   return {

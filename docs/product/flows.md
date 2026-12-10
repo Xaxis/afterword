@@ -590,7 +590,15 @@ listed, so it can't say who asked. Each week that someone else did something, th
 emailed "What happened in your plan this week": "Sarah Ellis joined your circle, looked at 4
 entries and made 2 changes." with **"See what they did"**; it carries counts, never entries.
 
+**The isolation check.** Removing someone who has been in the circle for 30 days or more, while
+someone else joined in the last 30, opens "Before you remove Tom" alone on the page: "Someone new
+joined your circle recently. People who are being taken advantage of are sometimes asked to cut
+others out. Is anyone asking you to make this change? You can take your time: nothing changes
+until you decide." with the Eldercare Locator's number, primary **"Keep Tom in my circle"** and
+secondary **"Yes, remove Tom"**. It never blocks. After a removal past it, the trusted contacts
+who have been there longest are emailed "June changed who is in their circle" without saying who
+left, and the newcomers' first stretch without money and property becomes 14 days.
+
 Not built from section 5.4: holding every widening change for 7 days with notices (the pause covers
-the worrying case without making every honest change wait), the isolation check, sending the
-weekly note to a second trusted contact when the planner hasn't opened one in 8 weeks, and session
-signals.
+the worrying case without making every honest change wait), sending the weekly note to a second
+trusted contact when the planner hasn't opened one in 8 weeks, and session signals.

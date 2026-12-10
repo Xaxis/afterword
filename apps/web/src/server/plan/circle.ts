@@ -300,13 +300,44 @@ export async function resendInvite(p: OpenPlan, fresh: boolean, memberId: string
   );
 }
 
+/** How long ago counts as "new" or "long-standing" for the isolation check. */
+export const NEW_DAYS = 30;
+
+/**
+ * The isolation check (research 03, section 5.4): removing someone long in the circle within 30
+ * days of someone new arriving is how a person who means harm cuts a planner off. It never blocks
+ * the removal: it asks first, then tells the trusted contacts who have been there longest (never
+ * who was removed), and gives the newcomers a longer first stretch. The ids of the newcomers, or
+ * none when the check doesn't apply.
+ */
+export async function newcomersBesides(p: OpenPlan, memberId: string): Promise<string[]> {
+  const [m] = await pg()<{ created_at: Date }[]>`
+    select created_at from afterword.members where id = ${memberId} and plan_id = ${p.plan.id}
+      and removed_at is null and role <> 'planner'`;
+  if (!m || m.created_at > new Date(Date.now() - NEW_DAYS * 86_400_000)) return [];
+  const rows = await pg()<{ id: string }[]>`
+    select id from afterword.members
+    where plan_id = ${p.plan.id} and id <> ${memberId} and role <> 'planner' and removed_at is null
+      and created_at > now() - make_interval(days => ${NEW_DAYS})`;
+  return rows.map((r) => r.id);
+}
+
 /** Removes someone from the circle (or lets someone leave). Their access ends at once. */
-export async function removeMember(p: OpenPlan, fresh: boolean, memberId: string): Promise<void> {
+export async function removeMember(
+  p: OpenPlan,
+  fresh: boolean,
+  memberId: string,
+  opts: { checked?: boolean } = {},
+): Promise<void> {
   const leaving = memberId === p.member.id;
   if (leaving && p.isPlanner) throw new AppError(400, "planner", "You can't leave your own plan.");
+  const newcomers = leaving ? [] : await newcomersBesides(p, memberId);
   if (!leaving) {
     requirePlanner(p);
     requireFresh(fresh);
+    if (newcomers.length && !opts.checked) {
+      throw new AppError(409, "check_first", "Before removing them, one question.");
+    }
   }
   const rows = await pg()`
     update afterword.members set removed_at = now(), invite_hash = null
@@ -323,8 +354,34 @@ export async function removeMember(p: OpenPlan, fresh: boolean, memberId: string
     planId: p.plan.id,
     action: leaving ? "circle.left" : "circle.removed",
     target: memberId,
+    detail: newcomers.length ? { checked: true } : {},
   });
   await touchPlan(p.plan.id);
+  if (newcomers.length) await afterIsolation(p, memberId, newcomers);
+}
+
+async function afterIsolation(p: OpenPlan, removedId: string, newcomers: string[]) {
+  await pg()`update afterword.members set settle_days = 14 where id = any(${newcomers})`;
+  const owner = firstName(p.name);
+  const longest = await pg()<{ id: string; email: string }[]>`
+    select id, email from afterword.members
+    where plan_id = ${p.plan.id} and role = 'trusted' and removed_at is null and id <> ${removedId}
+      and accepted_at is not null and created_at <= now() - make_interval(days => ${NEW_DAYS})`;
+  for (const t of longest) {
+    await sendQuietly(
+      letter({
+        to: t.email,
+        subject: `${owner} changed who is in their circle`,
+        heading: `${owner} changed who is in their circle`,
+        body: [
+          `${owner} has changed who is in their circle on Afterword. Nothing is needed from you, and nothing in the plan was shared with anyone because of it.`,
+          `If you haven't talked with ${owner} lately, now may be a good time.`,
+        ],
+        action: { label: `Open ${owner}'s plan`, url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}` },
+        key: `isolation:${removedId}:${t.id}`,
+      }),
+    );
+  }
 }
 
 /** The planner changes someone's role or executor mark. */

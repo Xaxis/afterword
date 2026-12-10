@@ -7,6 +7,7 @@
 import { type Finding, findSecretsIn, kindOf } from "@afterword/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { AppError } from "@/server/http";
 import { setHomeState } from "@/server/plan/access";
 import {
   approveMember,
@@ -291,8 +292,8 @@ export async function circleAction(form: FormData): Promise<void> {
     if (what === "approve") {
       await approveMember(p, viewer.fresh, memberId);
       note = "approved";
-    } else if (what === "remove" || what === "decline") {
-      await removeMember(p, viewer.fresh, memberId);
+    } else if (what === "remove" || what === "decline" || what === "remove_checked") {
+      await removeMember(p, viewer.fresh, memberId, { checked: what === "remove_checked" });
       note = what === "decline" ? "declined" : "removed";
     } else if (what === "resend") {
       await resendInvite(p, viewer.fresh, memberId);
@@ -303,6 +304,10 @@ export async function circleAction(form: FormData): Promise<void> {
     }
   } catch (e) {
     if (isNextSignal(e)) throw e;
+    // The isolation check: one calm question, alone on its page, before the removal.
+    if (e instanceof AppError && e.code === "check_first") {
+      redirect(`/plan/${planId}/circle/${memberId}/remove`);
+    }
     redirect(`/plan/${planId}/circle?problem=${encodeURIComponent(messageFor(e))}`);
   }
   revalidatePath(`/plan/${planId}/circle`);

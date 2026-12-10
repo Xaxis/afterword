@@ -5,7 +5,8 @@
  * everyone. Tom presses "I'm worried about June" and pauses changes; June is told someone is
  * looking out for her, and a shorter wait is refused while a longer one goes through. Tom ends the
  * pause. June opens "What others have done" and sees Sarah looked at the doctor, and nothing of who
- * asked for the pause. Local database only; erases its plan.
+ * asked for the pause. June removes Tom, there for months, the day Sarah joined: the isolation
+ * check asks first, then the removal goes through. Local database only; erases its plan.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/safeguards-check.ts [port]
  */
 import { mkdir, readdir, readFile } from "node:fs/promises";
@@ -74,7 +75,8 @@ for (const [who, role] of [
   await acceptInvitation(await tokenFor(emails[who]), users[who]);
 }
 // Tom has been June's trusted contact for months; Sarah joined today.
-await pg()`update afterword.members set accepted_at = now() - interval '90 days'
+await pg()`update afterword.members set accepted_at = now() - interval '90 days',
+             created_at = now() - interval '90 days'
            where plan_id = ${planId} and user_id = ${users.tom.id}`;
 
 const browser = await chromium.launch({
@@ -166,6 +168,30 @@ try {
     caret: "initial",
   });
   console.log("ok: June sees what others did, and not who asked for the pause");
+
+  // Removing Tom, there for months, the day Sarah joined: one calm question first.
+  await june.goto(`${base}/plan/${planId}/circle`);
+  await june
+    .getByRole("listitem")
+    .filter({ hasText: "Tom Okafor" })
+    .getByRole("button", { name: "Remove from the circle" })
+    .click();
+  await june.getByRole("heading", { name: "Before you remove Tom Okafor" }).waitFor();
+  await june.getByText("Is anyone asking you to make this change?").waitFor();
+  await june.screenshot({
+    path: `${out}/safeguards-isolation-phone.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  const [still] = await pg()<{ removed_at: Date | null }[]>`
+    select removed_at from afterword.members where plan_id = ${planId} and user_id = ${users.tom.id}`;
+  if (still!.removed_at) throw new Error("Tom was removed before June answered");
+  await june.getByRole("button", { name: "Yes, remove Tom Okafor" }).click();
+  await june.waitForURL(`**/plan/${planId}/circle?removed=1`);
+  const [gone] = await pg()<{ removed_at: Date | null }[]>`
+    select removed_at from afterword.members where plan_id = ${planId} and user_id = ${users.tom.id}`;
+  if (!gone!.removed_at) throw new Error("Tom wasn't removed");
+  console.log("ok: removing someone long in the circle asks first, then goes through");
 
   if (problems.length) throw new Error(`the pages logged problems:\n${problems.join("\n")}`);
   console.log("safeguards check passed");

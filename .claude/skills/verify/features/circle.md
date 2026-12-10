@@ -2,7 +2,7 @@
 
 The planner invites the people who help now and receive later; only the planner decides who is in.
 
-<!-- covers: page:/plan/[id]/circle, page:/plan/[id]/circle/invite, page:/plan/[id]/circle/[member], page:/invite/[token], page:/plan/[id]/worried, page:/plan/[id]/activity -->
+<!-- covers: page:/plan/[id]/circle, page:/plan/[id]/circle/invite, page:/plan/[id]/circle/[member], page:/invite/[token], page:/plan/[id]/worried, page:/plan/[id]/activity, page:/plan/[id]/circle/[member]/remove -->
 
 ## Sub-features
 
@@ -28,6 +28,14 @@ The planner invites the people who help now and receive later; only the planner 
   "Someone in your circle is looking out for you" (never who) and sees a notice; other trusted
   contacts get "Tom is worried about June". Any trusted contact can "End the pause". The page
   gives 911, the Eldercare Locator's number as a call link, and its website.
+- the isolation check (`/plan/[id]/circle/[member]/remove`; `newcomersBesides` and
+  `removeMember(..., { checked })` in circle.ts, migration 0012): removing someone in the circle
+  30 days or more while someone else joined in the last 30 days answers 409 `check_first`, and
+  "Remove from the circle" lands on "Before you remove Tom": "Is anyone asking you to make this
+  change?", the Eldercare Locator's number, primary "Keep Tom in my circle", secondary "Yes,
+  remove Tom". Afterwards the trusted contacts there 30 days or more get "June changed who is in
+  their circle" (never who), and the newcomers' first stretch becomes 14 days
+  (`members.settle_days`). Never blocks; never asks when nobody is new or the one leaving is new.
 - what others have done (`/plan/[id]/activity`, planner only, "More" on the contents page;
   `server/plan/activity.ts`, migration 0011): the last 30 days of what people in the circle and
   assistants did, by day, in sentences ("Sarah Ellis looked at Doctor: Dr. Lee, 3 times"). A
@@ -51,7 +59,9 @@ money hidden but what they add, seen after 8 days, trusted unaffected; the pause
 change refused, narrowing goes through, who is told what, trusted only, joining held, runs out);
 `packages/core/test/sharing.test.ts` (`widens`, `canSeeEntry`); `test/activity.test.ts` (views
 recorded once an hour and never the planner's, the page planner-only and silent on pauses, the
-weekly note in counts with nothing from the plan, and none in a quiet week).
+weekly note in counts with nothing from the plan, and none in a quiet week); the isolation check in
+`test/safeguards.test.ts` (asks first, nothing changes until then, the longest-standing told and
+never who, the newcomer's 14 days; never asks when nobody or only the leaver is new).
 
 Runtime (from `apps/web`, after `scripts/demo.ts $PORT`):
 
@@ -71,7 +81,9 @@ is told money and property shows after her first week and doesn't see the bank a
 with everyone; Tom presses "I'm worried about June" and pauses changes; June sees "Someone in your
 circle is looking out for you", a 3-day wait is refused and a 14-day one saved; Tom ends the
 pause; June opens "What others have done" and sees Sarah looked at the doctor and nothing about
-the pause; `.local/shots/safeguards-*.png`; it erases its plan).
+the pause; June removes Tom, there for months, the day Sarah joined, sees "Before you remove Tom
+Okafor" with Tom still in, and "Yes, remove Tom Okafor" removes him;
+`.local/shots/safeguards-*.png`; it erases its plan).
 
 ## Gotchas
 
