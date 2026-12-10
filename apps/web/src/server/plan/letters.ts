@@ -27,6 +27,7 @@ import { letter, sendQuietly } from "../mail";
 import { firstName, type OpenPlan, requireNotReleased } from "./access";
 import { type EntryFile, fileBytes, filesOf } from "./entry-files";
 import { getItem } from "./items";
+import { requireNotPaused } from "./safeguards";
 
 /** How many people one letter can be emailed to. */
 export const OUTSIDE_MAX = 5;
@@ -105,6 +106,7 @@ export async function outsideByItem(p: OpenPlan): Promise<Map<string, string[]>>
 
 export async function addOutside(p: OpenPlan, itemId: string, input: unknown): Promise<void> {
   plannerDecides(p);
+  requireNotPaused(p);
   await aLetter(p, itemId);
   const email = parseEmail(input);
   if (!email) throw new AppError(400, "bad_email", "That doesn't look like an email address.");

@@ -28,6 +28,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 | Own AI key | Read notes with your own Anthropic or OpenAI account | notes-check |
 | Claude and ChatGPT | Connect over MCP: read, and add entries that wait as "needs checking" | `test/mcp.test.ts`, `scripts/connector-check.ts` |
 | Keeping in touch | "Your plan, six months on" to the planner (every 3, 6 or 12 months, or never); "Check on me" for someone who lives alone: check-ins with an "I'm fine" link, then the circle asked to check, never a release; a trusted contact's yearly note | `test/touch.test.ts`, `scripts/touch-check.ts` |
+| Safeguards | A helper's first week without money and property; "I'm worried about June" for trusted contacts, pausing every change that widens access for 14 days, with the Eldercare Locator | `test/safeguards.test.ts`, `scripts/safeguards-check.ts` |
 | Letters outside the circle | A letter emailed, three days after a death, to someone with no account: a link to a page with only that letter | `test/letters.test.ts`, `scripts/letters-check.ts` |
 | The look | Cards, real buttons, a progress bar, an icon per chapter, light and dark, phone and computer (`docs/product/design-direction.md`) | `scripts/shots.ts`, every check script |
 | Getting it out | Download everything you can see as one file: the plan as a page that opens offline, and every paper | `test/export.test.ts`, `scripts/export-check.ts`, live-check |
@@ -106,8 +107,9 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    which often shows the Social Security number); an incapacity release ends after 90 days unless
    renewed; "Check on me" for a planner who lives alone (section 1.9) and a trusted contact's
    yearly note (1.3), by email. Still to do: warnings and check-ins by text message as well as
-   email, which needs a text-message provider (the owner's account and money); cooling-off on
-   changes that widen access (section 5).
+   email, which needs a text-message provider (the owner's account and money). Section 5.4's
+   safeguards: built, a helper's first week and the trusted contact's pause; not yet, the 7-day
+   hold on every widening change, the isolation check and the weekly digest.
 6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`).
    Built: "I'm not sure" on every essential, kept as something to find out; "It's still right" and
    "Worth a look again" for entries untouched in a year; "Stop for today" on every question; pets,

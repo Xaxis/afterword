@@ -132,6 +132,14 @@ The planner can preview what everyone, one person, or nobody would receive. Entr
 checked are passed on too, so the preview names them "(not yet checked)", and the release email
 goes to everyone who receives any entry, checked or not.
 
+**Someone taking advantage of the planner** (research 03, section 5.4). A helper sees nothing in
+Money and property for their first 7 days but what they add (`heldBack` in
+`@afterword/core/sharing`, applied wherever entries are read). A trusted contact's "I'm worried
+about June" sets `plans.paused_until` 14 days out; until then `requireNotPaused()` refuses every
+change that widens access (invite, approve, accept, a new role or executor, sharing that
+`widens()`, a shorter wait, a letter to a new address), and never one that narrows it. The planner
+is told someone is looking out for them, never who. A pause reveals no content.
+
 **Silence never releases anything.** "Check on me" (`server/plan/touch.ts`, flows section 18) only
 writes: to the planner after the months of silence they chose, then to their circle on day 30 of a
 round. Its "I'm fine" link is an HMAC of the plan and the round's start (`fineToken`), stored only
@@ -298,7 +306,10 @@ reach Admission (`test/setup.ts`).
 - **Whoever can read the planner's email can sign in as her.** After a death release that includes
   taking the plan back, which closes it to the people it was passed to and lets it be changed
   again. The circle is emailed when it happens.
-- **Not built from research 03:** cooling-off on widening changes, a second channel for recipients, a hash-chained log, and any page that shows the log.
+- **Not built from research 03:** a 7-day hold on every widening change (the trusted contact's
+  pause and a helper's first week stand in for it), the isolation check, the weekly digest of
+  what others viewed, session signals, a second channel for recipients, a hash-chained log, and
+  any page that shows the log.
 - **No page deletes an account;** the privacy page says to write to privacy@afterword.diy. A plan
   can't be deleted here once it was passed on after a death; the executor asks instead.
 - **A daily database backup keeps a deleted plan readable** to whoever holds it and the master key,

@@ -10,7 +10,7 @@ export const ROLE_NAME: Record<MemberRow["role"], string> = {
 export const ROLE_MEANS: Record<MemberRow["role"], string> = {
   planner: "Whose plan it is. Decides everything.",
   helper:
-    "Sees what the planner shares with helpers, and adds to it, to help put the plan together.",
+    "Sees what the planner shares with helpers, and adds to it, to help put the plan together. Money and property shows after their first week.",
   trusted:
     "Sees nothing now unless it's shared with everyone. Receives what's meant for them after the planner dies, and can let Afterword know.",
 };

@@ -36,6 +36,27 @@ export interface Viewer {
   memberId: string;
   role: Role;
   executor: boolean;
+  /**
+   * A helper in their first week (SETTLING_DAYS, research 03, section 5.4): money and property
+   * stays hidden from them now, unless they added it. The server sets it; it has the clock.
+   */
+  settling?: boolean;
+}
+
+/** How long a new helper waits before seeing what's in SETTLING_SECTIONS. */
+export const SETTLING_DAYS = 7;
+export const SETTLING_SECTIONS: readonly string[] = ["money"];
+
+/** An entry as the sharing rules see it: its sharing, its chapter, and whether this viewer added it. */
+export interface Entry {
+  sharing: Sharing;
+  section: string;
+  mine: boolean;
+}
+
+/** Whether an entry is held back from a helper in their first week. */
+export function heldBack(v: Viewer, e: Entry): boolean {
+  return !!v.settling && v.role === "helper" && SETTLING_SECTIONS.includes(e.section) && !e.mine;
 }
 
 /** Whether this member can see the item now, before anything is released. */
@@ -63,6 +84,36 @@ export function receives(v: Viewer, s: Sharing, state: ReleaseState): boolean {
 
 export function canSee(v: Viewer, s: Sharing, state: ReleaseState): boolean {
   return seesNow(v, s) || receives(v, s, state);
+}
+
+/** canSee for a real entry: what a new helper waits for stays hidden until their first week ends. */
+export function canSeeEntry(v: Viewer, e: Entry, state: ReleaseState): boolean {
+  return (seesNow(v, e.sharing) && !heldBack(v, e)) || receives(v, e.sharing, state);
+}
+
+/** canEdit for a real entry, with the same first-week rule. */
+export function canEditEntry(v: Viewer, e: Entry, state: ReleaseState): boolean {
+  return canEdit(v, e.sharing, state) && !heldBack(v, e);
+}
+
+const NOW_REACH = { me: 0, helpers: 1, circle: 2 } as const;
+
+/**
+ * Whether changing an entry's sharing from one choice to another lets anyone see or receive more:
+ * what a pause on widening changes holds back (research 03, section 5.4). The executor and chosen
+ * people are different sets, so moving between them counts as widening.
+ */
+export function widens(from: Sharing, to: Sharing): boolean {
+  if (NOW_REACH[to.now] > NOW_REACH[from.now]) return true;
+  if (to.incapacity && !from.incapacity) return true;
+  if (to.after !== from.after) {
+    if (to.after === "none") return false;
+    if (to.after === "circle") return true;
+    if (from.after === "circle") return false;
+    if (to.after === "people") return to.people.length > 0;
+    return true;
+  }
+  return to.after === "people" && to.people.some((id) => !from.people.includes(id));
 }
 
 /** Whether this member may change the item's content. Never after a death: the plan is kept. */

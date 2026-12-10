@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   canEdit,
+  canEditEntry,
   canSee,
+  canSeeEntry,
   canShare,
   receives,
   type Sharing,
   seesNow,
   type Viewer,
+  widens,
 } from "../src/sharing";
 
 const planner: Viewer = { memberId: "m_planner0000000", role: "planner", executor: false };
@@ -82,5 +85,53 @@ describe("who may change things", () => {
     expect(canShare(planner, "none")).toBe(true);
     expect(canShare(helper, "none")).toBe(false);
     expect(canShare(executor, "none")).toBe(false);
+  });
+});
+
+describe("a helper's first week", () => {
+  const settling: Viewer = { ...helper, settling: true };
+  const money = { sharing: share({ now: "circle" }), section: "money", mine: false };
+  it("keeps money and property from them now, unless they added it", () => {
+    expect(canSeeEntry(settling, money, "none")).toBe(false);
+    expect(canEditEntry(settling, money, "none")).toBe(false);
+    expect(canSeeEntry(settling, { ...money, mine: true }, "none")).toBe(true);
+    expect(canSeeEntry(settling, { ...money, section: "health" }, "none")).toBe(true);
+    expect(canSeeEntry(helper, money, "none")).toBe(true);
+    // Only helpers settle in, and only what's seen now waits: a release passes on as chosen.
+    expect(canSeeEntry({ ...trusted, settling: true }, money, "none")).toBe(true);
+    expect(
+      canSeeEntry(settling, { ...money, sharing: share({ incapacity: true }) }, "incapacity"),
+    ).toBe(true);
+  });
+});
+
+describe("what widens access", () => {
+  const base = share({ now: "me", after: "executor" });
+  it("is anyone seeing or receiving more", () => {
+    expect(widens(base, { ...base, now: "helpers" })).toBe(true);
+    expect(widens(share({ now: "helpers" }), share({ now: "circle" }))).toBe(true);
+    expect(widens(base, { ...base, incapacity: true })).toBe(true);
+    expect(widens(base, { ...base, after: "circle" })).toBe(true);
+    expect(widens(base, { ...base, after: "people", people: ["m_dan0000000000"] })).toBe(true);
+    expect(
+      widens(
+        share({ after: "people", people: ["m_ann0000000000"] }),
+        share({ after: "people", people: ["m_ann0000000000", "m_dan0000000000"] }),
+      ),
+    ).toBe(true);
+  });
+  it("is never narrowing or standing still", () => {
+    expect(widens(base, base)).toBe(false);
+    expect(widens(share({ now: "circle" }), share({ now: "me" }))).toBe(false);
+    expect(widens(share({ after: "circle" }), share({ after: "executor" }))).toBe(false);
+    expect(widens(base, { ...base, after: "none" })).toBe(false);
+    expect(widens(base, { ...base, after: "people", people: [] })).toBe(false);
+    expect(
+      widens(
+        share({ after: "people", people: ["m_ann0000000000", "m_dan0000000000"] }),
+        share({ after: "people", people: ["m_ann0000000000"] }),
+      ),
+    ).toBe(false);
+    expect(widens(share({ incapacity: true }), share({ incapacity: false }))).toBe(false);
   });
 });

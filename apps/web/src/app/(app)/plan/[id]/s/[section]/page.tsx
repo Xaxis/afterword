@@ -1,4 +1,4 @@
-import { addWords, kindsIn, SECTIONS, type SectionKey } from "@afterword/core";
+import { addWords, kindsIn, SECTIONS, SETTLING_SECTIONS, type SectionKey } from "@afterword/core";
 import { ArrowLeft, ArrowRight, ChevronRight, Eye, Plus, Undo2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { ChapterIcon, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
 import { listItems, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
+import { dateWords } from "@/server/plan/words";
 import { restoreEntry, skipKind } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -176,6 +177,12 @@ export default async function Chapter({
             : sec.intro.replace(/\byour\b/g, `${owner}'s`).replace(/\byou\b/g, owner)}
         </p>
 
+        {p.settlingUntil && SETTLING_SECTIONS.includes(sec.key) ? (
+          <p role="status" className="inset mb-8 font-sans text-[1.125rem]">
+            For your first week as a helper, what {owner} has shared here stays hidden. You'll see
+            it from {dateWords(p.settlingUntil)}. Anything you add yourself, you can see now.
+          </p>
+        ) : null}
         {sp.shared ? (
           <p role="status" className="inset mb-8 font-sans text-[1.125rem]">
             Saved. Who sees{" "}

@@ -36,6 +36,7 @@ import {
   resetOutside,
   sendOutsideLetters,
 } from "./letters";
+import { requireNotPaused } from "./safeguards";
 import { dateWords } from "./words";
 
 export const CONFIRM_DAYS = 14;
@@ -544,6 +545,8 @@ export async function setWait(p: OpenPlan, fresh: boolean, days: number): Promis
     );
   if (!WAITS.includes(days as (typeof WAITS)[number]))
     throw new AppError(400, "bad_wait", "Choose one of the waits shown.");
+  // A shorter wait passes the plan on sooner: it waits while a pause holds. A longer one never does.
+  if (days < p.plan.wait_days) requireNotPaused(p);
   await pg()`update afterword.plans set wait_days = ${days} where id = ${p.plan.id}`;
   await logEvent(p.actor, { planId: p.plan.id, action: "release.wait_changed", detail: { days } });
 }

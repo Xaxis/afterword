@@ -5,7 +5,12 @@
  * or is a helper still waiting for the planner's yes, gets nothing.
  */
 import { isStateCode, type StateCode } from "@afterword/core";
-import type { ReleaseState, Role, Viewer as SharingViewer } from "@afterword/core/sharing";
+import {
+  type ReleaseState,
+  type Role,
+  SETTLING_DAYS,
+  type Viewer as SharingViewer,
+} from "@afterword/core/sharing";
 import { newId, newPlanKey, openPlanKey, seal, unseal } from "../crypto";
 import { pg } from "../db";
 import { type Actor, logEvent } from "../events";
@@ -26,6 +31,8 @@ export interface PlanRow {
   nudge_months: number | null;
   /** "Check on me" after 3, 6 or 12 months of silence; off (null) unless chosen. */
   check_on_months: number | null;
+  /** Until then, changes that widen access wait: a trusted contact is worried (safeguards.ts). */
+  paused_until: Date | null;
   created_at: Date;
   updated_at: Date;
   revision: number;
@@ -64,6 +71,8 @@ export interface OpenPlan {
   actor: Actor;
   /** What the planner's arrival just stopped: a waiting report, or an incapacity release. */
   stopped: "report" | "incapacity" | null;
+  /** A helper in their first week: when it ends (money and property shows from then). */
+  settlingUntil: Date | null;
 }
 
 export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
@@ -121,13 +130,21 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
       if (stopped === "incapacity") plan.release_state = "none";
     }
   }
+  // A new helper waits a week before seeing money and property (research 03, section 5.4), counted
+  // from when they said yes: an invitation is always approved before it can be accepted.
+  const settlingUntil =
+    member.role === "helper" && member.accepted_at
+      ? new Date(member.accepted_at.getTime() + SETTLING_DAYS * 86_400_000)
+      : null;
+  const settling = !!settlingUntil && settlingUntil.getTime() > Date.now();
   return {
     plan,
     key,
     name,
     member,
     role: member.role,
-    viewer: { memberId: member.id, role: member.role, executor: member.executor },
+    viewer: { memberId: member.id, role: member.role, executor: member.executor, settling },
+    settlingUntil: settling ? settlingUntil : null,
     state: plan.release_state,
     isPlanner,
     actor,

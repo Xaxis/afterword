@@ -15,6 +15,9 @@ async function family() {
   const sarah = await person("Sarah");
   await invite(p, true, { name: "Sarah", email: sarah.email, role: "helper" });
   await acceptInvitation(await inviteToken(sarah.email), sarah);
+  // An established helper: a new one waits a week for money and property (safeguards.test.ts).
+  await pg()`update afterword.members set accepted_at = now() - interval '30 days'
+             where plan_id = ${p.plan.id} and role = 'helper'`;
   const bank = (await addItem(p, { kind: "bank_account", values: { bank: "First Federal" } })).item;
   const life = (await addItem(p, { kind: "life_insurance", values: { insurer: "MetLife" } })).item;
   const doctor = (await addItem(p, { kind: "doctor", values: { name: "Dr. Lee" } })).item;

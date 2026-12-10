@@ -556,3 +556,32 @@ provider.
 year after, "You're still June's trusted contact... Nothing is needed from you now. If June dies or
 can no longer manage their own affairs, you can tell Afterword... If you'd rather not be June's
 trusted contact any more, tell June: they can change their circle at any time."
+
+## 19. Safeguards against someone taking advantage
+
+`apps/web/src/server/plan/safeguards.ts` and `@afterword/core/sharing` (research 03, section 5.4,
+which names elder financial abuse through Afterword itself as the central risk).
+
+**A helper's first week.** For 7 days after a helper says yes, Money and property stays hidden
+from them, except what they add themselves. Their contents page says "For your first week as a
+helper, Money and property stays hidden. You'll see what June has shared there from December 17.
+It's one of the ways Afterword keeps June safe."; the chapter says it too. The invite form's
+description of a helper ends "Money and property shows after their first week."
+
+**"I'm worried about June."** In the "More" card of a trusted contact's contents page. It opens
+"Worried about June?": "If you think someone may be pressuring June, or taking advantage of them,
+you can pause any change that would give anyone more of June's plan, for 14 days." What a pause
+does, in five lines; a box, "I understand, and I'm worried about June"; primary **"Pause changes
+for 14 days"**; and "Where to turn": 911 if June is in danger, the Eldercare Locator's number to
+call (free; it connects to Adult Protective Services) and its website. While paused: nobody joins
+or gets a bigger role, nothing is shared more widely, the wait can't shorten, no letter goes to a
+new address; each refusal reads "Until December 24, changes that would give anyone more of your
+plan are paused, because someone in your circle asked us to wait. Removing people and making
+entries more private still work." Narrowing never waits. June is emailed "Someone in your circle
+is looking out for you" (never who) and her contents page says so; the other trusted contacts are
+emailed "Tom is worried about June", so they can talk. Any trusted contact can **"End the pause"**,
+and June is told. A pause shows nothing in the plan to anyone.
+
+Not built from section 5.4: holding every widening change for 7 days with notices (the pause covers
+the worrying case without making every honest change wait), the isolation check, the weekly digest
+of what others viewed, and session signals.

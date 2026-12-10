@@ -35,6 +35,8 @@ import {
   requirePlanner,
   touchPlan,
 } from "./access";
+import { requireNotPaused } from "./safeguards";
+import { dateWords } from "./words";
 
 const INVITE_DAYS = 14;
 
@@ -146,6 +148,7 @@ export async function invite(
   if (p.role === "trusted")
     throw new AppError(403, "read_only", "Only the planner and helpers can invite people.");
   requireFresh(fresh);
+  requireNotPaused(p);
   const email = parseEmail(input.email);
   if (!email) throw new AppError(400, "bad_email", "That doesn't look like an email address.");
   const name = input.name.trim().slice(0, 120);
@@ -241,6 +244,7 @@ export async function approveMember(p: OpenPlan, fresh: boolean, memberId: strin
   requirePlanner(p);
   requireNotReleased(p);
   requireFresh(fresh);
+  requireNotPaused(p);
   const [m] = await pg()<MemberRow[]>`
     select * from afterword.members where id = ${memberId} and plan_id = ${p.plan.id}
       and removed_at is null and approved_at is null`;
@@ -339,6 +343,9 @@ export async function changeMember(
   if (!m) throw new AppError(404, "not_found", "No such person in your circle.");
   const role = input.role ?? m.role;
   const executor = input.executor ?? m.executor;
+  // A new role gives something (a helper sees more now, a trusted contact confirms releases); so
+  // does naming an executor. Each waits while a pause holds; stepping down never does.
+  if (role !== m.role || (executor && !m.executor)) requireNotPaused(p);
   const relationship =
     input.relationship === undefined
       ? m.relationship_sealed
@@ -443,6 +450,7 @@ export async function acceptInvitation(
       `This invitation was sent to ${inv.email}. Sign in with that address to accept it.`,
     );
   }
+  await requireJoinable(inv.planId);
   const rows = await pg()`
     update afterword.members set user_id = ${user.id}, accepted_at = now(), invite_hash = null
     where id = ${inv.memberId} and accepted_at is null and removed_at is null`;
@@ -479,6 +487,9 @@ export async function acceptWaiting(
   if (!m || m.email !== user.email) {
     throw new AppError(404, "not_found", "That invitation isn't waiting any more.");
   }
+  const [where] = await pg()<{ plan_id: string }[]>`
+    select plan_id from afterword.members where id = ${memberId}`;
+  await requireJoinable(where!.plan_id);
   const rows = await pg()`
     update afterword.members set accepted_at = now(), invite_hash = null
     where id = ${memberId} and accepted_at is null`;
@@ -504,6 +515,19 @@ export async function acceptWaiting(
     await announceHelper(row!.plan_id, planName, memberId, user.name?.trim() || user.email);
   }
   return row!.plan_id;
+}
+
+/** Joining waits while a pause holds. The invitee is told only when to try again. */
+async function requireJoinable(planId: string): Promise<void> {
+  const [r] = await pg()<{ paused_until: Date | null }[]>`
+    select paused_until from afterword.plans where id = ${planId}`;
+  if (r?.paused_until && r.paused_until > new Date()) {
+    throw new AppError(
+      409,
+      "paused",
+      `This invitation can't be accepted until ${dateWords(r.paused_until)}. Please try again then.`,
+    );
+  }
 }
 
 /** Who a person in the event log is, by name: "user:<id>" to the member's name in this plan. */

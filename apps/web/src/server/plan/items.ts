@@ -7,10 +7,11 @@
  * daily sweep deletes it for good. Nothing a person typed is ever lost to a mistaken tap.
  */
 import {
-  canEdit,
-  canSee,
+  canEditEntry,
+  canSeeEntry,
   canShare,
   cleanValues,
+  type Entry,
   entryTitle,
   type Finding,
   findSecretsIn,
@@ -21,6 +22,7 @@ import {
   Sharing,
   type Sharing as SharingT,
   type Values,
+  widens,
 } from "@afterword/core";
 import { requireWithin } from "../billing";
 import { newId, seal, unseal } from "../crypto";
@@ -28,6 +30,7 @@ import { pg } from "../db";
 import { logEvent } from "../events";
 import { AppError } from "../http";
 import { type OpenPlan, requireNotReleased, touchPlan } from "./access";
+import { requireNotPaused } from "./safeguards";
 
 export interface ItemRow {
   id: string;
@@ -76,6 +79,13 @@ export function lastLooked(i: Pick<Item, "updatedAt" | "reviewedAt">): Date {
 }
 
 const titleAad = (id: string) => `item:${id}:title`;
+
+/** An entry as the sharing rules see it, for this person: what a new helper waits for included. */
+const entryOf = (p: OpenPlan, r: Pick<ItemRow, "sharing" | "section" | "created_by">): Entry => ({
+  sharing: r.sharing,
+  section: r.section,
+  mine: r.created_by === p.actor.id,
+});
 const dataAad = (id: string) => `item:${id}:data`;
 
 function open(p: OpenPlan, row: ItemRow): Item | null {
@@ -95,7 +105,7 @@ function open(p: OpenPlan, row: ItemRow): Item | null {
     updatedAt: row.updated_at,
     reviewedAt: row.reviewed_at,
     rev: row.rev,
-    canEdit: canEdit(p.viewer, row.sharing, p.state),
+    canEdit: canEditEntry(p.viewer, entryOf(p, row), p.state),
   };
 }
 
@@ -112,7 +122,7 @@ export async function listItems(
       ${opts.includeDrafts ? pg()`` : pg()`and status = 'done'`}
     order by created_at`;
   return rows
-    .filter((r) => canSee(p.viewer, r.sharing, p.state))
+    .filter((r) => canSeeEntry(p.viewer, entryOf(p, r), p.state))
     .map((r) => open(p, r))
     .filter((i): i is Item => i !== null);
 }
@@ -121,7 +131,7 @@ export async function getItem(p: OpenPlan, id: string): Promise<Item> {
   if (!/^i_[0-9A-Za-z]{14}$/.test(id)) throw new AppError(404, "not_found", "No such entry.");
   const [row] = await pg()<ItemRow[]>`
     select * from afterword.items where id = ${id} and plan_id = ${p.plan.id} and deleted_at is null`;
-  if (!row || !canSee(p.viewer, row.sharing, p.state)) {
+  if (!row || !canSeeEntry(p.viewer, entryOf(p, row), p.state)) {
     throw new AppError(404, "not_found", "That entry isn't here any more.");
   }
   const item = open(p, row);
@@ -131,12 +141,14 @@ export async function getItem(p: OpenPlan, id: string): Promise<Item> {
 
 /** How many finished entries of each kind this person can see: for progress. */
 export async function countKinds(p: OpenPlan): Promise<Record<string, number>> {
-  const rows = await pg()<{ kind: string; sharing: SharingT }[]>`
-    select kind, sharing from afterword.items
+  const rows = await pg()<
+    { kind: string; sharing: SharingT; section: string; created_by: string | null }[]
+  >`
+    select kind, sharing, section, created_by from afterword.items
     where plan_id = ${p.plan.id} and deleted_at is null and status = 'done'`;
   const counts: Record<string, number> = {};
   for (const r of rows) {
-    if (canSee(p.viewer, r.sharing, p.state)) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
+    if (canSeeEntry(p.viewer, entryOf(p, r), p.state)) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
   }
   return counts;
 }
@@ -220,6 +232,7 @@ export async function addItem(
     if (!parsed.success)
       throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
     sharing = parsed.data;
+    if (widens(kind.sharing, sharing)) requireNotPaused(p);
   }
   // A helper's entry must stay visible to them, or they'd add something and lose it.
   if (p.role === "helper" && sharing.now === "me") sharing = { ...sharing, now: "helpers" };
@@ -307,6 +320,7 @@ export async function updateItem(
     if (!parsed.success)
       throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
     sharing = parsed.data;
+    if (widens(item.sharing, sharing)) requireNotPaused(p);
   }
   const title = entryTitle(item.kind, values);
   const changed = Object.keys({ ...item.values, ...values }).filter(
@@ -372,6 +386,10 @@ export async function shareSection(p: OpenPlan, section: string, input: unknown)
     throw new AppError(400, "bad_sharing", "That sharing choice isn't one we know.");
   }
   const sharing = parsed.data;
+  const before = await pg()<{ sharing: SharingT }[]>`
+    select sharing from afterword.items
+    where plan_id = ${p.plan.id} and section = ${section} and deleted_at is null`;
+  if (before.some((r) => widens(r.sharing, sharing))) requireNotPaused(p);
   return pg().begin(async (tx) => {
     const r = await tx`
       update afterword.items set sharing = ${tx.json(sharing)}, updated_by = ${p.actor.id},
@@ -449,7 +467,7 @@ export async function restoreItem(p: OpenPlan, id: string): Promise<void> {
   const [row] = await pg()<ItemRow[]>`
     select * from afterword.items where id = ${id} and plan_id = ${p.plan.id}
       and deleted_at > now() - interval '30 days'`;
-  if (!row || !canEdit(p.viewer, row.sharing, p.state)) {
+  if (!row || !canEditEntry(p.viewer, entryOf(p, row), p.state)) {
     throw new AppError(404, "not_found", "That entry can't be brought back.");
   }
   await pg().begin(async (tx) => {
@@ -470,7 +488,7 @@ export async function removedItems(p: OpenPlan): Promise<(Item & { deletedAt: Da
     where plan_id = ${p.plan.id} and deleted_at > now() - interval '30 days'
     order by deleted_at desc`;
   return rows
-    .filter((r) => canEdit(p.viewer, r.sharing, p.state))
+    .filter((r) => canEditEntry(p.viewer, entryOf(p, r), p.state))
     .map((r) => {
       const i = open(p, r);
       return i ? { ...i, deletedAt: r.deleted_at! } : null;

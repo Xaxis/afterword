@@ -11,6 +11,7 @@ import {
   CircleMinus,
   ClipboardCheck,
   Download,
+  HeartHandshake,
   History,
   Printer,
   Scale,
@@ -30,6 +31,7 @@ import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/s
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { canConfirm, waitingReport } from "@/server/plan/release";
+import { pausedUntil } from "@/server/plan/safeguards";
 import { type EntrySteps, entrySteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 import { takeBack } from "./release-actions";
@@ -85,8 +87,23 @@ export default async function Contents({
   const visibleRows =
     p.role === "trusted" || p.state === "death" ? rows.filter((r) => r.entries > 0) : rows;
 
+  const paused = p.role === "helper" ? null : pausedUntil(p);
   const notices = (
     <>
+      {paused ? (
+        <p role="status" className="inset mb-6 font-sans text-[1.1875rem]">
+          {p.isPlanner
+            ? `Someone in your circle is looking out for you. Until ${dateWords(paused)}, changes that would give anyone more of your plan are paused. Nothing anyone can see has changed, and you can still remove people or make entries more private.`
+            : `Until ${dateWords(paused)}, changes that would give anyone more of ${owner}'s plan are paused.`}
+        </p>
+      ) : null}
+      {p.settlingUntil ? (
+        <p role="status" className="inset mb-6 font-sans text-[1.1875rem]">
+          For your first week as a helper, Money and property stays hidden. You'll see what {owner}{" "}
+          has shared there from {dateWords(p.settlingUntil)}. It's one of the ways Afterword keeps{" "}
+          {owner} safe.
+        </p>
+      ) : null}
       {p.stopped ? (
         <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
           {p.stopped === "report"
@@ -504,6 +521,15 @@ export default async function Contents({
                   <Link href={`/plan/${id}/removed`} className="row-link">
                     <Undo2 aria-hidden="true" className="size-5 shrink-0 text-press" />
                     Removed in the last 30 days
+                    <ChevronRight aria-hidden="true" className="chev size-5" />
+                  </Link>
+                </li>
+              ) : null}
+              {p.role === "trusted" && p.state !== "death" ? (
+                <li>
+                  <Link href={`/plan/${id}/worried`} className="row-link">
+                    <HeartHandshake aria-hidden="true" className="size-5 shrink-0 text-press" />
+                    {paused ? "Changes are paused" : `I'm worried about ${owner}`}
                     <ChevronRight aria-hidden="true" className="chev size-5" />
                   </Link>
                 </li>

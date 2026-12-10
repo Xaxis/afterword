@@ -408,7 +408,8 @@
         "apps/web/test/billing.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/proxy.test.ts",
-        "apps/web/test/release.test.ts"
+        "apps/web/test/release.test.ts",
+        "apps/web/test/safeguards.test.ts"
       ]
     },
     {
@@ -438,6 +439,7 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/proxy.test.ts",
         "apps/web/test/release.test.ts",
+        "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts",
@@ -470,6 +472,7 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
+        "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts"
@@ -493,6 +496,7 @@
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/release.test.ts",
+        "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts"
@@ -604,7 +608,8 @@
         "apps/web/test/release.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
-        "apps/web/test/letters.test.ts"
+        "apps/web/test/letters.test.ts",
+        "apps/web/test/safeguards.test.ts"
       ]
     },
     {
@@ -644,6 +649,14 @@
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/welcome/page.tsx",
       "reach": "http://localhost:$PORT/plan/[id]/welcome",
+      "area": "plan",
+      "tests": []
+    },
+    {
+      "id": "page:/plan/[id]/worried",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/worried/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/worried",
       "area": "plan",
       "tests": []
     },
