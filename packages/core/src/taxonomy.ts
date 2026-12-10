@@ -393,7 +393,7 @@ export const KINDS: readonly Kind[] = [
     why: "If you care for someone, they need a plan the day you die or can't care for them, before anything else.",
     titleField: "name",
     many: true,
-    essential: false,
+    essential: true,
     sharing: PRACTICAL,
     professional:
       "To name a guardian for a child, that has to be written into a will or a guardianship nomination. A lawyer can help.",
@@ -542,7 +542,7 @@ export const KINDS: readonly Kind[] = [
     why: "Allergies and devices matter in an emergency, and a pacemaker must be removed before a cremation.",
     titleField: "name",
     many: true,
-    essential: false,
+    essential: true,
     sharing: HEALTH,
     fields: [
       { key: "name", label: "Condition, allergy or device", type: "text" },
@@ -932,7 +932,7 @@ export const KINDS: readonly Kind[] = [
     why: "Payments after a death often must be returned, and a spouse may be owed survivor benefits.",
     titleField: "source",
     many: true,
-    essential: false,
+    essential: true,
     sharing: MONEY,
     steps: [{ label: "Social Security survivor benefits", url: "https://www.ssa.gov/survivor" }],
     fields: [
@@ -1027,7 +1027,7 @@ export const KINDS: readonly Kind[] = [
     why: "Debts are paid from the estate, not by your family personally, but someone has to know about them to close them.",
     titleField: "lender",
     many: true,
-    essential: false,
+    essential: true,
     sharing: MONEY,
     steps: [
       {

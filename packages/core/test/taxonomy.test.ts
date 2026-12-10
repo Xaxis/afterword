@@ -16,9 +16,11 @@ describe("the taxonomy", () => {
     }
   });
   it("keeps the essentials to a list a person can finish", () => {
+    // The research's "essentials first" list has 15 items (01-domain.md, section 10); the build
+    // splits some of them into kinds. Each one adds a question to the guided start.
     const n = KINDS.filter((k) => k.essential).length;
     expect(n).toBeGreaterThanOrEqual(12);
-    expect(n).toBeLessThanOrEqual(22);
+    expect(n).toBeLessThanOrEqual(25);
   });
   it("asks for no secret: no field takes a password, PIN or full number", () => {
     for (const k of KINDS) {

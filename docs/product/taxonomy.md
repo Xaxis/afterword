@@ -9,7 +9,7 @@ It lives in one file, `packages/core/src/taxonomy.ts`, and nothing else defines 
 guided start, progress, the notes reader, the connector for Claude and ChatGPT, the release preview
 and the printed plan all read it from there. Change it in one place and every one of those follows.
 
-As built: **9 sections, 48 kinds, 21 essentials, 14 kinds that hold only one entry.**
+As built: **9 sections, 48 kinds, 25 essentials, 14 kinds that hold only one entry.**
 
 ## Why the plan is shaped this way
 
@@ -56,14 +56,16 @@ online and farewell chapters, puts pets in My people, and leaves out the tenth, 
 **The essentials follow the research's "essentials first" list** (01:838-856), with these
 differences as built:
 
-- Covered: key people (People to tell), will, financial power of attorney, health care proxy and
-  directive, care goals, a health snapshot (Doctors, Medicines), accounts with beneficiaries (Bank,
-  Retirement), life insurance, bills, home, digital keys (Devices, Passwords), final arrangements,
-  vital facts and identity papers (My details, Facts for the death certificate, Cards and
-  certificates).
-- Not essentials as built, though the research's list includes them: debts (01:852), pensions and
-  income (01:849-850), the POLST location (01:846), conditions, allergies and insurance cards (01:847),
-  the car (01:851), dependents and pets (01:856).
+- Covered: key people (People to tell), dependents and pets, will, financial power of attorney,
+  health care proxy and directive, care goals, a health snapshot (Doctors, Medicines, Health
+  conditions and allergies), long-term care insurance (the owner's ask), accounts with beneficiaries
+  (Bank, Retirement), pensions and regular income, life insurance, debts, bills, home, digital keys
+  (Devices, Passwords), final arrangements, vital facts and identity papers (My details, Facts for
+  the death certificate, Cards and certificates).
+- Not essentials as built, though the research's list includes them: the POLST location (01:846,
+  "if seriously ill": the POLST is its own kind, and "My wishes for care" points to it), insurance
+  cards (01:847) and the car (01:851). Each would add a question everyone answers for a thing many
+  don't have.
 - Added as built: Letters. The research leaves personal messages out of the essentials on purpose,
   but says "a product can still invite one short message early, because it is often what motivates
   people to start" (01:858).
@@ -451,14 +453,14 @@ three keys by name).
 In the order the guided start asks them (the order of `KINDS`):
 
 1. My details, 2. Facts for the death certificate, 3. Cards and certificates (About me)
-4. People to tell (My people)
-5. My wishes for care, 6. Doctors, 7. Medicines (Health and care)
-8. Will, 9. Financial power of attorney, 10. Healthcare power of attorney and advance directive (Legal papers)
-11. Bank accounts, 12. Retirement and investment accounts, 13. Life insurance, 14. Homes and land (Money and property)
-15. Bills and regular payments (Home and everyday)
-16. Phones, computers and tablets, 17. Passwords (Phone, computer and online)
-18. Funeral and service wishes (Farewell wishes)
-19. Letters (Letters and keepsakes)
+4. People to tell, 5. People who depend on me, 6. Pets (My people)
+7. My wishes for care, 8. Doctors, 9. Medicines, 10. Health conditions and allergies, 11. Long-term care insurance (Health and care)
+12. Will, 13. Financial power of attorney, 14. Healthcare power of attorney and advance directive (Legal papers)
+15. Bank accounts, 16. Retirement and investment accounts, 17. Pensions and regular income, 18. Life insurance, 19. Homes and land, 20. Debts and credit cards (Money and property)
+21. Bills and regular payments (Home and everyday)
+22. Phones, computers and tablets, 23. Passwords (Phone, computer and online)
+24. Funeral and service wishes (Farewell wishes)
+25. Letters (Letters and keepsakes)
 
 Every section has at least one essential, so the guided start passes through every chapter.
 
@@ -488,7 +490,7 @@ off" goes.
 **`progressWords()`** says what is there, never what is left:
 
 - Nothing yet: "Start with one thing. You can stop whenever you like and pick up here."
-- Some: "6 of the 21 essentials are in place."
+- Some: "6 of the 25 essentials are in place."
 - All: "Every essential is in place. Your family will know where to start."
 
 **`sections()`** gives each chapter its entry count and its essentials done, which the contents page
@@ -518,7 +520,7 @@ to the contents). The connector's `plan_overview` still counts progress for whoe
 ## Where the taxonomy is used beyond the forms
 
 **The guided start** (`apps/web/src/app/(app)/plan/[id]/next/page.tsx`). One essential per page, in
-`KINDS` order: the chapter and "question 4 of 19" as a running head, the kind's `prompt` as the
+`KINDS` order: the chapter and "question 4 of 25" as a running head, the kind's `prompt` as the
 heading, its `why` under it, then the kind's add words ("Add a doctor") for kinds with several
 entries or "Yes, let's write it down" (one only), "This doesn't apply to me", and "Come back to this
 later". Only the planner sees it. See `flows.md`.
@@ -544,7 +546,7 @@ same `cleanValue()` as typed input, anything that looks like a secret is left ou
 - `add_entries` and `list_entries` validate `kind` against `KIND_KEYS` and `section` against
   `SECTION_KEYS`, both taken from the taxonomy. Unknown field keys are refused with the kind's real
   field list, rather than dropped quietly (`knownFields`).
-- `plan_overview` reports "6 of 21 essentials done", each section's "x of y", and every missing
+- `plan_overview` reports "6 of 25 essentials done", each section's "x of y", and every missing
   essential with its `why` and its `prompt` (as `ask`), so an assistant can pick up the guided start
   in conversation.
 

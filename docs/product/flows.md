@@ -44,12 +44,12 @@ Driven by `flow-check.ts`.
 1. `/plans/new`, "What is your full name?": "The plan is yours, in your name. Only you decide who sees
    it and who receives what." Primary: **"Start my plan"**. A side box, "Helping someone else with
    theirs?", says a plan belongs to the person it's about. Each person has one plan of their own.
-2. `/plan/[id]/welcome`, "Welcome, Margaret.": a book of 9 chapters, start with the 21 essentials,
+2. `/plan/[id]/welcome`, "Welcome, Margaret.": a book of 9 chapters, start with the 25 essentials,
    "We'll ask one question at a time. Answer what you can, skip what you can't, and stop whenever you
    like." and "For now, only you can see your plan." Primary: **"Start with the first question"**.
    Link: "Look at the contents first".
 3. `/plan/[id]/next`: one essential per page, in contents order. Running head "About me, question 1
-   of 19"; heading the kind's question; under it, why it matters. Then:
+   of 25"; heading the kind's question; under it, why it matters. Then:
    - Primary: **"Yes, let's write it down"** (one-only kinds) or **"Add a doctor"** (kinds with
      several entries; the words come from `addWords()` in `packages/core/src/taxonomy.ts`, so it
      reads "Add a person to tell" or "Add someone who depends on you"), opening
@@ -66,7 +66,7 @@ Driven by `flow-check.ts`.
 5. At the end: "That's all for now" (with how many were left for later) or "Every essential is in
    place". Primary: "Back to the contents".
 
-The contents page `/plan/[id]` is home from then on. A progress card says "6 of the 21 essentials
+The contents page `/plan/[id]` is home from then on. A progress card says "6 of the 25 essentials
 are in place." (never how many are left) beside a bar, with primary **"Pick up where you left off"**
 and "Next: medicines" beside it; a "Have notes already?" card offers "Add notes". Below, the nine
 chapters as cards in a 3 by 3 grid, each with its icon and a "Done" or "Started" pill; the
@@ -81,7 +81,7 @@ page says "This is what Margaret has shared with you so far. Add what you know: 
 sees it.", with a count of what they can see beside each chapter. A trusted contact sees only the
 chapters with something shared with them.
 
-Driven by `flow-check.ts` (plan started, first question answered, "1 of the 21 essentials" counted).
+Driven by `flow-check.ts` (plan started, first question answered, "1 of the 25 essentials" counted).
 
 ## 3. Adding and changing entries
 

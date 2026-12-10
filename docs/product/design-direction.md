@@ -36,7 +36,7 @@ Each line can be checked on a screenshot or in the code.
    instead of one, and are `aria-hidden`. No icon-only buttons. [02 §1.4]
 9. **Status in words.** Every state is a word, on a pill when it labels something: "Done",
    "Started", "Needs checking", "Doesn't apply", "Saved.". A progress bar always sits beside the
-   words that say it ("8 of 21 essentials in place"); a tick sits beside "Done", never alone. Say
+   words that say it ("8 of 25 essentials in place"); a tick sits beside "Done", never alone. Say
    only what's true for this reader and what is there: no "to go", and no "Not started" to someone
    who can't see the whole plan. [02 rules 4 and 31; 07 §4.2]
 10. **Errors that help.** A failed form shows the "There is a problem" box at the top (it takes
@@ -69,7 +69,7 @@ like a book". The screens themselves are a modern, calm tool: white cards on war
 buttons, a visible bar for how far the plan has come, an icon for each chapter, and pages that use
 the whole width of a computer screen.
 
-A plan opens on its front page: how many of the 21 essentials are in place, with a bar and the
+A plan opens on its front page: how many of the 25 essentials are in place, with a bar and the
 one next step ("Pick up where you left off"); the nine chapters as cards in a 3 by 3 grid, each
 with its icon and its state on a pill; the essentials as a checklist; and beside them, the circle
 and the plan's other actions. A chapter lists each kind of entry in its own card, with the
@@ -226,7 +226,7 @@ exclamation marks, countdowns or urgency. [02 §6.1 to §6.3; 07 §5.1]
 | please, sorry (in an error) | the instruction itself |
 | oops, congrats, you're all set, awesome | a plain statement: "Saved." |
 | easy, simply, just, seamless | the steps and the time: "About 10 minutes" |
-| incomplete, overdue, you haven't, to go, not started | what is there: "6 of the 21 essentials are in place.", "Pick up where you left off" |
+| incomplete, overdue, you haven't, to go, not started | what is there: "6 of the 25 essentials are in place.", "Pick up where you left off" |
 | manages your account (of a helper) | is helping |
 
 Sources: [02 §6.3], [07 §5.4]. Legal words stay only where the paper itself uses them
