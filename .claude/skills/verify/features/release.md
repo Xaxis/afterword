@@ -36,7 +36,7 @@ and after a wait the planner can stop with one press, each part goes to the peop
 
 - Contents page (helper or trusted), under "Also" -> "Let Afterword know something has happened to
   Margaret" (`/plan/<id>/report`).
-- Planner: contents, under "Also" -> "When and how your plan is passed on" (`/plan/<id>/release`).
+- Planner: contents, in the "More" card -> "How your plan is passed on" (`/plan/<id>/release`).
 - The `/here/<token>` link in the planner's alert mail.
 - Vercel cron, or `curl` with the cron secret.
 

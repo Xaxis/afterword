@@ -104,12 +104,9 @@ export function SharingForm({
         </label>
       </fieldset>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-6">
         <Submit>Save who sees this</Submit>
-        <Link
-          href={`/plan/${planId}/e/${itemId}`}
-          className="tap font-sans text-[1.125rem] font-semibold"
-        >
+        <Link href={`/plan/${planId}/e/${itemId}`} className="button-quiet">
           Cancel
         </Link>
       </div>

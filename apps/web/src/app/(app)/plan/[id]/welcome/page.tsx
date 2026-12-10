@@ -37,11 +37,11 @@ export default async function Welcome({ params }: { params: Promise<{ id: string
           or a friend to help, and choose who receives what after you die.
         </p>
       </div>
-      <div className="mb-16 flex flex-wrap items-center gap-x-8 gap-y-4">
+      <div className="mb-12 flex flex-wrap items-center gap-3">
         <Link href={`/plan/${id}/next`} className="button">
           Start with the first question
         </Link>
-        <Link href={`/plan/${id}`} className="font-sans text-[1.125rem] font-semibold">
+        <Link href={`/plan/${id}`} className="button button-secondary">
           Look at the contents first
         </Link>
       </div>

@@ -134,8 +134,8 @@ export default async function ReportPage({
           <h1 className="text-h1 mb-4">Let Afterword know about {owner}</h1>
           <hr className="chapter-rule mb-6" />
           <p className="text-lead mb-8 font-serif">
-            {owner} asked Afterword to pass parts of this plan to the people they chose when the
-            time comes. Telling us starts that, carefully.
+            {owner} asked Afterword to pass parts of this plan to the people {owner} chose, after{" "}
+            {owner} dies or if {owner} can no longer manage. Telling us starts that, carefully.
           </p>
           <form action={tellAfterword}>
             <input type="hidden" name="plan" value={id} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { kindOf, neverKept } from "@afterword/core";
+import { Plus, ShieldCheck } from "lucide-react";
 import { useActionState } from "react";
 import { type EntryState, saveEntry } from "@/app/(app)/plan/[id]/actions";
 import { FieldInput } from "./FieldInput";
@@ -74,9 +75,9 @@ export function EntryForm({
       {errorItems.length ? <Problem items={errorItems} /> : null}
 
       {kind.caution ? (
-        <p className="inset mb-8 font-sans text-[1.125rem]">
-          <strong>Note: </strong>
-          {kind.caution}
+        <p className="inset mb-8 flex gap-3 font-sans text-[1.125rem]">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
+          <span>{kind.caution}</span>
         </p>
       ) : null}
 
@@ -92,7 +93,8 @@ export function EntryForm({
 
       {more.length ? (
         <details open={moreOpen} className="mb-8">
-          <summary className="link-button mb-6 cursor-pointer">
+          <summary className="link-button mb-6 cursor-pointer list-none">
+            <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
             More details, if you know them
           </summary>
           {more.map((f) => (
@@ -107,17 +109,17 @@ export function EntryForm({
         </details>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 border-t border-rule pt-6">
         <Submit>
           {item
             ? "Save changes"
             : `Save ${kind.label.toLowerCase().startsWith("my ") ? kind.label.toLowerCase() : "this"}`}
         </Submit>
-        <a href={cancelHref} className="tap font-sans text-[1.125rem] font-semibold">
+        <a href={cancelHref} className="button-quiet">
           Cancel
         </a>
       </div>
-      <p className="note mt-6">You can come back and change anything later.</p>
+      <p className="note mt-4">You can come back and change anything later.</p>
     </form>
   );
 }

@@ -71,7 +71,7 @@ try {
     await page.goto(`${base}/plans`);
     await page.waitForURL(/\/plan\/[^/]+$/);
     const planUrl = page.url();
-    await page.getByRole("link", { name: /Have notes already/ }).click();
+    await page.getByRole("link", { name: "Add notes", exact: true }).click();
     await expectText(page, "Notes and photos");
     await shot(page, `list-${label}`);
 

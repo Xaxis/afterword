@@ -44,8 +44,8 @@ entry now and who receives it later.
 ## How to reach it
 
 - Header "Your plans" -> a plan -> its contents; chapter titles; "Carry on"; each entry's page.
-- Contents page, under "Also": "Print the plan, or save it as a PDF" (`/plan/<id>/print`),
-  "Things removed in the last 30 days" (`/plan/<id>/removed`).
+- Contents page, in the "More" card: "Print it, or save a PDF" (`/plan/<id>/print`),
+  "Removed in the last 30 days" (`/plan/<id>/removed`).
 
 ## How to check it
 

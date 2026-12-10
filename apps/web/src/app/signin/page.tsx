@@ -26,8 +26,8 @@ export default async function SignInPage({
   return (
     <>
       <SiteHeader signedIn={!!viewer} />
-      <main id="main" className="mx-auto max-w-[64rem] px-6 pt-12 pb-24 sm:px-12 sm:pt-20">
-        <div className="max-w-[30rem]">
+      <main id="main" className="mx-auto max-w-[76rem] px-5 pt-10 pb-24 sm:px-10 sm:pt-20">
+        <div className="card card-pad mx-auto max-w-[34rem]">
           <SignInForm next={next} again={!!viewer} email={viewer?.user.email ?? sp.email ?? ""} />
         </div>
       </main>

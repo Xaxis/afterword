@@ -66,7 +66,8 @@ mint a session: the check scripts fail fast with a clear error if the database i
   the demo people, and fail on any console error. Run each under `heavy` from `apps/web`:
   `pnpm exec tsx --env-file=../../.env scripts/<name>.ts $PORT`. They are `flow-check` (sign-up),
   `notes-check`, `release-check` and `connector-check`; `shots.ts $PORT [filter]` screenshots
-  pages into `.local/shots/`. Read the PNGs at phone and desktop widths.
+  pages into `.local/shots/` (`DARK=1` for dark pages). Read the PNGs at phone and desktop widths,
+  against the checklist in `docs/product/design-direction.md`.
 - **API routes:** `curl` as each area file says. Cron routes need `authorization: Bearer
   local-cron-secret-0123456789` locally.
 - **Core:** `cd packages/core && npx vitest run`.

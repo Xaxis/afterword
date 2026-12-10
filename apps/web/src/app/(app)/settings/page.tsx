@@ -1,3 +1,4 @@
+import { ALargeSmall, Bot, Fingerprint, LogOut, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -51,12 +52,14 @@ export default async function Settings({
 
   return (
     <Page>
-      <h1 className="text-h1 mb-4">Settings</h1>
-      <hr className="chapter-rule mb-10" />
+      <h1 className="text-h1 mb-8">Settings</h1>
       {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
 
-      <section id="named" aria-labelledby="h-you" className="mb-14 scroll-mt-8">
-        <h2 id="h-you" className="text-h2 mb-4">
+      <section id="named" aria-labelledby="h-you" className="card card-pad mb-6 scroll-mt-8">
+        <h2 id="h-you" className="text-h2 mb-4 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <UserRound className="size-6" strokeWidth={1.75} />
+          </span>
           You
         </h2>
         <p className="mb-6 font-sans text-[1.125rem]">
@@ -83,8 +86,11 @@ export default async function Settings({
         </form>
       </section>
 
-      <section id="pages" aria-labelledby="h-pages" className="mb-14 scroll-mt-8">
-        <h2 id="h-pages" className="text-h2 mb-4">
+      <section id="pages" aria-labelledby="h-pages" className="card card-pad mb-6 scroll-mt-8">
+        <h2 id="h-pages" className="text-h2 mb-4 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <ALargeSmall className="size-6" strokeWidth={1.75} />
+          </span>
           How pages look
         </h2>
         <form action={savePages}>
@@ -127,8 +133,11 @@ export default async function Settings({
         </p>
       </section>
 
-      <section id="devices" aria-labelledby="h-signin" className="mb-14 scroll-mt-8">
-        <h2 id="h-signin" className="text-h2 mb-2">
+      <section id="devices" aria-labelledby="h-signin" className="card card-pad mb-6 scroll-mt-8">
+        <h2 id="h-signin" className="text-h2 mb-2 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <Fingerprint className="size-6" strokeWidth={1.75} />
+          </span>
           Signing in
         </h2>
         <p className="mb-6">
@@ -226,8 +235,11 @@ export default async function Settings({
         ) : null}
       </section>
 
-      <section id="assistant" aria-labelledby="h-assist" className="mb-14 scroll-mt-8">
-        <h2 id="h-assist" className="text-h2 mb-2">
+      <section id="assistant" aria-labelledby="h-assist" className="card card-pad mb-6 scroll-mt-8">
+        <h2 id="h-assist" className="text-h2 mb-2 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <Bot className="size-6" strokeWidth={1.75} />
+          </span>
           Claude and ChatGPT
         </h2>
         <p className="mb-6">
@@ -273,7 +285,7 @@ export default async function Settings({
         )}
       </section>
 
-      <section id="own-key" aria-labelledby="h-key" className="mb-14 scroll-mt-8">
+      <section id="own-key" aria-labelledby="h-key" className="card card-pad mb-6 scroll-mt-8">
         <details open={!!ownKey || !!sp.ownkey || !!sp.keyproblem}>
           <summary className="cursor-pointer">
             <h2 id="h-key" className="text-h3 inline">
@@ -372,8 +384,11 @@ export default async function Settings({
         </details>
       </section>
 
-      <section aria-labelledby="h-out" className="mb-8">
-        <h2 id="h-out" className="text-h2 mb-4">
+      <section aria-labelledby="h-out" className="card card-pad mb-8">
+        <h2 id="h-out" className="text-h2 mb-4 flex items-center gap-3">
+          <span className="icon-chip" aria-hidden="true">
+            <LogOut className="size-6" strokeWidth={1.75} />
+          </span>
           Signing out
         </h2>
         <form action="/api/auth/signout" method="post">

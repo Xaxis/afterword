@@ -1,11 +1,13 @@
+import { BookOpen, LifeBuoy, Settings } from "lucide-react";
 import Link from "next/link";
 import { Wordmark } from "./Wordmark";
 
-/** The header on every page: the name on the left, a few words on the right. No icons. */
+/** The header on every page: the name on the left, a few words on the right, each with its icon. */
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+  const icon = "hidden size-5 sm:block";
   return (
-    <header className="no-print border-b border-rule">
-      <div className="mx-auto flex max-w-[64rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 sm:px-12">
+    <header className="no-print border-b border-rule bg-card">
+      <div className="mx-auto flex max-w-[76rem] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3 sm:px-10">
         <Link
           href={signedIn ? "/plans" : "/"}
           className="no-underline"
@@ -13,21 +15,34 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         >
           <Wordmark />
         </Link>
-        <nav
-          aria-label="Main"
-          className="taps flex flex-wrap items-center gap-x-5 text-[1.125rem] font-semibold"
-        >
+        <nav aria-label="Main" className="-mx-3 flex flex-wrap items-center gap-x-1 sm:mx-0">
           {signedIn ? (
             <>
-              <Link href="/plans">Your plans</Link>
-              <Link href="/settings">Settings</Link>
-              <Link href="/help">Help</Link>
+              <Link href="/plans" className="nav-link">
+                <BookOpen aria-hidden="true" className={icon} />
+                Your plans
+              </Link>
+              <Link href="/settings" className="nav-link">
+                <Settings aria-hidden="true" className={icon} />
+                Settings
+              </Link>
+              <Link href="/help" className="nav-link">
+                <LifeBuoy aria-hidden="true" className={icon} />
+                Help
+              </Link>
             </>
           ) : (
             <>
-              <Link href="/how-it-works">How it works</Link>
-              <Link href="/security">Keeping it safe</Link>
-              <Link href="/signin">Sign in</Link>
+              {/* On a phone only "Sign in" fits beside the name; both pages are in the footer. */}
+              <Link href="/how-it-works" className="nav-link hidden sm:inline-flex">
+                How it works
+              </Link>
+              <Link href="/security" className="nav-link hidden sm:inline-flex">
+                Keeping it safe
+              </Link>
+              <Link href="/signin" className="nav-link ml-1 border-2 border-line">
+                Sign in
+              </Link>
             </>
           )}
         </nav>

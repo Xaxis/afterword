@@ -24,12 +24,19 @@ export default async function Share({ params }: { params: Promise<{ id: string; 
         Who sees{" "}
         {item.kind.many ? item.title : `your ${item.kind.label.toLowerCase().replace(/^my /, "")}`}?
       </h1>
-      <SharingForm
-        planId={id}
-        itemId={item.id}
-        sharing={item.sharing}
-        people={people.map((m) => ({ id: m.id, name: m.name, role: m.role, executor: m.executor }))}
-      />
+      <div className="card card-pad">
+        <SharingForm
+          planId={id}
+          itemId={item.id}
+          sharing={item.sharing}
+          people={people.map((m) => ({
+            id: m.id,
+            name: m.name,
+            role: m.role,
+            executor: m.executor,
+          }))}
+        />
+      </div>
     </Page>
   );
 }

@@ -19,12 +19,14 @@ export default async function Invite({ params }: { params: Promise<{ id: string 
     <Page>
       <BackLink href={`/plan/${id}/circle`}>{p.isPlanner ? "Your circle" : "The circle"}</BackLink>
       <h1 className="text-h1 mb-4">Who would you like to invite?</h1>
-      <p className="text-lead mb-10 font-serif">
+      <p className="text-lead mb-8 font-serif">
         {p.isPlanner
           ? "They'll get an email with a link. It only works for them, at that address."
           : `${firstName(p.name)} will be asked first. Nobody is invited until ${firstName(p.name)} says yes.`}
       </p>
-      <InviteForm planId={id} isPlanner={p.isPlanner} />
+      <div className="card card-pad">
+        <InviteForm planId={id} isPlanner={p.isPlanner} />
+      </div>
     </Page>
   );
 }

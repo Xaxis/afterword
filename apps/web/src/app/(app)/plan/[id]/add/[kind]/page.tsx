@@ -5,6 +5,7 @@ import { BackLink } from "@/components/BackLink";
 import { EntryForm } from "@/components/EntryForm";
 import { KindNotes } from "@/components/KindNotes";
 import { Page } from "@/components/Page";
+import { ChapterIcon } from "@/components/ui";
 import { pagePlan } from "@/server/plan/page";
 
 export const dynamic = "force-dynamic";
@@ -39,20 +40,29 @@ export default async function Add({
       <BackLink href={guided ? `/plan/${id}` : `/plan/${id}/s/${section.key}#k-${kind.key}`}>
         {guided ? "Contents" : section.title}
       </BackLink>
-      <p className="running mb-1">{section.title}</p>
-      <h1 className="text-h1 mb-4">{kind.many ? addWords(kind) : kind.label}</h1>
-      <p className="text-lead mb-10 font-serif">{kind.why}</p>
-      <EntryForm
-        planId={id}
-        kindKey={kind.key}
-        then={guided ? "next" : undefined}
-        cancelHref={
-          guided
-            ? `/plan/${id}/next?after=${kind.key}`
-            : `/plan/${id}/s/${section.key}#k-${kind.key}`
-        }
-      />
-      <KindNotes kind={kind} />
+      <header className="mb-5 flex items-start gap-4">
+        <ChapterIcon section={section.key} large />
+        <div>
+          <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">{section.title}</p>
+          <h1 className="text-h1">{kind.many ? addWords(kind) : kind.label}</h1>
+        </div>
+      </header>
+      <p className="text-lead mb-8 font-serif">{kind.why}</p>
+      <div className="card card-pad">
+        <EntryForm
+          planId={id}
+          kindKey={kind.key}
+          then={guided ? "next" : undefined}
+          cancelHref={
+            guided
+              ? `/plan/${id}/next?after=${kind.key}`
+              : `/plan/${id}/s/${section.key}#k-${kind.key}`
+          }
+        />
+      </div>
+      <div className="mt-8">
+        <KindNotes kind={kind} />
+      </div>
     </Page>
   );
 }

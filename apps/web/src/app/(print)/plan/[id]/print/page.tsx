@@ -37,9 +37,9 @@ export default async function PrintPlan({
   );
   return (
     <main className="mx-auto max-w-[46rem] px-6 py-10 print:max-w-none print:p-0">
-      <div className="no-print mb-12 flex flex-wrap items-center gap-6 border-b border-rule pb-8">
+      <div className="no-print mb-12 flex flex-wrap items-center gap-3 border-b border-rule pb-8">
         <PrintButton />
-        <Link href={`/plan/${id}`} className="font-sans text-[1.125rem] font-semibold">
+        <Link href={`/plan/${id}`} className="button button-secondary">
           Back to the plan
         </Link>
         <p className="note w-full">

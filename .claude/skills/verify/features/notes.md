@@ -25,7 +25,7 @@ entries; nothing reaches the plan until a person keeps each one.
 
 ## How to reach it
 
-- Contents page -> "Have notes already? Add them from a photo or an email" (`/plan/<id>/notes`).
+- Contents page -> the "Have notes already?" card -> "Add notes" (`/plan/<id>/notes`).
 - "Set up notes by email" on the notes page.
 - Resend calls the webhook; there is no page for it.
 

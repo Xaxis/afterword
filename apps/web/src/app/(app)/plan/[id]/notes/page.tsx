@@ -63,7 +63,7 @@ export default async function Notes({
       </p>
 
       {canWrite ? (
-        <section aria-label="Add a note" className="mb-14">
+        <section aria-label="Add a note" className="card card-pad mb-6">
           <NoteForm planId={id} />
         </section>
       ) : (
@@ -71,7 +71,7 @@ export default async function Notes({
       )}
 
       {canWrite ? (
-        <section aria-labelledby="h-email" className="mb-14">
+        <section aria-labelledby="h-email" className="card card-pad mb-6">
           <h2 id="h-email" className="text-h2 mb-3">
             Or send notes by email
           </h2>
@@ -98,14 +98,14 @@ export default async function Notes({
             </p>
           )}
           {p.isPlanner ? (
-            <Link href={`/plan/${id}/notes/email`} className="font-sans font-semibold">
+            <Link href={`/plan/${id}/notes/email`} className="button button-secondary">
               {email.address ? "Change who can email notes" : "Set up notes by email"}
             </Link>
           ) : null}
         </section>
       ) : null}
 
-      <section aria-labelledby="h-notes">
+      <section aria-labelledby="h-notes" className="card card-pad">
         <h2 id="h-notes" className="text-h2 mb-3">
           {p.isPlanner ? "Notes so far" : "Your notes so far"}
         </h2>
@@ -115,7 +115,7 @@ export default async function Notes({
         {notes.length === 0 ? <p className="text-ink-soft">None yet.</p> : null}
         <ul className="list-none p-0">
           {notes.map((n) => (
-            <li key={n.id} className="border-b border-rule py-4">
+            <li key={n.id} className="border-b border-rule py-4 last:border-b-0">
               <Link
                 href={`/plan/${id}/notes/${n.id}`}
                 className="font-sans text-[1.1875rem] font-semibold"

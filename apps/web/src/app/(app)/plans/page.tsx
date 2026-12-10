@@ -1,8 +1,10 @@
+import { BookOpen, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
+import { Avatar } from "@/components/ui";
 import { requireViewer } from "@/server/auth/viewer";
 import { listPlans, waitingInvitations } from "@/server/plan/access";
 import { ROLE_NAME } from "@/server/plan/words";
@@ -37,19 +39,18 @@ export default async function Plans({
             : "You've left that circle."}
         </p>
       ) : null}
-      <h1 className="text-h1 mb-4">{plans.length ? "Your plans" : "Welcome to Afterword"}</h1>
-      <hr className="chapter-rule mb-8" />
+      <h1 className="text-h1 mb-8">{plans.length ? "Your plans" : "Welcome to Afterword"}</h1>
 
       {invitations.length ? (
         <section aria-labelledby="inv" className="mb-12">
           <h2 id="inv" className="text-h2 mb-4">
             Invitations waiting for you
           </h2>
-          <ul className="list-none border-t border-rule p-0">
+          <ul className="list-none space-y-3 p-0">
             {invitations.map((i) => (
               <li
                 key={i.memberId}
-                className="flex flex-wrap items-center justify-between gap-4 border-b border-rule py-4"
+                className="card flex flex-wrap items-center justify-between gap-4 p-5"
               >
                 <span>
                   <span className="font-serif text-[1.3125rem]">{i.title}</span>
@@ -72,14 +73,19 @@ export default async function Plans({
           <h2 id="own" className="text-h2 mb-4">
             Your own plan
           </h2>
-          <p>
-            <Link href={`/plan/${own.id}`} className="font-serif text-[1.375rem]">
-              {own.title}
-            </Link>
-          </p>
+          <Link href={`/plan/${own.id}`} className="card card-link flex items-center gap-4 p-5">
+            <span className="icon-chip icon-chip-lg" aria-hidden="true">
+              <BookOpen className="size-7" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-serif text-[1.5rem] leading-snug">{own.title}</span>
+              <span className="block font-sans text-[1.0625rem] text-ink-soft">Open your plan</span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-6 shrink-0 text-ink-soft" />
+          </Link>
         </section>
       ) : (
-        <section aria-labelledby="start" className="mb-12">
+        <section aria-labelledby="start" className="card card-pad mb-12">
           <h2 id="start" className="text-h2 mb-3">
             {others.length ? "Your own plan" : "Start your plan"}
           </h2>
@@ -99,19 +105,20 @@ export default async function Plans({
           <h2 id="others" className="text-h2 mb-4">
             Plans you help with
           </h2>
-          <ul className="list-none border-t border-rule p-0">
+          <ul className="list-none space-y-3 p-0">
             {others.map((p) => (
-              <li key={p.id} className="border-b border-rule">
-                <Link
-                  href={`/plan/${p.id}`}
-                  className="flex min-h-[3.5rem] items-center justify-between gap-4 py-3 text-ink"
-                >
-                  <span className="font-serif text-[1.3125rem]">{p.title}</span>
-                  <span className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                    {ROLE_NAME[p.role]}
-                    {p.executor ? ", executor" : ""}
-                    {p.state === "death" ? ", passed on" : ""}
+              <li key={p.id}>
+                <Link href={`/plan/${p.id}`} className="card card-link flex items-center gap-4 p-5">
+                  <Avatar name={p.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-serif text-[1.375rem] leading-snug">{p.title}</span>
+                    <span className="block font-sans text-[1.0625rem] text-ink-soft">
+                      You're a {ROLE_NAME[p.role].toLowerCase()}
+                      {p.executor ? " and executor" : ""}
+                      {p.state === "death" ? ". It has been passed on" : ""}
+                    </span>
                   </span>
+                  <ChevronRight aria-hidden="true" className="size-6 shrink-0 text-ink-soft" />
                 </Link>
               </li>
             ))}

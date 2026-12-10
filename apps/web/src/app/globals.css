@@ -1,64 +1,95 @@
 @import "tailwindcss";
 
 /*
- * Afterword's look (docs/product/design-direction.md, from docs/research/07-craft-and-identity.md):
- * paper and ink like a well-made book, one blue-black for what you can press, oxblood only for
- * problems and what can't be undone. Every text pairing is at least 7:1, every control edge 3:1.
- * Light by default; dark pages follow the device, or the person's own choice.
+ * Afterword's look (docs/product/design-direction.md): warm paper, white cards that lift a little
+ * off it, ink for reading, one blue for what you can press, green for what's done, amber for what's
+ * started, oxblood only for problems and what can't be undone. Text pairs stay at 7:1 where people
+ * read and 4.5:1 at the least; control edges 3:1. Light by default; dark follows the device, or
+ * the person's own choice.
  */
 :root {
-  --paper: #faf6ee;
-  --paper-deep: #f1eadc;
-  --field: #fffdf8;
+  --paper: #f5f0e6;
+  --paper-deep: #ece4d4;
+  --card: #fffdf9;
+  --field: #ffffff;
   --ink: #221e19;
   --ink-soft: #4e463b;
   --blue-black: #234a78;
   --blue-black-deep: #183659;
+  --press-wash: #e6edf6;
+  --sage: #22573f;
+  --sage-wash: #e1efe5;
+  --sage-fill: #2f7a57;
+  --amber: #6f480c;
+  --amber-wash: #f6e9cd;
   --oxblood: #7e2a22;
   --oxblood-wash: #f7e8e2;
   --line: #7a6f60;
-  --rule: #d8cdba;
-  --on-press: #faf6ee;
+  --rule: #e0d6c4;
+  --on-press: #ffffff;
+  --shadow: 60 45 25;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-pages="light"]) {
-    --paper: #1c1a17;
-    --paper-deep: #26231f;
+    --paper: #181613;
+    --paper-deep: #2a2621;
+    --card: #221f1b;
     --field: #14130f;
     --ink: #ece5d8;
     --ink-soft: #c4baa8;
     --blue-black: #a8c2e3;
     --blue-black-deep: #c3d5ec;
+    --press-wash: #233040;
+    --sage: #a3d9b9;
+    --sage-wash: #1e3128;
+    --sage-fill: #6cc196;
+    --amber: #ecc684;
+    --amber-wash: #3a2f1c;
     --oxblood: #eda79c;
     --oxblood-wash: #3a2622;
     --line: #8e8474;
-    --rule: #3f3a33;
-    --on-press: #1c1a17;
+    --rule: #3a352e;
+    --on-press: #14130f;
+    --shadow: 0 0 0;
     color-scheme: dark;
   }
 }
 :root[data-pages="dark"] {
-  --paper: #1c1a17;
-  --paper-deep: #26231f;
+  --paper: #181613;
+  --paper-deep: #2a2621;
+  --card: #221f1b;
   --field: #14130f;
   --ink: #ece5d8;
   --ink-soft: #c4baa8;
   --blue-black: #a8c2e3;
   --blue-black-deep: #c3d5ec;
+  --press-wash: #233040;
+  --sage: #a3d9b9;
+  --sage-wash: #1e3128;
+  --sage-fill: #6cc196;
+  --amber: #ecc684;
+  --amber-wash: #3a2f1c;
   --oxblood: #eda79c;
   --oxblood-wash: #3a2622;
   --line: #8e8474;
-  --rule: #3f3a33;
-  --on-press: #1c1a17;
+  --rule: #3a352e;
+  --on-press: #14130f;
+  --shadow: 0 0 0;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
+  --color-card: var(--card);
   --color-field: var(--field);
+  --color-press-wash: var(--press-wash);
+  --color-sage: var(--sage);
+  --color-sage-wash: var(--sage-wash);
+  --color-amber: var(--amber);
+  --color-amber-wash: var(--amber-wash);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-press: var(--blue-black);
@@ -178,7 +209,7 @@
     max-width: 32em;
   }
 
-  /* Running heads and labels over lists: Literata small capitals, never shouty capitals. */
+  /* Running heads over a title: Literata small capitals, never shouty capitals. */
   .running {
     font-family: var(--font-serif);
     font-variant-caps: all-small-caps;
@@ -201,50 +232,224 @@
     color: var(--ink-soft);
   }
 
-  /* Buttons look like buttons: a solid fill and a darker bottom edge, at least 48px tall. */
+  /* Cards: white paper lifted a little off the page. Most of a signed-in page sits in them. */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.06),
+      0 10px 28px -14px rgb(var(--shadow) / 0.18);
+  }
+  .card-pad {
+    padding: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .card-pad {
+      padding: 1.75rem 2rem;
+    }
+  }
+  /* A card that is itself a link: the whole card presses. */
+  .card-link {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out,
+      transform 150ms ease-out;
+  }
+  .card-link:hover {
+    text-decoration: none;
+    border-color: var(--line);
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.08),
+      0 16px 32px -16px rgb(var(--shadow) / 0.28);
+    transform: translateY(-1px);
+  }
+
+  /* An icon in a soft square, beside a chapter's or an action's name. */
+  .icon-chip {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--press-wash);
+    color: var(--blue-black);
+  }
+  .icon-chip-lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+  }
+
+  /* Status in a word, on a soft pill: Done, Started, Needs checking. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font: 700 1.0625rem / 1.3 var(--font-sans);
+    white-space: nowrap;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+  }
+  .pill-done {
+    background: var(--sage-wash);
+    color: var(--sage);
+  }
+  .pill-started {
+    background: var(--amber-wash);
+    color: var(--amber);
+  }
+  .pill-check {
+    background: var(--press-wash);
+    color: var(--blue-black);
+  }
+
+  /* Progress as a bar beside the words that say it. */
+  .progress {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--paper-deep);
+    overflow: hidden;
+  }
+  .progress > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--sage-fill);
+  }
+  .progress-thin {
+    height: 0.4rem;
+  }
+
+  /* A row in a list that opens something: the whole row presses, with a chevron at the end. */
+  .row-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 0.75rem;
+    margin: 0 -0.75rem;
+    border-radius: 0.75rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+  }
+  .row-link:hover {
+    background: var(--paper);
+    text-decoration: none;
+  }
+  .row-link .chev {
+    margin-left: auto;
+    flex: none;
+    color: var(--ink-soft);
+  }
+  .rows > li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Initials for a person in the circle. */
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    font: 700 1.0625rem / 1 var(--font-sans);
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
+
+  /* Navigation in the header: words with room around them, no underline. */
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 3rem;
+    padding: 0 0.875rem;
+    border-radius: 0.625rem;
+    color: var(--ink);
+    font: 600 1.125rem / 1.2 var(--font-sans);
+    text-decoration: none;
+  }
+  .nav-link:hover {
+    background: var(--paper-deep);
+    text-decoration: none;
+  }
+
+  /* Buttons look like buttons: a solid fill, rounded, at least 52px tall. */
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 3.75rem;
-    padding: 0.75rem 1.75rem;
-    border: 0;
-    border-radius: 3px;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.625rem;
+    border: 2px solid transparent;
+    border-radius: 0.75rem;
     background: var(--blue-black);
     color: var(--on-press);
-    box-shadow: 0 2px 0 var(--blue-black-deep);
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.12),
+      0 6px 16px -8px rgb(35 74 120 / 0.55);
     font: 700 1.1875rem / 1.2 var(--font-sans);
+    text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 150ms ease-out;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out;
   }
   .button:hover {
     background: var(--blue-black-deep);
     text-decoration: none;
   }
   .button:active {
-    transform: translateY(2px);
-    box-shadow: none;
+    transform: translateY(1px);
   }
   .button-secondary {
     min-height: 3.25rem;
-    background: var(--paper-deep);
+    background: var(--card);
     color: var(--ink);
     border: 2px solid var(--line);
-    box-shadow: 0 2px 0 var(--line);
+    box-shadow: 0 1px 2px rgb(var(--shadow) / 0.08);
   }
   .button-secondary:hover {
-    background: var(--field);
+    background: var(--paper);
+    border-color: var(--ink);
   }
   .button-warning {
     background: var(--oxblood);
     color: var(--on-press);
-    box-shadow: 0 2px 0 var(--ink);
+    box-shadow: 0 1px 2px rgb(var(--shadow) / 0.12);
   }
   .button-warning:hover {
     background: var(--oxblood);
     filter: brightness(0.9);
+  }
+  .button-block {
+    width: 100%;
+  }
+  /* On a blue ground: a white button. */
+  .button-on-press {
+    background: var(--card);
+    color: var(--blue-black);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  .button-on-press:hover {
+    background: var(--paper);
+  }
+  @media (max-width: 40rem) {
+    .button-phone-block {
+      width: 100%;
+    }
   }
   /* Busy or not yet ready: the words stay at full contrast, because they say what's happening. */
   .button[disabled],
@@ -252,26 +457,48 @@
     cursor: progress;
     transform: none;
   }
-  /* A link that does something small, like "Change": a link, with room around it to tap. */
+  /* A small action, like "Undo" or "Change": blue words on a soft blue ground, still 48px. */
   .link-button {
     display: inline-flex;
     align-items: center;
+    gap: 0.45rem;
     min-height: 3rem;
-    padding: 0;
-    background: none;
+    padding: 0 1rem;
+    background: var(--press-wash);
     border: 0;
+    border-radius: 0.625rem;
     color: var(--blue-black);
-    font: 600 1.125rem / 1.3 var(--font-sans);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    font: 700 1.125rem / 1.3 var(--font-sans);
+    text-decoration: none;
     cursor: pointer;
+    transition: filter 150ms ease-out;
   }
   .link-button:hover {
-    text-decoration-thickness: 2px;
+    filter: brightness(0.96);
+    text-decoration: none;
   }
   .link-button-warning {
+    background: var(--oxblood-wash);
     color: var(--oxblood);
+  }
+  /* A quiet choice beside a button: words only, a ground when pointed at. */
+  .button-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: none;
+    color: var(--blue-black);
+    font: 700 1.125rem / 1.3 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button-quiet:hover {
+    background: var(--press-wash);
+    text-decoration: none;
   }
 
   /* Fields: the label always shows, above the box. */
@@ -289,18 +516,22 @@
   .input {
     display: block;
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0.5rem 0.75rem;
+    min-height: 3.375rem;
+    padding: 0.625rem 0.875rem;
     background: var(--field);
     color: var(--ink);
     border: 2px solid var(--line);
-    border-radius: 2px;
+    border-radius: 0.625rem;
     font: 400 1.25rem / 1.4 var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
   }
   .input:focus-visible {
-    border: 3px solid var(--ink);
-    padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+    border-color: var(--blue-black);
+    box-shadow: 0 0 0 4px var(--press-wash);
+    outline: 3px solid var(--blue-black);
     outline-offset: 2px;
   }
   .input[aria-invalid="true"] {
@@ -313,6 +544,7 @@
   }
   textarea.input-letter {
     min-height: 18rem;
+    padding: 1rem 1.25rem;
     font: 400 1.25rem / 1.7 var(--font-serif);
   }
   .field-error {
@@ -322,21 +554,35 @@
     margin-bottom: 0.5rem;
   }
 
-  /* Radios and checkboxes, 32px, the whole label pressable. */
+  /* Radios and checkboxes: each choice a tile, the whole tile pressable, the chosen one in blue. */
   .choice {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    min-height: 3rem;
-    padding: 0.375rem 0;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    background: var(--field);
+    border: 2px solid var(--rule);
+    border-radius: 0.75rem;
     font: 400 1.25rem / 1.4 var(--font-sans);
     cursor: pointer;
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .choice:hover {
+    border-color: var(--line);
+  }
+  .choice:has(input:checked) {
+    border-color: var(--blue-black);
+    background: var(--press-wash);
   }
   .choice input {
     appearance: none;
     flex: none;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     margin: 0;
     background: var(--field);
     border: 2px solid var(--line);
@@ -347,40 +593,47 @@
   .choice input[type="radio"] {
     border-radius: 50%;
   }
+  .choice input[type="radio"]:checked {
+    border-color: var(--blue-black);
+  }
   .choice input[type="radio"]:checked::before {
     content: "";
-    width: 1rem;
-    height: 1rem;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--blue-black);
   }
   .choice input[type="checkbox"] {
-    border-radius: 2px;
+    border-radius: 0.375rem;
+  }
+  .choice input[type="checkbox"]:checked {
+    background: var(--blue-black);
+    border-color: var(--blue-black);
   }
   .choice input[type="checkbox"]:checked::before {
     content: "";
-    width: 1.125rem;
-    height: 0.625rem;
-    border-left: 3px solid var(--ink);
-    border-bottom: 3px solid var(--ink);
-    transform: translateY(-0.15rem) rotate(-45deg);
+    width: 0.95rem;
+    height: 0.5rem;
+    border-left: 3px solid var(--on-press);
+    border-bottom: 3px solid var(--on-press);
+    transform: translateY(-0.12rem) rotate(-45deg);
   }
   .choice input:focus-visible {
-    outline: 3px solid var(--ink);
+    outline: 3px solid var(--blue-black);
     outline-offset: 3px;
   }
   .choice > span {
-    padding-top: 0.25rem;
+    padding-top: 0.125rem;
   }
 
-  /* Rules, the way a book separates things, instead of boxes. */
   .hairline {
     border: 0;
     border-top: 1px solid var(--rule);
   }
+  /* Under a title on screen the cards do the grouping, so the rule is space only; in print it is a
+   * 2px rule, the way a book opens a chapter. */
   .chapter-rule {
     border: 0;
-    border-top: 2px solid var(--ink);
   }
 
   /* A link standing on its own line is a control: 48px tall to tap, like a button. */
@@ -406,12 +659,12 @@
     color: var(--ink);
     font: 700 1.125rem / 1.3 var(--font-sans);
     border: 3px solid var(--ink);
+    border-radius: 0.5rem;
   }
   .skip-link:focus {
     left: 0.5rem;
   }
 
-  /* The contents page: title, dotted leader, status in words. */
   .leader {
     flex: 1;
     min-width: 1.5rem;
@@ -420,14 +673,26 @@
     border-bottom: 2px dotted var(--line);
   }
 
-  /* One of only two boxes: an inset for notes, "Why we ask", what a professional does. */
+  /* A soft panel for notes, "Saved.", "Good to know" and "This needs checking". */
   .inset {
     background: var(--paper-deep);
-    padding: 1.25rem 1.5rem;
+    border-radius: 0.875rem;
+    padding: 1.125rem 1.375rem;
   }
-  /* The other: a problem, framed on all four sides. */
+  /* A message about what just happened ("Saved.", "It's back.") reads as done. */
+  .inset[role="status"]:not(.inset-press),
+  .inset-ok {
+    background: var(--sage-wash);
+    color: var(--ink);
+  }
+  .inset-press {
+    background: var(--press-wash);
+  }
+  /* A problem: framed in oxblood on all four sides. */
   .problem {
     border: 3px solid var(--oxblood);
+    border-radius: 0.875rem;
+    background: var(--card);
     padding: 1.25rem 1.5rem;
   }
   .problem :where(h2) {
@@ -455,10 +720,9 @@
     padding: 0 1.25rem;
     font: 700 1.125rem / 1 var(--font-sans);
     color: var(--ink);
-    background: var(--paper-deep);
+    background: var(--card);
     border: 2px solid var(--line);
-    border-radius: 3px;
-    box-shadow: 0 2px 0 var(--line);
+    border-radius: 0.75rem;
     cursor: pointer;
   }
   .file-input:focus-visible {
@@ -466,7 +730,6 @@
     outline-offset: 3px;
   }
 
-  /* A photo of a note, shown beside what was read from it. */
   /* A paper or photo kept with an entry: big enough to recognise, never the whole page. */
   .entry-photo {
     display: block;
@@ -475,8 +738,10 @@
     width: auto;
     height: auto;
     border: 1px solid var(--rule);
+    border-radius: 0.625rem;
     background: var(--field);
   }
+  /* A photo of a note, shown beside what was read from it. */
   .note-photo {
     display: block;
     width: 100%;
@@ -485,7 +750,7 @@
     object-fit: contain;
     object-position: left top;
     border: 1px solid var(--rule);
-    border-radius: 2px;
+    border-radius: 0.625rem;
     background: var(--field);
   }
 
@@ -529,6 +794,9 @@
   .print-break {
     break-before: page;
   }
+  .chapter-rule {
+    border-top: 2px solid #000;
+  }
   .keep {
     break-inside: avoid;
   }
@@ -536,17 +804,42 @@
     orphans: 2;
     widows: 2;
   }
-  .inset {
+  .inset,
+  .card {
     border: 1px solid #999;
+    box-shadow: none;
+    background: #fff;
   }
 }
 
-/* Long-form pages (how it works, privacy): a book's running text. */
+/* Long-form pages (how it works, privacy): a book's running text, on a white page. */
 @layer components {
+  article.book {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 1rem;
+    padding: 1.75rem 1.25rem 2rem;
+    box-shadow:
+      0 1px 2px rgb(var(--shadow) / 0.06),
+      0 10px 28px -14px rgb(var(--shadow) / 0.18);
+  }
+  @media (min-width: 40rem) {
+    article.book {
+      padding: 3rem 3.5rem 3.5rem;
+    }
+  }
+  /* Each part after the opening starts below a hairline. */
   .book h2 {
     font-size: var(--text-h2);
     line-height: 1.25;
-    margin: 3.5rem 0 1rem;
+    margin: 2.5rem 0 1rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .book h1 + h2,
+  .book h1 + p + h2 {
+    border-top: 0;
+    padding-top: 0;
   }
   .book h3 {
     font-size: var(--text-h3);
@@ -572,5 +865,18 @@
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
     font-weight: 600;
+  }
+}
+
+/* Phones: titles a step smaller, so a question never runs past four or five lines. Unlayered, so it
+ * wins over the size utilities. */
+@media (max-width: 40rem) {
+  .text-h1 {
+    font-size: 2.0625rem;
+    line-height: 1.15;
+  }
+  .text-title {
+    font-size: 2.5rem;
+    line-height: 1.1;
   }
 }

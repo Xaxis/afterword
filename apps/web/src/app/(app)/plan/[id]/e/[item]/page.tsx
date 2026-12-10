@@ -1,4 +1,17 @@
 import { describeSharing, SECTIONS } from "@afterword/core";
+import {
+  Check,
+  CircleCheck,
+  Download,
+  Eye,
+  HeartPulse,
+  Paperclip,
+  Pencil,
+  Plus,
+  Send,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
@@ -7,6 +20,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
+import { ChapterIcon } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
 import { actorNames, memberNames } from "@/server/plan/circle";
 import { listEntryFiles } from "@/server/plan/entry-files";
@@ -32,7 +46,7 @@ function sizeWords(bytes: number): string {
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** One entry, read like a ledger: each question on the left, the answer on the right. */
+/** One entry: what's written, the papers kept with it, and who sees it. */
 export default async function Entry({
   params,
   searchParams,
@@ -77,210 +91,264 @@ export default async function Entry({
       ? (actors.get(item.createdBy) ?? null)
       : null;
 
+  const canSaveOrChange = item.canEdit && p.state !== "death";
   return (
-    <Page>
+    <Page wide>
       <BackLink href={`/plan/${id}/s/${section.key}#k-${item.kind.key}`}>{section.title}</BackLink>
       {sp.problem ? <Problem items={[{ message: sp.problem }]} /> : null}
       {sp.saved || sp.shared || sp.restored || sp.checked ? (
-        <p role="status" className="inset mb-10 font-sans text-[1.1875rem]">
-          {sp.shared
-            ? "Who sees this is changed."
-            : sp.restored
-              ? "It's back."
-              : sp.checked
-                ? "Thank you. It's checked."
-                : "Saved."}{" "}
-          <span className="text-ink-soft">
-            <LocalTime iso={new Date().toISOString()} />
+        <p
+          role="status"
+          className="inset inset-ok mb-8 flex items-center gap-3 font-sans text-[1.1875rem]"
+        >
+          <CircleCheck
+            aria-hidden="true"
+            className="size-6 shrink-0 text-sage"
+            strokeWidth={2.25}
+          />
+          <span>
+            {sp.shared
+              ? "Who sees this is changed."
+              : sp.restored
+                ? "It's back."
+                : sp.checked
+                  ? "Thank you. It's checked."
+                  : "Saved."}{" "}
+            <span className="text-ink-soft">
+              <LocalTime iso={new Date().toISOString()} />
+            </span>
           </span>
         </p>
       ) : null}
-      <p className="running mb-1">{item.kind.label}</p>
-      <h1 className="text-h1 mb-4">{item.title}</h1>
-      <hr className="chapter-rule mb-8" />
-
-      {item.status === "draft" ? (
-        <div className="inset mb-8 font-sans">
-          <h2 className="text-h3 mb-2 font-serif">This needs checking</h2>
-          <p className="mb-4">
-            {draftBy
-              ? `${draftBy === "you" ? "You" : draftBy} ${item.createdBy === item.updatedBy ? "added" : "changed"} this, and nobody has checked it yet.`
-              : "It was read from a note, and nobody has checked it yet."}{" "}
-            Read it below. If it's right, say so; if not, change it.
+      <header className="mb-8 flex items-start gap-4">
+        <ChapterIcon section={section.key} large />
+        <div className="min-w-0">
+          <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
+            {item.kind.label}
           </p>
-          {item.canEdit && p.state !== "death" ? (
-            <form action={checkEntry} className="flex flex-wrap items-center gap-6">
-              <input type="hidden" name="plan" value={id} />
-              <input type="hidden" name="item" value={item.id} />
-              <input type="hidden" name="rev" value={item.rev} />
-              <Submit busy="Saving…">It's right</Submit>
-              <Link href={`/plan/${id}/e/${item.id}/edit`} className="tap font-semibold">
-                Change something
-              </Link>
-            </form>
-          ) : null}
+          <h1 className="text-h1 [overflow-wrap:anywhere]">{item.title}</h1>
         </div>
-      ) : null}
+      </header>
 
-      {writing && item.values.body ? (
-        <div className="mb-10">
-          {item.kind.fields
-            .filter((f) => f.key !== "body" && item.values[f.key])
-            .map((f) => (
-              <p key={f.key} className="mb-2 font-sans text-[1.125rem]">
-                <span className="font-bold">{f.label}: </span>
-                {item.values[f.key]}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-6">
+          {item.status === "draft" ? (
+            <div className="inset inset-press font-sans">
+              <h2 className="text-h3 mb-2 font-serif">This needs checking</h2>
+              <p className="mb-4">
+                {draftBy
+                  ? `${draftBy === "you" ? "You" : draftBy} ${item.createdBy === item.updatedBy ? "added" : "changed"} this, and nobody has checked it yet.`
+                  : "It was read from a note, and nobody has checked it yet."}{" "}
+                Read it below. If it's right, say so; if not, change it.
               </p>
-            ))}
-          <div className="writing mt-6 border-t border-rule pt-6">{item.values.body}</div>
-        </div>
-      ) : (
-        <dl className="mb-10">
-          {filled.map((f) => (
-            <div
-              key={f.key}
-              className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[14rem_1fr_auto]"
-            >
-              <dt className="font-sans text-[1.125rem] font-bold">{f.label}</dt>
-              <dd className={f.type === "long" ? "writing" : f.type === "last4" ? "code" : ""}>
-                {f.type === "last4" ? `ending ${item.values[f.key]}` : item.values[f.key]}
-              </dd>
-              {item.canEdit && p.state !== "death" ? (
-                <dd className="no-print sm:text-right">
-                  <Link
-                    href={`/plan/${id}/e/${item.id}/edit#f-${f.key}`}
-                    className="tap font-sans text-[1.0625rem] font-semibold"
-                  >
-                    Change<span className="sr-only"> {f.label.toLowerCase()}</span>
+              {canSaveOrChange ? (
+                <form action={checkEntry} className="flex flex-wrap items-center gap-4">
+                  <input type="hidden" name="plan" value={id} />
+                  <input type="hidden" name="item" value={item.id} />
+                  <input type="hidden" name="rev" value={item.rev} />
+                  <Submit busy="Saving…">
+                    <Check aria-hidden="true" className="size-5" strokeWidth={2.75} />
+                    It's right
+                  </Submit>
+                  <Link href={`/plan/${id}/e/${item.id}/edit`} className="button-quiet">
+                    Change something
                   </Link>
-                </dd>
+                </form>
               ) : null}
             </div>
-          ))}
-          {filled.length === 0 ? (
-            <p className="py-4 text-ink-soft">Nothing written here yet.</p>
           ) : null}
-        </dl>
-      )}
 
-      {item.canEdit && p.state !== "death" ? (
-        <p className="mb-12">
-          <Link href={`/plan/${id}/e/${item.id}/edit`} className="button button-secondary">
-            {empty.length && !writing ? "Add more details" : "Change this"}
-          </Link>
-        </p>
-      ) : null}
-
-      <section id="papers" aria-labelledby="h-papers" className="mb-12 scroll-mt-8">
-        <h2 id="h-papers" className="text-h3 mb-3">
-          Papers and photos
-        </h2>
-        {sp.filed || sp.fileBack ? (
-          <p role="status" className="inset mb-6 font-sans">
-            {sp.fileBack ? "It's back." : Number(sp.filed) > 1 ? "Kept, all of them." : "Kept."}
-          </p>
-        ) : null}
-        {sp.fileRemoved && canChange ? (
-          <form
-            action={bringBackEntryFile}
-            className="inset mb-6 flex flex-wrap items-center gap-4 font-sans"
-          >
-            <input type="hidden" name="plan" value={id} />
-            <input type="hidden" name="item" value={item.id} />
-            <input type="hidden" name="file" value={sp.fileRemoved} />
-            <span role="status">Removed. You can bring it back for 30 days.</span>
-            <Submit kind="link" busy="Bringing it back…">
-              Bring it back
-            </Submit>
-          </form>
-        ) : null}
-        {files.length ? (
-          <ul className="mb-6 list-none border-t border-rule p-0">
-            {files.map((f) => (
-              <li key={f.id} className="border-b border-rule py-4">
-                {f.mime.startsWith("image/") ? (
-                  <a href={fileUrl(f)} className="mb-3 block">
-                    {/* biome-ignore lint/performance/noImgElement: a private, decrypted photo; next/image would cache it */}
-                    <img src={fileUrl(f)} alt={f.name} className="entry-photo" />
-                  </a>
-                ) : null}
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <span className="font-sans text-[1.125rem]">
-                    <strong className="[overflow-wrap:anywhere]">{f.name}</strong>
-                    <span className="block text-ink-soft">
-                      {f.mime === "application/pdf" ? "PDF" : "Photo"}, {sizeWords(f.size)}, added{" "}
-                      <LocalTime iso={f.createdAt.toISOString()} />
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap items-center gap-6 font-sans font-semibold">
-                    <a href={fileUrl(f)}>
-                      Open<span className="sr-only"> {f.name}</span>
-                    </a>
-                    <a href={`${fileUrl(f)}?download=1`}>
-                      Save a copy<span className="sr-only"> of {f.name}</span>
-                    </a>
-                    {canChange ? (
-                      <form action={dropEntryFile}>
-                        <input type="hidden" name="plan" value={id} />
-                        <input type="hidden" name="item" value={item.id} />
-                        <input type="hidden" name="file" value={f.id} />
-                        <Submit kind="link-warning" busy="Removing…">
-                          Remove<span className="sr-only"> {f.name}</span>
-                        </Submit>
-                      </form>
+          <section aria-label="What's written" className="card card-pad">
+            {writing && item.values.body ? (
+              <>
+                {item.kind.fields
+                  .filter((f) => f.key !== "body" && item.values[f.key])
+                  .map((f) => (
+                    <p key={f.key} className="mb-2 font-sans text-[1.125rem]">
+                      <span className="font-bold">{f.label}: </span>
+                      {item.values[f.key]}
+                    </p>
+                  ))}
+                <div className="writing mt-5 border-t border-rule pt-6">{item.values.body}</div>
+              </>
+            ) : (
+              <dl className="rows">
+                {filled.map((f) => (
+                  <div
+                    key={f.key}
+                    className="grid gap-x-6 gap-y-1 border-b border-rule py-4 first:pt-0 last:border-b-0 sm:grid-cols-[13rem_1fr_auto] sm:items-baseline"
+                  >
+                    <dt className="font-sans text-[1.0625rem] font-bold text-ink-soft">
+                      {f.label}
+                    </dt>
+                    <dd
+                      className={f.type === "long" ? "writing" : f.type === "last4" ? "code" : ""}
+                    >
+                      {f.type === "last4" ? `ending ${item.values[f.key]}` : item.values[f.key]}
+                    </dd>
+                    {canSaveOrChange ? (
+                      <dd className="no-print -ml-4 sm:ml-0">
+                        <Link
+                          href={`/plan/${id}/e/${item.id}/edit#f-${f.key}`}
+                          className="button-quiet"
+                        >
+                          <Pencil aria-hidden="true" className="size-4" strokeWidth={2.25} />
+                          Change<span className="sr-only"> {f.label.toLowerCase()}</span>
+                        </Link>
+                      </dd>
                     ) : null}
-                  </span>
-                </div>
+                  </div>
+                ))}
+                {filled.length === 0 ? (
+                  <p className="text-ink-soft">Nothing written here yet.</p>
+                ) : null}
+              </dl>
+            )}
+            {canSaveOrChange ? (
+              <p className="mt-6 border-t border-rule pt-6">
+                <Link href={`/plan/${id}/e/${item.id}/edit`} className="button button-secondary">
+                  {empty.length && !writing ? (
+                    <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
+                  ) : (
+                    <Pencil aria-hidden="true" className="size-5" strokeWidth={2.25} />
+                  )}
+                  {empty.length && !writing ? "Add more details" : "Change this"}
+                </Link>
+              </p>
+            ) : null}
+          </section>
+
+          <section id="papers" aria-labelledby="h-papers" className="card card-pad scroll-mt-6">
+            <h2 id="h-papers" className="mb-3 flex items-center gap-3 text-h3">
+              <span className="icon-chip" aria-hidden="true">
+                <Paperclip className="size-6" strokeWidth={1.75} />
+              </span>
+              Papers and photos
+            </h2>
+            {sp.filed || sp.fileBack ? (
+              <p role="status" className="inset inset-ok mb-5 font-sans">
+                {sp.fileBack ? "It's back." : Number(sp.filed) > 1 ? "Kept, all of them." : "Kept."}
+              </p>
+            ) : null}
+            {sp.fileRemoved && canChange ? (
+              <form
+                action={bringBackEntryFile}
+                className="inset mb-5 flex flex-wrap items-center gap-4 font-sans"
+              >
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="item" value={item.id} />
+                <input type="hidden" name="file" value={sp.fileRemoved} />
+                <span role="status">Removed. You can bring it back for 30 days.</span>
+                <Submit kind="link" busy="Bringing it back…">
+                  <Undo2 aria-hidden="true" className="size-5" />
+                  Bring it back
+                </Submit>
+              </form>
+            ) : null}
+            {files.length ? (
+              <ul className="rows mb-6 list-none p-0">
+                {files.map((f) => (
+                  <li key={f.id} className="py-4 first:pt-0">
+                    {f.mime.startsWith("image/") ? (
+                      <a href={fileUrl(f)} className="mb-3 block w-fit">
+                        {/* biome-ignore lint/performance/noImgElement: a private, decrypted photo; next/image would cache it */}
+                        <img src={fileUrl(f)} alt={f.name} className="entry-photo" />
+                      </a>
+                    ) : null}
+                    <p className="mb-2 font-sans text-[1.125rem]">
+                      <strong className="[overflow-wrap:anywhere]">{f.name}</strong>
+                      <span className="block text-ink-soft">
+                        {f.mime === "application/pdf" ? "PDF" : "Photo"}, {sizeWords(f.size)}, added{" "}
+                        <LocalTime iso={f.createdAt.toISOString()} />
+                      </span>
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a href={fileUrl(f)} className="link-button">
+                        <Eye aria-hidden="true" className="size-5" />
+                        Open<span className="sr-only"> {f.name}</span>
+                      </a>
+                      <a href={`${fileUrl(f)}?download=1`} className="link-button">
+                        <Download aria-hidden="true" className="size-5" />
+                        Save a copy<span className="sr-only"> of {f.name}</span>
+                      </a>
+                      {canChange ? (
+                        <form action={dropEntryFile}>
+                          <input type="hidden" name="plan" value={id} />
+                          <input type="hidden" name="item" value={item.id} />
+                          <input type="hidden" name="file" value={f.id} />
+                          <Submit kind="link-warning" busy="Removing…">
+                            <Trash2 aria-hidden="true" className="size-5" />
+                            Remove<span className="sr-only"> {f.name}</span>
+                          </Submit>
+                        </form>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="note mb-5">
+                {canChange
+                  ? "Nothing is kept with this yet. A photo or scan of the real thing helps your family find it and trust it."
+                  : "Nothing is kept with this."}
+              </p>
+            )}
+            {canChange ? <AddPapers planId={id} itemId={item.id} /> : null}
+          </section>
+        </div>
+
+        <aside className="space-y-6" aria-label="About this entry">
+          <section aria-labelledby="who" className="card card-pad">
+            <h2 id="who" className="mb-4 text-h3">
+              Who sees this
+            </h2>
+            <ul className="mb-2 list-none space-y-4 p-0 font-sans text-[1.125rem] leading-snug">
+              <li className="flex gap-3">
+                <Eye aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
+                <span>{sharing.now}</span>
               </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mb-6 text-ink-soft">
-            {canChange
-              ? "Nothing is kept with this yet. A photo or scan of the real thing helps your family find it and trust it."
-              : "Nothing is kept with this."}
-          </p>
-        )}
-        {canChange ? <AddPapers planId={id} itemId={item.id} /> : null}
-      </section>
+              <li className="flex gap-3">
+                <Send aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
+                <span>{sharing.after}</span>
+              </li>
+              {sharing.incapacity ? (
+                <li className="flex gap-3">
+                  <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-press" />
+                  <span>{sharing.incapacity}</span>
+                </li>
+              ) : null}
+            </ul>
+            {p.isPlanner && p.state !== "death" ? (
+              <Link
+                href={`/plan/${id}/e/${item.id}/share`}
+                className="button button-secondary button-block mt-4"
+              >
+                Change who sees this
+              </Link>
+            ) : null}
+          </section>
 
-      <section aria-labelledby="who" className="mb-12">
-        <h2 id="who" className="text-h3 mb-3">
-          Who sees this
-        </h2>
-        <p className="mb-1">{sharing.now}</p>
-        <p className="mb-1">{sharing.after}</p>
-        {sharing.incapacity ? <p className="mb-1">{sharing.incapacity}</p> : null}
-        {p.isPlanner && p.state !== "death" ? (
-          <p className="mt-3">
-            <Link
-              href={`/plan/${id}/e/${item.id}/share`}
-              className="tap font-sans text-[1.125rem] font-semibold"
-            >
-              Change who sees this
-            </Link>
-          </p>
-        ) : null}
-      </section>
+          <KindNotes kind={item.kind} />
 
-      <KindNotes kind={item.kind} />
-
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
-        <p className="note">
-          Last changed <LocalTime iso={item.updatedAt.toISOString()} as="both" />
-          {updatedBy ? ` by ${updatedBy}` : ""}
-          {addedBy ? `, first added by ${addedBy}` : ""}.
-        </p>
-        {item.canEdit && p.state !== "death" ? (
-          <form action={removeEntry} className="no-print">
-            <input type="hidden" name="plan" value={id} />
-            <input type="hidden" name="item" value={item.id} />
-            <input type="hidden" name="kind" value={item.kind.key} />
-            <Submit kind="link-warning" busy="Removing…">
-              Remove this entry
-            </Submit>
-          </form>
-        ) : null}
+          <section aria-label="History" className="card card-pad">
+            <p className="note">
+              Last changed <LocalTime iso={item.updatedAt.toISOString()} as="both" />
+              {updatedBy ? ` by ${updatedBy}` : ""}
+              {addedBy ? `, first added by ${addedBy}` : ""}.
+            </p>
+            {canSaveOrChange ? (
+              <form action={removeEntry} className="no-print mt-4">
+                <input type="hidden" name="plan" value={id} />
+                <input type="hidden" name="item" value={item.id} />
+                <input type="hidden" name="kind" value={item.kind.key} />
+                <Submit kind="link-warning" busy="Removing…">
+                  <Trash2 aria-hidden="true" className="size-5" />
+                  Remove this entry
+                </Submit>
+              </form>
+            ) : null}
+          </section>
+        </aside>
       </div>
     </Page>
   );

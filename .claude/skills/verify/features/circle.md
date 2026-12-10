@@ -19,7 +19,7 @@ The planner invites the people who help now and receive later; only the planner 
 
 ## How to reach it
 
-- Contents page -> "See or change your circle" (planner) or "See the circle" (`/plan/<id>/circle`)
+- Contents page -> "Change your circle" (planner) or "See the circle" (`/plan/<id>/circle`)
   -> the invite form (`/plan/<id>/circle/invite`); each person's page from the list.
 - The link in the invitation mail.
 

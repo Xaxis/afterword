@@ -1,9 +1,11 @@
+import { Pencil, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
+import { Avatar, Pill } from "@/components/ui";
 import { firstName } from "@/server/plan/access";
 import { listMembers } from "@/server/plan/circle";
 import { pagePlan } from "@/server/plan/page";
@@ -84,8 +86,7 @@ export default async function Circle({
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">{p.isPlanner ? "Your circle" : `${owner}'s circle`}</h1>
-      <hr className="chapter-rule mb-6" />
-      <p className="text-lead mb-10 font-serif">
+      <p className="text-lead mb-8 font-serif">
         {p.isPlanner
           ? "The people who help you now, and who receive what you've chosen for them after you die. Only you decide who is here and what they see."
           : `The people ${owner} has asked to help now, and to receive what ${owner} chose for them after ${owner} dies. ${owner} decides who is here and what they see.`}
@@ -114,9 +115,9 @@ export default async function Circle({
           <p className="note mb-4">
             A helper asked to add these people. Nothing happens unless you say yes.
           </p>
-          <ul className="list-none border-t border-rule p-0">
+          <ul className="list-none space-y-3 p-0">
             {waiting.map((m) => (
-              <li key={m.id} className="border-b border-rule py-4">
+              <li key={m.id} className="card card-pad">
                 <p className="font-serif text-[1.25rem]">
                   {m.name}{" "}
                   <span className="font-sans text-[1.0625rem] text-ink-soft">({m.email})</span>
@@ -142,49 +143,56 @@ export default async function Circle({
         <h2 id="people" className="sr-only">
           People
         </h2>
-        <ul className="list-none border-t border-rule p-0">
+        <ul className="list-none space-y-4 p-0">
           {others.map((m) => (
-            <li key={m.id} className="border-b border-rule py-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <p className="font-serif text-[1.3125rem]">
-                  {m.name}
-                  {m.isYou ? (
-                    <span className="font-sans text-[1.0625rem] text-ink-soft"> (you)</span>
-                  ) : null}
-                </p>
-                <p className="font-sans text-[1.0625rem] font-semibold text-ink-soft">
-                  {ROLE_NAME[m.role]}
-                  {m.executor ? ", executor" : ""}
-                </p>
-              </div>
-              {m.relationship ? (
-                <p className="font-sans text-[1.125rem]">{m.relationship}</p>
-              ) : null}
-              {m.email ? (
-                <p className="font-sans text-[1.125rem] text-ink-soft">{m.email}</p>
-              ) : null}
-              <p className="note mt-1">
-                {m.status === "joined"
-                  ? ROLE_MEANS[m.role]
-                  : m.status === "invited"
-                    ? "Invited. They haven't accepted yet."
-                    : "The invitation ran out before they accepted."}
-              </p>
-              {p.isPlanner && !m.isYou && p.state !== "death" ? (
-                <div className="mt-2 flex flex-wrap gap-x-5">
-                  <Link href={`/plan/${id}/circle/${m.id}`} className="link-button">
-                    Change<span className="sr-only"> {m.name}</span>
-                  </Link>
-                  {m.status !== "joined" ? (
-                    <Act planId={id} memberId={m.id} what="resend">
-                      Send the invitation again
-                    </Act>
-                  ) : null}
-                  <Act planId={id} memberId={m.id} what="remove" kind="link-warning">
-                    Remove from the circle
-                  </Act>
+            <li key={m.id} className="card card-pad flex gap-4">
+              <Avatar name={m.name} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <p className="font-serif text-[1.375rem] leading-snug">
+                    {m.name}
+                    {m.isYou ? (
+                      <span className="font-sans text-[1.0625rem] text-ink-soft"> (you)</span>
+                    ) : null}
+                  </p>
+                  <span className="flex flex-wrap gap-2">
+                    <Pill tone={m.role === "planner" ? "check" : "plain"}>{ROLE_NAME[m.role]}</Pill>
+                    {m.executor ? <Pill tone="done">Executor</Pill> : null}
+                    {m.status === "invited" ? <Pill tone="started">Invited</Pill> : null}
+                  </span>
                 </div>
-              ) : null}
+                {m.relationship ? (
+                  <p className="font-sans text-[1.125rem]">{m.relationship}</p>
+                ) : null}
+                {m.email ? (
+                  <p className="font-sans text-[1.125rem] text-ink-soft [overflow-wrap:anywhere]">
+                    {m.email}
+                  </p>
+                ) : null}
+                <p className="note mt-2">
+                  {m.status === "joined"
+                    ? ROLE_MEANS[m.role]
+                    : m.status === "invited"
+                      ? "Invited. They haven't accepted yet."
+                      : "The invitation ran out before they accepted."}
+                </p>
+                {p.isPlanner && !m.isYou && p.state !== "death" ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link href={`/plan/${id}/circle/${m.id}`} className="link-button">
+                      <Pencil aria-hidden="true" className="size-4" strokeWidth={2.25} />
+                      Change<span className="sr-only"> {m.name}</span>
+                    </Link>
+                    {m.status !== "joined" ? (
+                      <Act planId={id} memberId={m.id} what="resend">
+                        Send the invitation again
+                      </Act>
+                    ) : null}
+                    <Act planId={id} memberId={m.id} what="remove" kind="link-warning">
+                      Remove from the circle
+                    </Act>
+                  </div>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>
@@ -193,6 +201,7 @@ export default async function Circle({
       {canInvite ? (
         <p className="mb-12">
           <Link href={`/plan/${id}/circle/invite`} className="button">
+            <UserPlus aria-hidden="true" className="size-5" strokeWidth={2.25} />
             Invite someone
           </Link>
         </p>

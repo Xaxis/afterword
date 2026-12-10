@@ -60,11 +60,14 @@ Driven by `flow-check.ts`.
 5. At the end: "That's all for now" (with how many were left for later) or "Every essential is in
    place". Primary: "Back to the contents".
 
-The contents page `/plan/[id]` is home from then on: "6 of the 19 essentials are in place." (never
-how many are left), primary **"Pick up where you left off"** with "Next: medicines." under it, the
-nine chapters marked "Done", "Started" or nothing yet, the essentials (", done" or ", doesn't
-apply"), the circle, and "Also" (print, things removed, and for the planner "When and how your plan
-is passed on" and "Delete this plan"). On a phone each chapter's word sits under its title.
+The contents page `/plan/[id]` is home from then on. A progress card says "6 of the 19 essentials
+are in place." (never how many are left) beside a bar, with primary **"Pick up where you left off"**
+and "Next: medicines" beside it; a "Have notes already?" card offers "Add notes". Below, the nine
+chapters as cards in a 3 by 3 grid, each with its icon and a "Done" or "Started" pill; the
+essentials as a checklist (a tick for done, "Doesn't apply" under a skipped one); and beside them
+the circle (initials, name, role, "Change your circle") and "More" (print, download, for the
+planner "How your plan is passed on", "Removed in the last 30 days", and "Delete this plan"). On a
+phone everything is one column and each chapter is a row with its pill under the title.
 
 The guided start, the progress and the essentials are the planner's: a helper sees only part of the
 plan, so "what's missing" would ask about things the planner already wrote down. A helper's contents
@@ -76,8 +79,8 @@ Driven by `flow-check.ts` (plan started, first question answered, "1 of the 19 e
 
 ## 3. Adding and changing entries
 
-1. A chapter, `/plan/[id]/s/[section]`, lists each kind with its entries ("Open"), or its question when
-   empty, with "Add a pet", "Add your will", "Add someone who depends on you" or "Add another pet"
+1. A chapter, `/plan/[id]/s/[section]`, shows each kind in its own card with its entries as rows
+   that open them, or its question when empty, and on a computer the nine chapters down the side; with "Add a pet", "Add your will", "Add someone who depends on you" or "Add another pet"
    (`addWords()`). Empty essentials also offer "This doesn't apply to me" ("Actually, it does" undoes
    it).
 2. `/plan/[id]/add/[kind]`: heading, why it matters, any caution as "Note: ...", then each field with
@@ -161,7 +164,7 @@ Driven by `flow-check.ts` (caught, typed text kept) and `notes-check.ts` (never 
 ## 7. Removing and bringing back
 
 "Remove this entry" acts at once, with no "are you sure". The chapter then says "Removed. You can
-bring it back for 30 days." with **"Undo"**. "Things removed in the last 30 days" on the contents page
+bring it back for 30 days." with **"Undo"**. "Removed in the last 30 days" on the contents page
 opens `/plan/[id]/removed`, with "Bring it back" beside each ("It's back."). After 30 days the daily
 sweep deletes it for good, with its papers and photos. Whoever could change an entry can remove and
 restore it, until a death.
@@ -347,7 +350,7 @@ presses once, and the plan is hers again).
 
 ## 14. Print
 
-"Print the plan, or save it as a PDF" opens `/plan/[id]/print`. Primary: **"Print, or save as a PDF"**
+"Print it, or save a PDF" opens `/plan/[id]/print`. Primary: **"Print, or save as a PDF"**
 (the browser's print). "This shows only what you can see. Printed pages aren't locked, so keep them
 somewhere safe, like with your will." A title page ("What my family will need to know", "Printed on
 ... Check Afterword for anything newer."), the contents, then each chapter on its own pages, each entry

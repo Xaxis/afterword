@@ -1,3 +1,4 @@
+import { ChevronRight, UserRound, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -42,31 +43,33 @@ export default async function ReleasePage({
         </p>
       ) : null}
       <h1 className="text-h1 mb-4">How your plan is passed on</h1>
-      <hr className="chapter-rule mb-6" />
-      <p className="text-lead mb-10 font-serif">
+      <p className="text-lead mb-8 font-serif">
         Nothing is passed on until Afterword is told, a second person confirms it, and a wait has
         passed. If you sign in at any point, it stops.
       </p>
 
-      <section aria-labelledby="h-steps" className="book mb-12">
-        <h2 id="h-steps" className="!mt-0">
+      <section aria-labelledby="h-steps" className="card card-pad mb-6">
+        <h2 id="h-steps" className="text-h2 mb-5">
           The steps
         </h2>
-        <ol>
-          <li>
-            Someone in your circle tells Afterword that you have died, or can no longer manage.
-          </li>
-          <li>
-            We email you straight away, and again on days 2, 4 and 6, with a link that stops it.
-            Signing in stops it too.
-          </li>
-          <li>Someone else in your circle confirms it within 14 days, or it lapses.</li>
-          <li>
-            Then we wait the time you choose below. Anyone in your circle can say it's a mistake.
-          </li>
-          <li>
-            When the wait is over, each person can open what you chose for them, and nothing else.
-          </li>
+        <ol className="mb-2 list-none space-y-4 p-0">
+          {[
+            "Someone in your circle tells Afterword that you have died, or can no longer manage.",
+            "We email you straight away, and again on days 2, 4 and 6, with a link that stops it. Signing in stops it too.",
+            "Someone else in your circle confirms it within 14 days, or it lapses.",
+            "Then we wait the time you choose below. Anyone in your circle can say it's a mistake.",
+            "When the wait is over, each person can open what you chose for them, and nothing else.",
+          ].map((step, i) => (
+            <li key={step} className="flex gap-4">
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-press-wash font-sans text-[1.0625rem] font-bold text-press"
+              >
+                {i + 1}
+              </span>
+              <span className="pt-1">{step}</span>
+            </li>
+          ))}
         </ol>
         {reporters < 2 ? (
           <p className="inset">
@@ -79,7 +82,7 @@ export default async function ReleasePage({
         ) : null}
       </section>
 
-      <section aria-labelledby="h-wait" className="mb-14">
+      <section aria-labelledby="h-wait" className="card card-pad mb-6">
         <h2 id="h-wait" className="text-h2 mb-3">
           How long to wait
         </h2>
@@ -122,7 +125,7 @@ export default async function ReleasePage({
         )}
       </section>
 
-      <section aria-labelledby="h-who" className="mb-8">
+      <section aria-labelledby="h-who" className="card card-pad mb-8">
         <h2 id="h-who" className="text-h2 mb-3">
           What each person would receive
         </h2>
@@ -153,10 +156,13 @@ export default async function ReleasePage({
 
 function Entries({ planId, items }: { planId: string; items: PreviewItem[] }) {
   return (
-    <ul className="mb-6 list-disc pl-6">
+    <ul className="rows mb-6 list-none p-0">
       {items.map((i) => (
         <li key={i.id}>
-          <Link href={`/plan/${planId}/e/${i.id}/share`}>{i.label}</Link>
+          <Link href={`/plan/${planId}/e/${i.id}/share`} className="row-link">
+            <span className="min-w-0 flex-1">{i.label}</span>
+            <ChevronRight aria-hidden="true" className="chev size-5" />
+          </Link>
         </li>
       ))}
     </ul>
@@ -176,18 +182,22 @@ function Received({
 }) {
   const none = r.everyone.length === 0 && r.only.length === 0;
   return (
-    <div className="mb-10 border-t border-rule pt-5">
+    <div className="mt-8 border-t border-rule pt-6">
       <h3 className="text-h3 mb-4">{heading}</h3>
       {none ? <p className="mb-6 text-ink-soft">Nobody would receive anything.</p> : null}
       {r.everyone.length ? (
         <>
-          <p className="mb-2 font-sans font-bold">Everyone in your circle</p>
+          <p className="mb-1 flex items-center gap-2 font-sans font-bold">
+            <Users aria-hidden="true" className="size-5 text-press" />
+            Everyone in your circle
+          </p>
           <Entries planId={planId} items={r.everyone} />
         </>
       ) : null}
       {r.only.map((m) => (
         <div key={m.id}>
-          <p className="mb-2 font-sans font-bold">
+          <p className="mb-1 flex items-center gap-2 font-sans font-bold">
+            <UserRound aria-hidden="true" className="size-5 text-press" />
             {r.everyone.length ? `Also, only for ${m.name}` : m.name}
           </p>
           <Entries planId={planId} items={m.items} />
