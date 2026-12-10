@@ -395,6 +395,7 @@
       "area": "letter",
       "tests": [
         "apps/web/test/letters.test.ts",
+        "apps/web/test/billing.test.ts",
         "apps/web/test/plan.test.ts",
         "apps/web/test/proxy.test.ts",
         "apps/web/test/release.test.ts"
@@ -416,6 +417,8 @@
       "area": "plan",
       "tests": [
         "apps/web/test/plan.test.ts",
+        "apps/web/test/answers.test.ts",
+        "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
         "apps/web/test/erase.test.ts",
         "apps/web/test/export.test.ts",
@@ -445,6 +448,8 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle",
       "area": "plan",
       "tests": [
+        "apps/web/test/answers.test.ts",
+        "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
         "apps/web/test/erase.test.ts",
         "apps/web/test/export.test.ts",
@@ -465,6 +470,8 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle/[member]",
       "area": "plan",
       "tests": [
+        "apps/web/test/answers.test.ts",
+        "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
         "apps/web/test/erase.test.ts",
         "apps/web/test/export.test.ts",
@@ -534,7 +541,8 @@
       "area": "plan",
       "tests": [
         "apps/web/test/notes-email.test.ts",
-        "apps/web/test/notes.test.ts"
+        "apps/web/test/notes.test.ts",
+        "apps/web/test/billing.test.ts"
       ]
     },
     {
@@ -545,7 +553,8 @@
       "area": "plan",
       "tests": [
         "apps/web/test/notes-email.test.ts",
-        "apps/web/test/notes.test.ts"
+        "apps/web/test/notes.test.ts",
+        "apps/web/test/billing.test.ts"
       ]
     },
     {
@@ -572,6 +581,7 @@
       "area": "plan",
       "tests": [
         "apps/web/test/release.test.ts",
+        "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
         "apps/web/test/letters.test.ts"
       ]
@@ -622,7 +632,9 @@
       "entry": "apps/web/src/app/(app)/plans/page.tsx",
       "reach": "http://localhost:$PORT/plans",
       "area": "plans",
-      "tests": []
+      "tests": [
+        "apps/web/test/fake-admission.ts"
+      ]
     },
     {
       "id": "page:/plans/new",

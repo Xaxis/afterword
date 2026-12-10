@@ -8,6 +8,8 @@
  * Removing is gentle, like entries: a removed file can be brought back for 30 days, then the daily
  * sweep deletes it, and its stored bytes, for good.
  */
+
+import { admission, requireWithin } from "../billing";
 import {
   decryptBytes,
   encryptBytes,
@@ -27,7 +29,7 @@ import { getItem } from "./items";
 import { FILE_BYTES_MAX, sniff } from "./notes";
 
 export const ENTRY_FILES_MAX = 20;
-/** What one plan keeps in papers and photos: the free allowance (docs/research/06-business.md). */
+/** What one plan keeps in papers and photos while billing isn't set up (Free's allowance). */
 export const PLAN_FILE_BYTES_MAX = 100 * 1024 * 1024;
 
 const nameAad = (id: string) => `file:${id}:name`;
@@ -139,7 +141,15 @@ export async function addEntryFile(
       `An entry can keep up to ${ENTRY_FILES_MAX} papers and photos.`,
     );
   }
-  if ((use?.bytes ?? 0) + file.bytes.length > PLAN_FILE_BYTES_MAX) {
+  const after = (use?.bytes ?? 0) + file.bytes.length;
+  if (admission()) {
+    // Billing decides: Free holds 100 MB, Keeper 10 GB (billing.ts).
+    await requireWithin(p.plan.planner_user_id, "storage_mb", Math.ceil(after / 1e6), (limit) =>
+      p.isPlanner
+        ? `Your plan is on Free, which holds ${limit} MB of papers and photos, and this would go over. Keeper holds 10 GB: see Settings. Or remove some you no longer need.`
+        : `This plan holds ${limit} MB of papers and photos, and this would go over. Remove some that are no longer needed first.`,
+    );
+  } else if (after > PLAN_FILE_BYTES_MAX) {
     throw new AppError(
       413,
       "plan_full",

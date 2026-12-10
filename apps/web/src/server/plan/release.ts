@@ -21,6 +21,7 @@
  */
 import { createHmac } from "node:crypto";
 import { canSee, kindOf, type ReleaseState, receives, type Sharing } from "@afterword/core";
+import { stopBillingAfterDeath } from "../billing";
 import { newId, seal, sha256, unseal } from "../crypto";
 import { pg } from "../db";
 import { env } from "../env";
@@ -716,6 +717,14 @@ export async function runRelease(
     if (!done) continue;
     released++;
     await tellRecipients(r.plan_id, r.kind, r.id, now);
+    if (r.kind === "death") {
+      // Nothing more is charged after a death (research 06, section 2.2).
+      const [plan] = await pg()<{ planner_user_id: string | null }[]>`
+        select planner_user_id from afterword.plans where id = ${r.plan_id}`;
+      if (await stopBillingAfterDeath(plan?.planner_user_id ?? null)) {
+        await logEvent(sys, { planId: r.plan_id, action: "billing.stopped", target: r.id });
+      }
+    }
   }
   const letters = await sendOutsideLetters(now, only);
   const ended = await endIncapacity(now, only);

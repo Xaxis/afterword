@@ -29,3 +29,15 @@ repos are read-only references: copy out of them, never write to them.
 
 - `assertedClient` in apps/web/src/server/auth/oauth.ts follows apps/dashboard/src/server/oauth-http.ts:
   ChatGPT's token request names the client in a JWT assertion.
+
+## Admission (~/Projects/admission.sh, commit 0932894)
+
+| Here | From | Blob | How |
+| --- | --- | --- | --- |
+| apps/web/src/server/admission-client.ts | packages/client/src/index.ts | 8e9083c6a1a6 | as is |
+
+## Bookwright (~/Projects/bookwright.diy, commit 2cf12bf)
+
+| Here | From | Blob | How |
+| --- | --- | --- | --- |
+| apps/web/test/fake-admission.ts | service/dev/fake-admission.ts | bf12616112a2 | Afterword's features (caps and a monthly allowance), Free and Keeper, Free shrinkable per test |

@@ -20,6 +20,7 @@ import {
 } from "@afterword/core";
 import sharp from "sharp";
 import { take } from "../auth/limits";
+import { takeNotePages } from "../billing";
 import {
   decryptBytes,
   encryptBytes,
@@ -346,6 +347,16 @@ export async function readNote(noteId: string): Promise<NoteStatus | null> {
   }
   if (!input.text && !input.images.length && !input.pdfs.length) {
     return fail("We couldn't open the photo. Send it as a JPEG, or take it again.");
+  }
+  // Pages read on Afterword's own key count toward Free's 20 a month (billing.ts); on the
+  // planner's own key they cost Afterword nothing and aren't counted. Once per note.
+  if (!own) {
+    const pages = input.images.length + input.pdfs.length;
+    if (!(await takeNotePages(plan.planner_user_id, pages, `note:read:${noteId}`))) {
+      return fail(
+        "This month's note pages on Free are used up. Keeper reads as many as you like (see Settings), or you can add what's in it yourself.",
+      );
+    }
   }
   try {
     const reading = checkReading(await reader.read(input));

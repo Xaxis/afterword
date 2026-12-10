@@ -19,6 +19,14 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
   rem; light/dark/device in `aw_pages`), devices (this one plus the 5 latest, then
   "And N more"), connected assistants with Disconnect, and the optional own AI key (Anthropic or
   OpenAI), checked with one request before it's sealed.
+- your plan (billing, `server/billing.ts`, Admission product `afterword`): with `ADMISSION_KEY`
+  set, Settings shows "Your plan: Free" or "Keeper", Free's limits (circle 3, letters 3, 100 MB,
+  20 note pages a month), "Get Keeper" (Stripe Checkout, test mode) once Admission has a Keeper
+  price, else "Keeper ... isn't on sale yet", and "Manage billing" for someone who pays. The limits
+  are checked where things are added (`invite`, `addItem` for letters, `addEntryFile`, `readNote`
+  on Afterword's own key); a death release ends the planner's subscription
+  (`stopBillingAfterDeath`). Without the key (production until the owner approves prices) the
+  card is hidden and nothing is limited.
 - fresh sign-in: guarded actions (own key, circle changes, notes by email, connecting an assistant)
   need a sign-in from the last 15 minutes, else they send the person to `/signin?again=1`.
 
@@ -28,7 +36,9 @@ A person signs in with a six-number code emailed to them, or a passkey, and mana
 
 ## How to check it
 
-Static: `test/signin.test.ts` drives the code routes: the right code signs in, and a stranger's
+Static: `test/billing.test.ts` drives billing against `test/fake-admission.ts` (each limit, Keeper
+lifting it, the planner's account deciding for a helper, billing stopping after a death, nobody
+stopped when Admission is down, nothing limited without a key). `test/signin.test.ts` drives the code routes: the right code signs in, and a stranger's
 15 guesses sent at once get at most 10 checks (each counted before it's checked), after which even
 the right code waits. The rest of the suite signs people in through `ensureUser`.
 
@@ -51,7 +61,9 @@ curl -s -b $J -o /dev/null -w '%{http_code}\n' localhost:$PORT/settings
 Proves it when: the code call answers `{"sent":true}`; verify answers 200 and sets the session
 cookie; `/settings` then answers 200 with the jar (307 to `/signin` without it); flow-check signs
 a new person up through the real form; notes-check's last step opens Settings' own-key section and
-sees a short key refused inside it ("That doesn't look like a whole key."); comfort-check prints
+sees a short key refused inside it ("That doesn't look like a whole key."); with the test key in
+`.env`, `shots.ts $PORT settings` shows "Your plan: Free" with the four limits, read from the real
+Admission in test mode; comfort-check prints
 `comfort check passed` (Largest makes the root 20px on every page with nothing scrolling sideways
 at 390px, then back to Regular).
 
@@ -67,5 +79,10 @@ at 390px, then back to Regular).
 - Passkeys are not driven by any script yet. To check them, use Playwright with a CDP virtual
   authenticator (`WebAuthn.enable`, `WebAuthn.addVirtualAuthenticator`, ctap2, internal, resident
   keys, user verification) on `/settings` then `/signin`; report them unverified otherwise.
+- Tests never reach the real Admission: `test/setup.ts` drops `ADMISSION_KEY`, and billing tests
+  swap in the fake (`swapAdmission`). After a fake subscription, call `admission().forget(id)` as
+  coming back from Checkout does: the client otherwise answers from its cached Free state.
+- `tools/env.mjs` copies only a named list to production, and `ADMISSION_KEY` isn't on it: the
+  local test key can't reach the live site. A live key goes in only once the owner approves prices.
 - A real own AI key costs nothing to check (one `models` request), but never paste one into a
   test: notes-check only proves the refusal of a malformed key.

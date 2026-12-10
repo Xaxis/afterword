@@ -7,6 +7,8 @@ import { removePasskey } from "@/server/auth/passkeys";
 import { endSession, endSessionsExcept, listSessions } from "@/server/auth/sessions";
 import { setName } from "@/server/auth/users";
 import { requireViewer } from "@/server/auth/viewer";
+import { billingPortal, keeperCheckout } from "@/server/billing";
+import { env } from "@/server/env";
 import { logEvent } from "@/server/events";
 import { AppError } from "@/server/http";
 import { removeOwnKey, setOwnKey } from "@/server/plan/own-key";
@@ -103,4 +105,33 @@ export async function dropOwnKey(): Promise<void> {
   const v = await requireViewer("/settings");
   await removeOwnKey(v.actor, v.user.id);
   redirect("/settings?ownkey=0#own-key");
+}
+
+/** "Get Keeper": off to Stripe Checkout (or the portal, for someone who already pays). */
+export async function getKeeper(): Promise<void> {
+  const v = await requireViewer("/settings");
+  let url: string;
+  try {
+    url = await keeperCheckout(
+      { id: v.user.id, email: v.user.email },
+      `${env().PUBLIC_ORIGIN}/settings?billing=done#plan`,
+    );
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#plan`);
+  }
+  redirect(url);
+}
+
+/** "Manage billing": the card, invoices and cancelling, on Stripe's page. */
+export async function manageBilling(): Promise<void> {
+  const v = await requireViewer("/settings");
+  let url: string;
+  try {
+    url = await billingPortal(v.user.id, `${env().PUBLIC_ORIGIN}/settings#plan`);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/settings?problem=${encodeURIComponent(messageFor(e))}#plan`);
+  }
+  redirect(url);
 }

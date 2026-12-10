@@ -97,7 +97,7 @@ describe("passing a plan on", () => {
   });
 
   it("stops when anyone in the circle says it's a mistake", async () => {
-    const { tom, sarah, ann, planId } = await family();
+    const { tom, sarah, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     await stopReport(await open(sarah, planId), r.id, "Mom is at the lake");
     expect(await waitingReport(await open(tom, planId))).toBeNull();
@@ -137,7 +137,7 @@ describe("passing a plan on", () => {
   });
 
   it("opens only what's marked for incapacity, and closes it when the planner returns", async () => {
-    const { mom, tom, sarah, ann, planId } = await family();
+    const { mom, tom, sarah, planId } = await family();
     const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
     await confirmReport(await open(tom, planId), r.id);
     await runRelease(later(8), [planId]);
@@ -169,7 +169,7 @@ describe("passing a plan on", () => {
   });
 
   it("keeps the first email's link working after reminders, and tells the planner of a confirmation", async () => {
-    const { mom, tom, sarah, ann, planId } = await family();
+    const { mom, tom, ann, planId } = await family();
     const r = await makeReport(await open(tom, planId), { kind: "death" });
     const first = linkIn((await mailTo(mom.email)).at(-1)!.text);
     // Count this planner's mail on each run.

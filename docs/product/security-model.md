@@ -265,6 +265,15 @@ Overlook (`apps/web/src/server/overlook.ts`) gets failures (where, and the error
 heartbeat from each cron, never whose request it was or anything from a plan. Visits are counted by
 Overlook's cookieless script on public pages only (`apps/web/src/components/VisitCount.tsx`).
 
+## Paying
+
+Admission (admission.sh, the owner's billing service, `apps/web/src/server/billing.ts`) knows a
+person only by their user id, and Stripe Checkout gets their email to prefill. Neither sees
+anything in a plan: limits are checked with counts Afterword sends (people in the circle, letters,
+megabytes, pages read). A limit only stops adding past it; nothing is hidden or deleted when a
+payment stops, and release never asks about payment. The key is a server setting; tests never
+reach Admission (`test/setup.ts`).
+
 ## Known limits and open risks
 
 - **A stranger can use up an address's guesses.** After 10 in a day, any browser that hasn't

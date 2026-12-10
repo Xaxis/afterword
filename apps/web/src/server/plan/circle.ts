@@ -15,6 +15,7 @@
 
 import { take } from "../auth/limits";
 import { parseEmail } from "../auth/people";
+import { requireWithin } from "../billing";
 import { newId, randomToken, seal, sha256 } from "../crypto";
 import { pg } from "../db";
 import { env } from "../env";
@@ -160,6 +161,15 @@ export async function invite(
   const [had] = await pg()<{ id: string }[]>`
     select id from afterword.members where plan_id = ${p.plan.id} and email = ${email} and removed_at is null`;
   if (had) throw new AppError(409, "already", `${name} is already in the circle, or invited.`);
+  // Free keeps a circle of 3 (billing.ts): everyone in it or invited, not the planner.
+  const [counted] = await pg()<{ n: number }[]>`
+    select count(*)::int as n from afterword.members
+    where plan_id = ${p.plan.id} and role <> 'planner' and removed_at is null`;
+  await requireWithin(p.plan.planner_user_id, "circle", (counted?.n ?? 0) + 1, (limit) =>
+    p.isPlanner
+      ? `Your plan is on Free, which has room for ${limit} people in your circle. Keeper has room for everyone: see Settings.`
+      : `${firstName(p.name)}'s plan is on Free, which has room for ${limit} people in the circle. ${firstName(p.name)} can change that in Settings.`,
+  );
   const id = newId("m");
   const token = randomToken(32);
   const byPlanner = p.isPlanner;

@@ -42,6 +42,15 @@ const schema = z.object({
   OVERLOOK_BEAT_RELEASE: z.url().optional(),
   OVERLOOK_BEAT_MAINTAIN: z.url().optional(),
   STATS_TOKEN: z.string().min(16).optional(),
+  /**
+   * Admission (admission.sh), the owner's billing service: adm_test_ locally, adm_live_ in
+   * production once the owner approves the prices. Without it nothing is limited (billing.ts).
+   */
+  ADMISSION_KEY: z
+    .string()
+    .regex(/^adm_(test|live)_/)
+    .optional(),
+  ADMISSION_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

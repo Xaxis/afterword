@@ -16,7 +16,9 @@ process.env.AFTERWORD_READER = "standin";
 process.env.RESEND_INBOUND_KEY = "re_inbound_test";
 process.env.RESEND_WEBHOOK_SECRET = `whsec_${Buffer.alloc(24, 3).toString("base64")}`;
 delete process.env.ANTHROPIC_API_KEY;
-delete process.env.ANTHROPIC_API_KEY;
+// Tests never reach the real Admission: billing.test.ts uses a fake (test/fake-admission.ts).
+delete process.env.ADMISSION_KEY;
+delete process.env.ADMISSION_URL;
 for (const k of [
   "OVERLOOK_INGEST_URL",
   "OVERLOOK_KEY",

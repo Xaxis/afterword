@@ -1,4 +1,4 @@
-import { ALargeSmall, Bot, Fingerprint, LogOut, UserRound } from "lucide-react";
+import { ALargeSmall, Archive, Bot, Fingerprint, LogOut, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -12,11 +12,15 @@ import { listPasskeys } from "@/server/auth/passkeys";
 import { browserName } from "@/server/auth/people";
 import { listSessions } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
+import { keeperPrice, money, planSummary } from "@/server/billing";
 import { ownKeyShown } from "@/server/plan/own-key";
+import { dateWords } from "@/server/plan/words";
 import {
   disconnect,
   dropOwnKey,
   dropPasskey,
+  getKeeper,
+  manageBilling,
   saveName,
   saveOwnKey,
   savePages,
@@ -34,12 +38,15 @@ export default async function Settings({
 }) {
   const sp = await searchParams;
   const v = await requireViewer("/settings");
-  const [passkeys, sessions, connections, ownKey] = await Promise.all([
+  const [passkeys, sessions, connections, ownKey, plan, price] = await Promise.all([
     listPasskeys(v.user.id),
     listSessions(v.user.id),
     listConnections(v.user.id),
     ownKeyShown(v.user.id),
+    planSummary(v.user.id),
+    keeperPrice(),
   ]);
+  const limit = (k: string) => plan?.limits[k]?.limit;
   // This device first, then the five seen most recently; the rest are summed up.
   const shownSessions = [
     ...sessions.filter((s) => s.id === v.session.id),
@@ -85,6 +92,79 @@ export default async function Settings({
           ) : null}
         </form>
       </section>
+
+      {plan ? (
+        <section id="plan" aria-labelledby="h-plan" className="card card-pad mb-6 scroll-mt-8">
+          <h2 id="h-plan" className="text-h2 mb-4 flex items-center gap-3">
+            <span className="icon-chip" aria-hidden="true">
+              <Archive className="size-6" strokeWidth={1.75} />
+            </span>
+            Your plan: {plan.name}
+          </h2>
+          {sp.billing === "done" ? (
+            <p role="status" className="inset inset-ok mb-4">
+              {plan.keeper
+                ? "Thank you. Your plan is on Keeper now."
+                : "Nothing was charged. If you paid just now, it can take a minute to show here."}
+            </p>
+          ) : null}
+          {plan.keeper ? (
+            <>
+              <p className="mb-4">
+                {plan.pastDue
+                  ? "Your last payment didn't go through. Update your card to keep Keeper: nothing in your plan is lost either way."
+                  : plan.ends
+                    ? `Keeper ends on ${dateWords(plan.ends)}. After that your plan stays as it is, and only adding past Free's limits stops.`
+                    : plan.renews
+                      ? `Keeper renews on ${dateWords(plan.renews)}.`
+                      : "Your plan has no limits."}
+              </p>
+              {plan.paying ? (
+                <form action={manageBilling}>
+                  <Submit kind="secondary" busy="Opening…">
+                    Manage billing
+                  </Submit>
+                </form>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="mb-3">
+                The essentials, passing your plan on, Claude and ChatGPT, and downloading everything
+                are free for good. Free also keeps:
+              </p>
+              <ul className="mb-4 list-disc space-y-1 pl-6">
+                <li>a circle of {limit("circle") ?? 3} people</li>
+                <li>{limit("letters") ?? 3} letters</li>
+                <li>{limit("storage_mb") ?? 100} MB of papers and photos</li>
+                <li>
+                  {limit("note_pages") ?? 20} note pages read a month
+                  {plan.limits.note_pages?.used
+                    ? ` (${plan.limits.note_pages.used} this month)`
+                    : ""}
+                </li>
+              </ul>
+              {price ? (
+                <>
+                  <p className="mb-4">
+                    <strong>Keeper</strong> lifts all of these, with 10 GB of papers and photos, for{" "}
+                    {money(price)} a year.
+                  </p>
+                  <form action={getKeeper}>
+                    <Submit busy="Opening…">Get Keeper</Submit>
+                  </form>
+                </>
+              ) : (
+                <p className="note">Keeper, with none of these limits, isn't on sale yet.</p>
+              )}
+            </>
+          )}
+          <p className="note mt-4">
+            When a plan is passed on after a death, billing stops that day, and the family reads it
+            free. Nothing is ever deleted because a payment stops.
+          </p>
+        </section>
+      ) : null}
 
       <section id="pages" aria-labelledby="h-pages" className="card card-pad mb-6 scroll-mt-8">
         <h2 id="h-pages" className="text-h2 mb-4 flex items-center gap-3">

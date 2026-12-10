@@ -483,3 +483,27 @@ shared as the entry is. An assistant reads it through `get_entry` but can never 
 Driven by `pathway-check.ts`; `apps/web/test/steps.test.ts` and `packages/core/test/pathway.test.ts`
 cover the rules.
 
+
+## 17. Your plan: Free or Keeper (Settings)
+
+With billing set up (`ADMISSION_KEY`; test mode locally, nothing in production until the owner
+approves prices), Settings has **"Your plan: Free"**: "The essentials, passing your plan on, Claude
+and ChatGPT, and downloading everything are free for good. Free also keeps:" a circle of 3 people, 3
+letters, 100 MB of papers and photos, 20 note pages read a month (with how many this month). Then
+"Keeper lifts all of these, with 10 GB of papers and photos, for $59 a year." and **"Get Keeper"**
+(Stripe Checkout), or, until Admission has a price, "Keeper, with none of these limits, isn't on
+sale yet." Always: "When a plan is passed on after a death, billing stops that day, and the family
+reads it free. Nothing is ever deleted because a payment stops."
+
+On Keeper: "Keeper renews on ...", or "Keeper ends on ..." once cancelled, or "Your last payment
+didn't go through. Update your card to keep Keeper", with **"Manage billing"** (Stripe's page).
+
+The limits show where she meets them, in her words: inviting a fourth person, "Your plan is on
+Free, which has room for 3 people in your circle. Keeper has room for everyone: see Settings."
+(a helper reads "Margaret's plan is on Free..."); a fourth letter; papers past 100 MB; a note read
+past the month's pages ("This month's note pages on Free are used up..."; on her own AI key pages
+aren't counted). The planner's account decides for everyone in her plan. If Admission can't be
+reached, nobody is stopped.
+
+Driven by `test/billing.test.ts` against a fake Admission; the Settings card by `shots.ts settings`
+against Admission's test mode.

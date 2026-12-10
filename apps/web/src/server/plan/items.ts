@@ -22,6 +22,7 @@ import {
   type Sharing as SharingT,
   type Values,
 } from "@afterword/core";
+import { requireWithin } from "../billing";
 import { newId, seal, unseal } from "../crypto";
 import { pg } from "../db";
 import { logEvent } from "../events";
@@ -201,6 +202,17 @@ export async function addItem(
         warnings,
       };
     }
+  }
+  if (kind.key === "letter") {
+    // Free keeps 3 letters (billing.ts); Keeper as many as you like.
+    const [counted] = await pg()<{ n: number }[]>`
+      select count(*)::int as n from afterword.items
+      where plan_id = ${p.plan.id} and kind = 'letter' and deleted_at is null`;
+    await requireWithin(p.plan.planner_user_id, "letters", (counted?.n ?? 0) + 1, (limit) =>
+      p.isPlanner
+        ? `Your plan is on Free, which keeps ${limit} letters. Keeper keeps as many as you like: see Settings.`
+        : `This plan is on Free, which keeps ${limit} letters.`,
+    );
   }
   let sharing: SharingT = kind.sharing;
   if (input.sharing !== undefined && canShare(p.viewer, p.state)) {

@@ -45,6 +45,12 @@ Nothing below can be done from here. Everything else is.
    the trust" step. Generating the filled-in deed would need a licensed lawyer behind it, for
    example a partner who reviews and signs off each deed. Owner's call.
 
+0b. **Prices.** Keeper is set up in Admission's test mode with no price yet: Admission asks the
+   owner to confirm any price, test mode included. The research says $59 a year; say yes or another
+   number, and it goes on in test mode to try with a test card, then live when you say so. Two
+   things need more than a yes: "Keeper once" ($179, no renewals) needs Admission to sell a one-time
+   price, which it doesn't today, and the Family plan needs its coordinator view built first.
+
 1. **Notes by email needs a Resend team of Afterword's own.** Any full-access key on a team can
    read every email that team receives, and the shared team's key sits in four other projects. In
    Resend: make a team called Afterword, make a full-access API key in it, and put it in `.env`
@@ -85,7 +91,13 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    the essentials, the circle, the connectors and release are free forever; Keeper $59 a year or
    $179 once; Family $99 a year; no monthly plan. After a death, billing stops, nothing is deleted,
    and a released plan stays readable free for at least 10 years (`06-business.md`, section 2).
-   Prices go live only after the owner sees them in test mode.
+   Prices go live only after the owner sees them in test mode. Built, in test mode: Admission
+   product `afterword` with Free (a circle of 3, 3 letters, 100 MB of papers, 20 note pages read a
+   month) and Keeper (no limits, 10 GB); the limits checked where things are added; "Your plan" in
+   Settings with "Get Keeper" and "Manage billing"; billing ended by a death release. Production
+   has no key, so nothing is limited there. Waiting on the owner (see "Waiting on the owner"):
+   Keeper's price, "Keeper once" (Admission sells only monthly and yearly), and the Family plan
+   (its coordinator view isn't built).
 5. **Closer to the research on passing a plan on** (`docs/research/03-trust-release-security.md`,
    sections 1 and 2). Built: only trusted contacts of 30 days confirm; a report of a death nobody
    else can confirm needs an obituary link or the funeral home's name (not a death certificate,
