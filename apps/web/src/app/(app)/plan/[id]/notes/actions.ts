@@ -105,10 +105,12 @@ export async function noteAnswer(form: FormData): Promise<void> {
     const { p } = await pagePlan(planId, back);
     if (what === "keep") {
       const values: Record<string, string> = {};
+      const checked = new Set<string>();
       for (const [k, v] of form.entries()) {
         if (k.startsWith("v.") && typeof v === "string") values[k.slice(2)] = v;
+        if (k.startsWith("checked.") && v === "yes") checked.add(k.slice(8));
       }
-      await keepSuggestion(p, noteId, str(form, "suggestion"), values);
+      await keepSuggestion(p, noteId, str(form, "suggestion"), values, checked);
       to = `${back}#${str(form, "suggestion")}`;
     } else if (what === "aside") {
       await setAsideSuggestion(p, noteId, str(form, "suggestion"));
@@ -122,7 +124,8 @@ export async function noteAnswer(form: FormData): Promise<void> {
     }
   } catch (e) {
     if (isNextSignal(e)) throw e;
-    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+    const at = what === "keep" ? `#${str(form, "suggestion")}` : "";
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}${at}`);
   }
   revalidatePath(`/plan/${planId}`, "layout");
   redirect(to);

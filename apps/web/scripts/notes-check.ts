@@ -78,7 +78,9 @@ try {
     await page.getByLabel("A photo of your notes, or a document").setInputFiles(photo);
     await page
       .getByLabel("Or type or paste your notes")
-      .fill(`Bank: Second National ${label}\nDoctor: Dr. Amy Ruiz\nPassword: Rex2010\nbuy stamps`);
+      .fill(
+        `Bank: Second National ${label} 4417\nDoctor: Dr. Amy Ruiz\nPassword: Rex2010\nbuy stamps`,
+      );
     await page.getByRole("button", { name: "Read my note" }).click();
     await page.waitForURL(/\/notes\/n_/, { timeout: 30_000 });
     await expectText(page, "2 things to check", 40_000);
@@ -103,7 +105,15 @@ try {
 
     const bank = page.locator("li#s1");
     await bank.getByLabel("Checking").check();
+    // The account's number was read from the note: it isn't saved until it's ticked as checked.
     await bank.getByRole("button", { name: "Save to the plan" }).click();
+    await expectText(page, "against your note, and tick the box beside it");
+    await page.locator("li#s1").getByLabel("Checking").check();
+    await page
+      .locator("li#s1")
+      .getByLabel(/I checked this number against my note/)
+      .check();
+    await page.locator("li#s1").getByRole("button", { name: "Save to the plan" }).click();
     await expectText(page, "saved ✓");
     await page.locator("li#s2").getByRole("button", { name: "Not this" }).click();
     await expectText(page, "All checked");
@@ -111,7 +121,9 @@ try {
     await page.getByRole("link", { name: "Open it" }).click();
     await expectText(page, `Second National ${label}`);
     await expectText(page, "Checking");
-    step(`${label}: one kept (changed first), one set aside, the entry is in the plan`);
+    step(
+      `${label}: one kept (changed first, its number ticked as checked), one set aside, the entry is in the plan`,
+    );
 
     await page.goto(planUrl);
     if (await page.getByText(/waiting for you to check/).count()) {

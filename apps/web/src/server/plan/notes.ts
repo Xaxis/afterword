@@ -14,6 +14,7 @@ import {
   checkReading,
   kindOf,
   leaveOutSecrets,
+  numbersToCheck,
   type Reading,
   type Suggestion,
 } from "@afterword/core";
@@ -501,17 +502,32 @@ async function decide(
   return s;
 }
 
-/** Saves a suggestion, as the person changed it, into the plan. */
+/**
+ * Saves a suggestion, as the person changed it, into the plan. Every number the reader found, and
+ * the person kept, must be ticked as checked against the note (`checked`, by field key).
+ */
 export async function keepSuggestion(
   p: OpenPlan,
   noteId: string,
   suggestionId: string,
   values: Record<string, string>,
+  checked: ReadonlySet<string> = new Set(),
 ): Promise<{ itemId: string }> {
   let itemId = "";
   await decide(p, noteId, suggestionId, async (s) => {
-    if (!kindOf(s.kind))
-      throw new AppError(400, "bad_kind", "That kind of entry no longer exists.");
+    const kind = kindOf(s.kind);
+    if (!kind) throw new AppError(400, "bad_kind", "That kind of entry no longer exists.");
+    const unchecked = numbersToCheck(s.values).filter(
+      (k) => /\d{2,}/.test(values[k] ?? "") && !checked.has(k),
+    );
+    if (unchecked.length) {
+      const labels = unchecked.map((k) => kind.fields.find((f) => f.key === k)?.label ?? k);
+      throw new AppError(
+        400,
+        "check_numbers",
+        `Check ${labels.join(" and ")} against your note, and tick the box beside ${unchecked.length === 1 ? "it" : "each"}.`,
+      );
+    }
     const row = await openNoteRow(p, noteId);
     const saved = await addItem(p, {
       kind: s.kind,

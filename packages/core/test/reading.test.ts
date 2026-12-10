@@ -3,7 +3,14 @@
  * typed input, and anything that looks like a secret never reaches the person or the plan.
  */
 import { describe, expect, it } from "vitest";
-import { checkReading, KINDS, LEFT_OUT, leaveOutSecrets, readingGuide } from "../src";
+import {
+  checkReading,
+  KINDS,
+  LEFT_OUT,
+  leaveOutSecrets,
+  numbersToCheck,
+  readingGuide,
+} from "../src";
 
 describe("checking what the reader returns", () => {
   it("keeps known kinds and fields, cleaned, and drops the rest", () => {
@@ -99,5 +106,14 @@ describe("checking what the reader returns", () => {
       text: "Nothing secret here.",
       left: 0,
     });
+  });
+});
+
+describe("numbersToCheck", () => {
+  it("finds each value with a number in it, to be checked on its own", () => {
+    expect(
+      numbersToCheck({ bank: "First Federal", last4: "4417", phone: "907-555-0142", note: "a 1" }),
+    ).toEqual(["last4", "phone"]);
+    expect(numbersToCheck({})).toEqual([]);
   });
 });

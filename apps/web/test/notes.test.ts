@@ -61,6 +61,36 @@ describe("notes", () => {
     expect((await getNote(await open(mom, p.plan.id), id, names)).status).toBe("done");
   });
 
+  it("keeps a number only once the person ticks it as checked against the note", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    const id = await typed(p.plan.id, mom, "Bank: First Federal 4417\nDoctor: Dr. Lee");
+    await readNote(id);
+    const note = await getNote(await open(mom, p.plan.id), id, names);
+    const [bank, doctor] = note.reading!.suggestions;
+    expect(bank!.values.bank).toContain("4417");
+    await expect(
+      keepSuggestion(await open(mom, p.plan.id), id, bank!.id, { bank: "First Federal 4417" }),
+    ).rejects.toMatchObject({ code: "check_numbers" });
+    expect(await listItems(await open(mom, p.plan.id))).toHaveLength(0);
+    await keepSuggestion(
+      await open(mom, p.plan.id),
+      id,
+      bank!.id,
+      { bank: "First Federal 4417" },
+      new Set(["bank"]),
+    );
+    // A number the person typed themselves, not read from the note, needs no tick.
+    await keepSuggestion(await open(mom, p.plan.id), id, doctor!.id, {
+      name: "Dr. Lee",
+      phone: "907-555-0142",
+    });
+    expect((await listItems(await open(mom, p.plan.id))).map((i) => i.kind.key).sort()).toEqual([
+      "bank_account",
+      "doctor",
+    ]);
+  });
+
   it("never keeps a password from a note", async () => {
     const mom = await person("Margaret");
     const p = await planFor(mom);

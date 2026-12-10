@@ -1,4 +1,4 @@
-import { kindOf, type Suggestion } from "@afterword/core";
+import { CHECK_AT_ONCE, kindOf, numbersToCheck, type Suggestion } from "@afterword/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
@@ -81,6 +81,8 @@ function SuggestionCard({ planId, noteId, s }: { planId: string; noteId: string;
       </li>
     );
   }
+  // Each number the reader found is checked on its own: a misread digit is easy to miss.
+  const numbers = numbersToCheck(s.values);
   // The fields the note filled, then the rest of the kind's main fields, so a person can add more.
   const fields = [
     ...kind.fields.filter((f) => s.values[f.key]),
@@ -99,12 +101,18 @@ function SuggestionCard({ planId, noteId, s }: { planId: string; noteId: string;
         <input type="hidden" name="note" value={noteId} />
         <input type="hidden" name="suggestion" value={s.id} />
         {fields.map((f) => (
-          <FieldInput
-            key={f.key}
-            field={{ ...f, key: `v.${f.key}` }}
-            value={s.values[f.key]}
-            prefix={s.id}
-          />
+          <div key={f.key}>
+            <FieldInput field={{ ...f, key: `v.${f.key}` }} value={s.values[f.key]} prefix={s.id} />
+            {numbers.includes(f.key) ? (
+              <label className="choice -mt-3 mb-6">
+                <input type="checkbox" name={`checked.${f.key}`} value="yes" />
+                <span>
+                  I checked this number against my note
+                  <span className="sr-only">: {f.label}</span>
+                </span>
+              </label>
+            ) : null}
+          </div>
         ))}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <Submit name="what" value="keep" busy="Saving…">
@@ -132,6 +140,9 @@ export default async function NotePage({
   const note = await orNotFound(getNote(p, noteId, await memberNames(p)));
   const reading = note.reading;
   const waiting = reading?.suggestions.filter((s) => s.state === "waiting") ?? [];
+  // A few at a time: a long list invites approving everything (research 02, section 5.3).
+  const now = new Set(waiting.slice(0, CHECK_AT_ONCE).map((s) => s.id));
+  const later = waiting.length - now.size;
   const busy = note.status === "reading" || note.status === "open";
 
   return (
@@ -199,10 +210,18 @@ export default async function NotePage({
                     Nothing is added to the plan until you do.
                   </p>
                   <ol className="mb-12 list-none p-0">
-                    {reading.suggestions.map((s) => (
-                      <SuggestionCard key={s.id} planId={id} noteId={note.id} s={s} />
-                    ))}
+                    {reading.suggestions
+                      .filter((s) => s.state !== "waiting" || now.has(s.id))
+                      .map((s) => (
+                        <SuggestionCard key={s.id} planId={id} noteId={note.id} s={s} />
+                      ))}
                   </ol>
+                  {later ? (
+                    <p className="inset -mt-8 mb-12">
+                      And {later} more after these. They'll show here as you save or set these
+                      aside.
+                    </p>
+                  ) : null}
                 </>
               ) : (
                 <p className="mb-12">

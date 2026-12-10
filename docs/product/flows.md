@@ -244,8 +244,13 @@ once, each saying what it is doing ("Removing…", "Sending it again…"). Anyon
 3. `/plan/[id]/notes/[note]`: "Reading your note…", "This page will update by itself."
 4. Then "2 things to check", a one-sentence summary, and each suggestion: its kind, "From your note:
    "..."", and its fields as a form she can change, beside the photo (above it on a phone). Primary per
-   suggestion: **"Save to the plan"**; or "Not this". When none are left: "All checked". If nothing
-   fitted: "We didn't find anything for the plan in this note."
+   suggestion: **"Save to the plan"**; or "Not this". Three at a time ("And 4 more after these.
+   They'll show here as you save or set these aside."), since a long list invites approving
+   everything. Under each field the reader filled with a number (an account's digits, a phone, a
+   date) sits a tick, "I checked this number against my note", and saving without it says "Check
+   Bank or credit union against your note, and tick the box beside it." A number she typed herself
+   needs no tick. When none are left: "All checked". If nothing fitted: "We didn't find anything for
+   the plan in this note."
 
 A saved suggestion is an ordinary checked entry: she confirmed it. Notes and photos are deleted 30
 days after they arrive ("Delete this note now" does it sooner); what was saved stays. Planner and

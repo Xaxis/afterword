@@ -94,10 +94,10 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    text-message provider (the owner's account and money).
 6. **Closer to the research on the plan itself** (`01-domain.md`, `02-users-and-emotional-design.md`).
    Built: "I'm not sure" on every essential, kept as something to find out; "It's still right" and
-   "Worth a look again" for entries untouched in a year; "Stop for today" on every question; pets
-   and long-term care among the essentials. Still to do: review the rest of the essentials (debts,
-   pensions, where the POLST form is, conditions and allergies); a note's suggestions checked a few
-   at a time, numbers confirmed one by one.
+   "Worth a look again" for entries untouched in a year; "Stop for today" on every question; pets,
+   long-term care, dependents, conditions and allergies, pensions and debts among the essentials
+   (the POLST, insurance cards and the car stay optional); a note's suggestions checked three at a
+   time, each number ticked as checked against the note.
 7. **Smaller things:** a script that
    checks passkeys with a virtual authenticator; MCP on SDK v2 (protocol 2026-07-28); a
    published ChatGPT app (consumer plans can't add custom connectors) and a Claude directory

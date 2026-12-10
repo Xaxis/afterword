@@ -34,6 +34,21 @@ export interface Reading {
   secrets: number;
 }
 
+/**
+ * The fields of a suggestion whose values hold a number (a phone, an account's last digits, a
+ * date, a policy number). A misread digit is the error a person most easily misses, so each of
+ * these is confirmed on its own before saving (docs/research/02-users-and-emotional-design.md,
+ * rule 35: "Every number read from an image or audio is ... confirmed on its own").
+ */
+export function numbersToCheck(values: Values): string[] {
+  return Object.entries(values)
+    .filter(([, v]) => /\d{2,}/.test(v))
+    .map(([k]) => k);
+}
+
+/** How many suggestions a person checks at once: long lists invite approving everything (02, 5.3). */
+export const CHECK_AT_ONCE = 3;
+
 /** The most suggestions one note gives: a page of notes, not a book. */
 export const MOST_SUGGESTIONS = 40;
 

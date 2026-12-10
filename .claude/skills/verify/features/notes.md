@@ -45,7 +45,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:$PORT/api/inbound/res
 
 Proves it when: notes-check prints `notes check passed` (at 390 and 1280 wide: a photo plus a
 typed note with a password read into 2 suggestions, the password nowhere on the page, the photo
-served as an image, one suggestion changed and saved and found in the plan, one set aside, the
+served as an image, one suggestion refused until its number ("4417") is ticked as checked, then
+changed and saved and found in the plan, one set aside, the
 contents page no longer saying a note waits, the email settings page shown, and no console
 errors); the unsigned webhook reaches the route and answers 404 locally (inbound isn't configured
 there), and in production 401 without a valid Svix signature. A 401 with `"signed_out"` in the
