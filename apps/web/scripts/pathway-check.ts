@@ -4,7 +4,8 @@
  * "You marked this done on ...", takes it back with "Not done after all", and sees the notice that
  * this isn't legal advice with its links to free legal help. Then it answers "Which state do you
  * live in?" with Texas and sees Texas's own witness rule with its source, and changes it to
- * Alabama, whose rule isn't confirmed, and sees that said plainly. Erases its own plan at the end.
+ * Alabama, whose rule isn't confirmed, and sees that said plainly. On the home it sees Alabama's
+ * deed tax with its form, and the steps after recording. Erases its own plan at the end.
  * Screenshots into .local/shots/pathway-*.png.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/pathway-check.ts [port]
  */
@@ -31,6 +32,12 @@ const will = (
   await addItem(await openPlan(actor, mom.id, planId), {
     kind: "will",
     values: { where: "The fireproof box" },
+  })
+).item;
+const home = (
+  await addItem(await openPlan(actor, mom.id, planId), {
+    kind: "property",
+    values: { address: "12 Linden Street" },
   })
 ).item;
 
@@ -73,7 +80,7 @@ try {
   await page.getByLabel("Which state do you live in?").selectOption("TX");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText("Each witness must be at least 14.").waitFor();
-  await page.getByText("In Texas:").first().waitFor();
+  await page.getByText("The rule in Texas").first().waitFor();
   await page.getByRole("link", { name: /Texas law, Estates Code 251\.051/ }).waitFor();
   await page.getByText("Showing the rules for Texas.").waitFor();
   await page.locator("#step-witnesses").screenshot({ path: `${out}/pathway-state.png` });
@@ -89,6 +96,28 @@ try {
     caret: "initial",
   });
   console.log("ok: a rule not confirmed from the law itself says so, never a guess");
+
+  // The home: what goes with a deed into your own trust in Alabama, with the state's own form.
+  await page.goto(`${base}/plan/${planId}/e/${home.id}`);
+  await page.getByText("Alabama charges its deed tax on the home's value").first().waitFor();
+  await page
+    .getByRole("link", { name: /Alabama Form RT-1/ })
+    .first()
+    .waitFor();
+  await page.getByText("After recording, tell the people who need to know").first().waitFor();
+  await page.getByText("doesn't cover a reverse mortgage").waitFor();
+  await page
+    .getByText("A deed in Alabama")
+    .count()
+    .then((n) => {
+      if (n) throw new Error("Alabama's deed signing rule isn't confirmed, but was shown");
+    });
+  await page
+    .locator("#step-witnesses")
+    .getByText("We haven't confirmed Alabama's rule for this yet.")
+    .waitFor();
+  await page.locator("#step-record").screenshot({ path: `${out}/pathway-home.png` });
+  console.log("ok: the home shows Alabama's deed tax and its form, and what to do after recording");
   if (problems.length) throw new Error(problems.join("\n"));
   console.log("pathway check passed");
 } finally {

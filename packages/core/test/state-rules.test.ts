@@ -51,6 +51,30 @@ describe("ruleFor", () => {
     expect(ruleFor("LA", "todDeed", TODAY)).toEqual({ known: false });
   });
 
+  it("says what goes with a deed into your own trust, with the state's own forms", () => {
+    const ca = ruleFor("CA", "trustDeed", TODAY);
+    if (!ca.known) throw new Error("California is confirmed");
+    expect(ca.says).toMatch(/owes no transfer tax/);
+    expect(ca.links?.[0]?.label).toMatch(/Preliminary Change of Ownership Report/);
+    const al = ruleFor("AL", "trustDeed", TODAY);
+    expect(al.known && al.says).toMatch(/on the home's value/);
+    // Texas has no state transfer tax, but only a budget table says so: that part isn't claimed.
+    const tx = ruleFor("TX", "trustDeed", TODAY);
+    expect(tx.known && tx.says).not.toMatch(/transfer tax/);
+    expect(ruleFor("AK", "trustDeed", TODAY)).toEqual({ known: false });
+  });
+
+  it("says who signs a deed: witnesses where the state asks, and a spouse where the home needs one", () => {
+    const fl = ruleFor("FL", "deedSigning", TODAY);
+    expect(fl.known && fl.says).toMatch(/two witnesses/);
+    expect(fl.known && fl.says).toMatch(/spouse signs/);
+    const or = ruleFor("OR", "deedSigning", TODAY);
+    expect(or.known && or.says).toBe(
+      "A deed in Oregon is signed in front of a notary. No witnesses are needed.",
+    );
+    expect(ruleFor("AL", "deedSigning", TODAY)).toEqual({ known: false });
+  });
+
   it("switches to a rule on the day it takes effect", () => {
     const before = ruleFor("OK", "healthAgent", "2027-06-30");
     const after = ruleFor("OK", "healthAgent", "2027-07-01");
@@ -67,12 +91,13 @@ describe("ruleFor", () => {
         known += 1;
         expect(r.says).not.toContain(DASH);
         expect(r.says).not.toMatch(/undefined|\{|\}/);
-        expect(r.says.endsWith(".")).toBe(true);
+        expect(r.says).toMatch(/\."?$/);
         expect(r.source.url).toMatch(/^https?:\/\//);
+        for (const l of r.links ?? []) expect(l.url).toMatch(/^https?:\/\//);
       }
     }
     // Most cells are known; the unknown ones stay unknown rather than guessed.
-    expect(known).toBeGreaterThan(230);
+    expect(known).toBeGreaterThan(315);
     expect(known).toBeLessThan(51 * RULE_TOPICS.length);
   });
 });
@@ -80,7 +105,7 @@ describe("ruleFor", () => {
 describe("pathway steps that show a state rule", () => {
   it("point at real topics and say they differ by state", () => {
     const linked = Object.values(PATHWAYS).flatMap((p) => p.steps.filter((s) => s.stateRule));
-    expect(linked.map((s) => s.stateRule).sort()).toEqual([...RULE_TOPICS].sort());
+    expect(new Set(linked.map((s) => s.stateRule))).toEqual(new Set(RULE_TOPICS));
     for (const s of linked) expect(s.byState).toBe(true);
   });
 });

@@ -154,7 +154,9 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         kind: "record",
         label: "Move your home into the trust with a new deed, recorded with the county",
         detail:
-          "A deed into a trust names the trustee and the trust's date, uses the legal description from your current deed, is signed in front of a notary, and is recorded. Many lawyers do this with the trust. The home's entry has the steps.",
+          "The trust is signed first. The deed then names the trustee and the trust's date, uses the legal description from your current deed, is signed in front of a notary, and is recorded. Many lawyers do this with the trust. The home's entry has the steps.",
+        byState: true,
+        stateRule: "trustDeed",
         optional: true,
       },
       {
@@ -339,6 +341,7 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         kind: "witnesses",
         label: "Witnesses too, where your state asks for them",
         byState: true,
+        stateRule: "deedSigning",
         optional: true,
       },
       {
@@ -348,6 +351,15 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
         detail:
           "A transfer-on-death deed does nothing unless it is recorded before death. Some states set a deadline. The county may also ask for a transfer-tax form.",
         byState: true,
+        stateRule: "trustDeed",
+      },
+      {
+        key: "after_record",
+        kind: "copies",
+        label: "After recording, tell the people who need to know",
+        detail:
+          "Write to your mortgage company. Ask your title insurance company whether your policy still covers you, and your home insurer to add the trust to your policy. Ask the county assessor whether your homestead or senior exemption needs a new application.",
+        optional: true,
       },
       {
         key: "store_original",
@@ -363,6 +375,8 @@ export const PATHWAYS: Readonly<Record<string, Pathway>> = {
     ],
     notes: [
       "If there's a mortgage, federal law (the Garn-St Germain Act) generally lets you move your home into your own living trust without the bank calling the loan, while you live there.",
+      "That protection doesn't cover a reverse mortgage. If you have one, call the company before you sign any deed.",
+      "A living trust doesn't protect your home from nursing home costs. If that's the goal, talk to an elder law attorney first.",
     ],
   },
   bank_account: {

@@ -71,9 +71,10 @@ Each step ends proven (`.claude/skills/verify/`) and shipped before the next sta
    count" on every entry that needs signing, filing or a company's form, its steps tracked, and
    the next step of each on the front page; the plan's state, and that state's own rule on the
    steps that differ (wills, health care agents, financial powers of attorney, funeral agents,
-   transfer-on-death deeds), each with its source and date. Next: the deed research in `09` and
-   `10` (signing and recording a deed, transfer-tax forms), then the deed itself, which needs the
-   owner's decision (below). Each entry should end
+   transfer-on-death deeds), each with its source and date; and for the home, who signs a deed in
+   each state and what goes with a deed into your own trust (tax and the state's forms). Next: the
+   deed itself, which needs the owner's decision (above); `10-deeds-into-trust.md` section 6 says
+   what a deed feature would take. Each entry should end
    in the step that makes it count: the state's advance directive or POLST form, beneficiary and
    payable-on-death designations, a transfer-on-death deed, the providers' own legacy-contact
    tools, a guardian named in the will, the will signed with the right witnesses. Afterword points

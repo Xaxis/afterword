@@ -9,7 +9,10 @@
  *
  * Pure: no clock. A rule with a start date is chosen by ruleFor(), which takes the date.
  */
+
+import { DEED_SIGNING } from "./deed-signing";
 import { type StateCode, stateName } from "./states";
+import { TRUST_DEED } from "./trust-deed";
 
 /** When every cell in this table was read from its source. */
 export const RULES_READ_ON = "2026-12-09";
@@ -20,6 +23,8 @@ export const RULE_TOPICS = [
   "financialPoa",
   "funeralAgent",
   "todDeed",
+  "trustDeed",
+  "deedSigning",
 ] as const;
 export type RuleTopic = (typeof RULE_TOPICS)[number];
 
@@ -38,11 +43,12 @@ interface KnownCell {
   source: Source;
   /** A rule that takes over on a date: Oklahoma's one-witness rule from 2027-07-01. */
   later?: { from: string; says: Says };
-  link?: { label: string; url: string };
+  /** The state's own forms for it. */
+  links?: readonly { label: string; url: string }[];
 }
 
 /** null: not confirmed from a primary source. */
-type Cell = KnownCell | null;
+export type Cell = KnownCell | null;
 
 export type Rule =
   | {
@@ -50,11 +56,12 @@ export type Rule =
       says: string;
       source: Source;
       readOn: string;
-      link?: { label: string; url: string };
+      links?: readonly { label: string; url: string }[];
     }
   | { known: false };
 
-type Row = Record<RuleTopic, Cell>;
+/** Deeds have their own tables (trust-deed.ts, deed-signing.ts). */
+type Row = Record<Exclude<RuleTopic, "trustDeed" | "deedSigning">, Cell>;
 
 // Sources --------------------------------------------------------------------------------------
 
@@ -127,10 +134,12 @@ const RULES: Readonly<Record<StateCode, Row>> = {
         "Alabama Board of Funeral Service, authorizing agent affidavit",
         "https://fsb.alabama.gov/wp-content/uploads/2024/11/AUTHORIZING-AGENT-AFFIDAVIT25.pdf",
       ),
-      link: {
-        label: "Alabama's authorizing agent affidavit",
-        url: "https://fsb.alabama.gov/wp-content/uploads/2024/11/AUTHORIZING-AGENT-AFFIDAVIT25.pdf",
-      },
+      links: [
+        {
+          label: "Alabama's authorizing agent affidavit",
+          url: "https://fsb.alabama.gov/wp-content/uploads/2024/11/AUTHORIZING-AGENT-AFFIDAVIT25.pdf",
+        },
+      ],
     },
     financialPoa: {
       says: POA.sig,
@@ -1235,10 +1244,12 @@ const RULES: Readonly<Record<StateCode, Row>> = {
         "New Jersey Cemetery Board form",
         "https://dca.njoag.gov/cem/wp-content/uploads/sites/34/2026/10/Appointment-of-Agent-to-Control-the-Funeral-and-Disposition-Remains.pdf",
       ),
-      link: {
-        label: "New Jersey's appointment of agent form",
-        url: "https://dca.njoag.gov/cem/wp-content/uploads/sites/34/2026/10/Appointment-of-Agent-to-Control-the-Funeral-and-Disposition-Remains.pdf",
-      },
+      links: [
+        {
+          label: "New Jersey's appointment of agent form",
+          url: "https://dca.njoag.gov/cem/wp-content/uploads/sites/34/2026/10/Appointment-of-Agent-to-Control-the-Funeral-and-Disposition-Remains.pdf",
+        },
+      ],
     },
     financialPoa: {
       says: POA.N,
@@ -1261,10 +1272,12 @@ const RULES: Readonly<Record<StateCode, Row>> = {
         "New Mexico Aging and Long-Term Services Department form",
         "https://www.aging.nm.gov/wp-content/uploads/2026/03/ADA_Transfer_on_Death_Deed.pdf",
       ),
-      link: {
-        label: "New Mexico's transfer on death deed form",
-        url: "https://www.aging.nm.gov/wp-content/uploads/2026/03/ADA_Transfer_on_Death_Deed.pdf",
-      },
+      links: [
+        {
+          label: "New Mexico's transfer on death deed form",
+          url: "https://www.aging.nm.gov/wp-content/uploads/2026/03/ADA_Transfer_on_Death_Deed.pdf",
+        },
+      ],
     },
     funeralAgent: null,
     financialPoa: {
@@ -1591,10 +1604,12 @@ const RULES: Readonly<Record<StateCode, Row>> = {
         "section 5-33.3-3",
         "https://webserver.rilegislature.gov/Statutes/TITLE5/5-33.3/5-33.3-3.htm",
       ),
-      link: {
-        label: "Rhode Island's funeral planning agent form",
-        url: "https://health.ri.gov/forms/legal/FuneralPlanningDesignation.pdf",
-      },
+      links: [
+        {
+          label: "Rhode Island's funeral planning agent form",
+          url: "https://health.ri.gov/forms/legal/FuneralPlanningDesignation.pdf",
+        },
+      ],
     },
     financialPoa: {
       says: `${POA.sig} Rhode Island's own short form needs a notary.`,
@@ -1985,10 +2000,12 @@ const RULES: Readonly<Record<StateCode, Row>> = {
         "chapter 154",
         "https://docs.legis.wisconsin.gov/statutes/statutes/154.pdf",
       ),
-      link: {
-        label: "Wisconsin's authorization for final disposition (F-00086)",
-        url: "https://www.dhs.wisconsin.gov/forms/advdirectives/f00086.pdf",
-      },
+      links: [
+        {
+          label: "Wisconsin's authorization for final disposition (F-00086)",
+          url: "https://www.dhs.wisconsin.gov/forms/advdirectives/f00086.pdf",
+        },
+      ],
     },
     financialPoa: {
       says: POA.sig,
@@ -2031,7 +2048,12 @@ const said = (s: Says, name: string): string => (typeof s === "function" ? s(nam
  */
 export function ruleFor(state: StateCode | null, topic: RuleTopic, onDate: string): Rule {
   if (!state) return { known: false };
-  const cell = RULES[state][topic];
+  const cell =
+    topic === "trustDeed"
+      ? TRUST_DEED[state]
+      : topic === "deedSigning"
+        ? DEED_SIGNING[state]
+        : RULES[state][topic];
   if (!cell) return { known: false };
   // "DC has a transfer-on-death deed" reads better than "District of Columbia has".
   const name = state === "DC" ? "DC" : stateName(state);
@@ -2041,6 +2063,6 @@ export function ruleFor(state: StateCode | null, topic: RuleTopic, onDate: strin
     says: said(says, name),
     source: cell.source,
     readOn: RULES_READ_ON,
-    ...(cell.link ? { link: cell.link } : {}),
+    ...(cell.links ? { links: cell.links } : {}),
   };
 }

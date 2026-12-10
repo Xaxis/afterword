@@ -422,13 +422,22 @@ under "Make it count".
 
 **Your state's rules.** Where a step differs by state, the card asks the planner once, "Which state
 do you live in?" (a list of the 50 states and DC). From then on those steps show that state's own
-rule in a blue panel: "In Texas: Sign in front of two witnesses, who watch you sign and sign it too.
+rule in a blue panel headed "The rule in Texas": "Sign in front of two witnesses, who watch you sign and sign it too.
 Each witness must be at least 14," with its source ("Texas law, Estates Code 251.051, read on a copy
 of the law, as of December 9, 2026"). Five rules come from the state table
 (`packages/core/src/state-rules.ts`, from section 6 of `08-legal-pathways.md`): how a will is
 witnessed, how the health care agent form is signed, how a financial power of attorney is signed,
 the state's way to name the person who decides about a funeral, and whether the state has a
-transfer-on-death deed. A rule confirmed only from a secondary source is never shown as the state's
+transfer-on-death deed. Two more come from the deed research (`09-deed-signing.md`,
+`10-deeds-into-trust.md`): who signs a deed (witnesses beside the notary in Connecticut, Florida,
+Georgia, Louisiana and South Carolina, and when a spouse who isn't on the deed must sign too), on the
+home's witness step; and what goes with a deed into your own living trust (the transfer tax, and the
+state's own forms, linked, such as California's Preliminary Change of Ownership Report or
+Washington's excise tax affidavit), on the home's recording step and the trust's "move your home
+into the trust" step. The home's card also lists what to do after recording (write to the mortgage
+company; ask the title insurer, the home insurer and the county assessor) and two cautions: the
+federal mortgage protection doesn't cover a reverse mortgage, and a living trust doesn't protect a
+home from nursing home costs. A rule confirmed only from a secondary source is never shown as the state's
 rule: the step says "We haven't confirmed Alabama's rule for this yet. Follow the signing page of
 your state's official form, or ask a lawyer." A rule with a start date (Oklahoma's one-witness rule
 from July 1, 2027) changes on that day. Only the planner sets the state ("Showing the rules for

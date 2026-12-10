@@ -26,7 +26,8 @@ Run from the repo root.
 | test | `~/.claude/claude-core/bin/heavy pnpm test` | core's 57 unit tests; web's 70 integration tests on their own embedded Postgres, including `test/proxy.test.ts` (which routes get past the sign-in door) | passes, about 2m10s |
 | build | `NEXT_DIST_DIR=.next-check ~/.claude/claude-core/bin/heavy pnpm build` | the production build | passes, about 2m25s (delete `apps/web/.next-check` after) |
 
-Known pre-existing failures: none. Type-check with `pnpm typecheck`, never `tsc` on one package:
+Known pre-existing failures: none. `pnpm -s typecheck` prints nothing even when it fails: read its
+exit code, or run it without `-s`. Type-check with `pnpm typecheck`, never `tsc` on one package:
 checking only the web package once let core's tests ship broken. `tools/deploy.sh` now refuses to
 ship unless typecheck and lint pass.
 

@@ -101,11 +101,9 @@ function StateRule({ state, topic, today }: { state: StateCode; topic: RuleTopic
   }
   return (
     <div className="inset inset-press mt-2">
-      <p className="text-[1.0625rem]">
-        <span className="font-semibold">In {name}: </span>
-        {rule.says}
-      </p>
-      {rule.link ? <Links links={[rule.link]} /> : null}
+      <p className="mb-1 text-[1rem] font-semibold text-ink-soft">The rule in {name}</p>
+      <p className="text-[1.0625rem]">{rule.says}</p>
+      {rule.links?.length ? <Links links={rule.links} /> : null}
       <p className="note mt-2">
         Source:{" "}
         <a href={rule.source.url} target="_blank" rel="noopener noreferrer">

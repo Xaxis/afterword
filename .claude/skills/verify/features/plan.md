@@ -78,7 +78,7 @@ for f in contents chapter entry next print; do
 Proves it when: pathway-check prints `pathway check passed` (a throwaway plan's will shows its
 next step on the front page; on its page "Done" on "Sign it at the end" reads back as "You marked
 this done on ..." and "Not done after all" takes it back; the not-legal-advice notice and its help
-links show; "Which state do you live in?" set to Texas shows "In Texas:" with "Each witness must be at
+links show; "Which state do you live in?" set to Texas shows "The rule in Texas" with "Each witness must be at
 least 14." and its "Texas law, Estates Code 251.051" source link, and changed to Alabama shows "We
 haven't confirmed Alabama's rule for this yet."; `.local/shots/pathway-state.png` is that step); sharing-check prints `sharing check passed` (a throwaway plan's money chapter set
 to "Everyone in my circle" in one save, both entries changed, a doctor elsewhere untouched; it

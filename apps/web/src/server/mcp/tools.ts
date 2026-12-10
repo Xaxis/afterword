@@ -308,7 +308,12 @@ export async function get_entry(c: Caller, a: Args<"get_entry">) {
   const stateSays = (topic: RuleTopic) => {
     const rule = ruleFor(planState, topic, today);
     return rule.known
-      ? { rule: rule.says, source: rule.source.url, as_of: rule.readOn }
+      ? {
+          rule: rule.says,
+          source: rule.source.url,
+          as_of: rule.readOn,
+          ...(rule.links ? { forms: rule.links } : {}),
+        }
       : { rule: "not confirmed yet: follow the state's official form, or ask a lawyer" };
   };
   return {
