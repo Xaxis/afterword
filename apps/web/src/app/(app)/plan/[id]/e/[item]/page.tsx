@@ -25,6 +25,7 @@ import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon } from "@/components/ui";
 import { firstName, homeState } from "@/server/plan/access";
+import { noteViewed } from "@/server/plan/activity";
 import { actorNames, memberNames } from "@/server/plan/circle";
 import { listEntryFiles } from "@/server/plan/entry-files";
 import { getItem } from "@/server/plan/items";
@@ -75,7 +76,7 @@ export default async function Entry({
   const item = await orNotFound(getItem(p, itemId));
   const pathway = pathwayOf(item.kind.key);
   const [names, actors, files, sends, stored] = await Promise.all([
-    memberNames(p),
+    noteViewed(p, itemId).then(() => memberNames(p)),
     actorNames(p),
     listEntryFiles(p, itemId),
     item.kind.key === "letter" ? listOutside(p, itemId) : Promise.resolve([]),

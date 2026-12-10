@@ -582,6 +582,15 @@ is looking out for you" (never who) and her contents page says so; the other tru
 emailed "Tom is worried about June", so they can talk. Any trusted contact can **"End the pause"**,
 and June is told. A pause shows nothing in the plan to anyone.
 
+**What others have done.** "What others have done" in the planner's "More" card opens a page of
+the last 30 days, a card a day: "Sarah Ellis looked at Doctor: Dr. Lee, 3 times." "Claude, for
+Sarah, looked over your plan." "Tom Ellis joined your circle." "Only you see this page." Opening an
+entry is recorded for anyone but the planner, at most once an hour. Nothing about a pause is ever
+listed, so it can't say who asked. Each week that someone else did something, the planner is
+emailed "What happened in your plan this week": "Sarah Ellis joined your circle, looked at 4
+entries and made 2 changes." with **"See what they did"**; it carries counts, never entries.
+
 Not built from section 5.4: holding every widening change for 7 days with notices (the pause covers
-the worrying case without making every honest change wait), the isolation check, the weekly digest
-of what others viewed, and session signals.
+the worrying case without making every honest change wait), the isolation check, sending the
+weekly note to a second trusted contact when the planner hasn't opened one in 8 weeks, and session
+signals.

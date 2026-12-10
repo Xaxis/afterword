@@ -2,7 +2,7 @@
 
 The planner invites the people who help now and receive later; only the planner decides who is in.
 
-<!-- covers: page:/plan/[id]/circle, page:/plan/[id]/circle/invite, page:/plan/[id]/circle/[member], page:/invite/[token], page:/plan/[id]/worried -->
+<!-- covers: page:/plan/[id]/circle, page:/plan/[id]/circle/invite, page:/plan/[id]/circle/[member], page:/invite/[token], page:/plan/[id]/worried, page:/plan/[id]/activity -->
 
 ## Sub-features
 
@@ -28,6 +28,14 @@ The planner invites the people who help now and receive later; only the planner 
   "Someone in your circle is looking out for you" (never who) and sees a notice; other trusted
   contacts get "Tom is worried about June". Any trusted contact can "End the pause". The page
   gives 911, the Eldercare Locator's number as a call link, and its website.
+- what others have done (`/plan/[id]/activity`, planner only, "More" on the contents page;
+  `server/plan/activity.ts`, migration 0011): the last 30 days of what people in the circle and
+  assistants did, by day, in sentences ("Sarah Ellis looked at Doctor: Dr. Lee, 3 times"). A
+  non-planner opening an entry on the site is recorded as `item.viewed`, at most once an hour per
+  entry; the planner's own doings and anything about a pause are never listed. The maintain cron
+  emails the planner "What happened in your plan this week" in counts only ("Sarah Ellis joined
+  your circle, looked at 1 entry and made 1 change.") in weeks when someone else did something
+  (`plans.digest_sent_at`).
 
 ## How to reach it
 
@@ -41,7 +49,9 @@ Static: `test/plan.test.ts` (invite, accept, roles), `test/release.test.ts` and 
 build circles with `invite` + `acceptInvitation`; `test/safeguards.test.ts` (a helper's first week:
 money hidden but what they add, seen after 8 days, trusted unaffected; the pause: every widening
 change refused, narrowing goes through, who is told what, trusted only, joining held, runs out);
-`packages/core/test/sharing.test.ts` (`widens`, `canSeeEntry`).
+`packages/core/test/sharing.test.ts` (`widens`, `canSeeEntry`); `test/activity.test.ts` (views
+recorded once an hour and never the planner's, the page planner-only and silent on pauses, the
+weekly note in counts with nothing from the plan, and none in a quiet week).
 
 Runtime (from `apps/web`, after `scripts/demo.ts $PORT`):
 
@@ -60,7 +70,8 @@ safeguards-check prints `safeguards check passed` (a throwaway plan: Sarah, a he
 is told money and property shows after her first week and doesn't see the bank account shared
 with everyone; Tom presses "I'm worried about June" and pauses changes; June sees "Someone in your
 circle is looking out for you", a 3-day wait is refused and a 14-day one saved; Tom ends the
-pause; `.local/shots/safeguards-*.png`; it erases its plan).
+pause; June opens "What others have done" and sees Sarah looked at the doctor and nothing about
+the pause; `.local/shots/safeguards-*.png`; it erases its plan).
 
 ## Gotchas
 

@@ -16,7 +16,9 @@ import { env } from "../env";
 import { logEvent, systemActor } from "../events";
 import { AppError } from "../http";
 import { letter, sendQuietly } from "../mail";
-import { firstName, type OpenPlan, planNameAad, requireNotReleased } from "./access";
+import { firstName, type OpenPlan, openPlan, planNameAad, requireNotReleased } from "./access";
+import { weekInWords } from "./activity";
+import { actorNames } from "./circle";
 import { dateWords } from "./words";
 
 export const NUDGE_MONTHS = [3, 6, 12] as const;
@@ -132,11 +134,12 @@ interface Counts {
   checkins: number;
   asked: number;
   reminded: number;
+  digests: number;
 }
 
 /** Everything keeping in touch sends today. `only` keeps a test to its own plans. */
 export async function keepInTouch(now = new Date(), only?: string[]): Promise<Counts> {
-  const counts: Counts = { nudged: 0, checkins: 0, asked: 0, reminded: 0 };
+  const counts: Counts = { nudged: 0, checkins: 0, asked: 0, reminded: 0, digests: 0 };
   const onlyPlans = only ? pg()`and p.id = any(${only as string[]})` : pg()``;
   const onlyMembers = only ? pg()`and m.plan_id = any(${only as string[]})` : pg()``;
   const origin = env().PUBLIC_ORIGIN;
@@ -293,6 +296,42 @@ export async function keepInTouch(now = new Date(), only?: string[]): Promise<Co
     );
     await pg()`update afterword.members set reminded_at = ${now} where id = ${m.id}`;
     counts.reminded++;
+  }
+  // The planner, once a week when others did something in their plan: who, in counts only.
+  const weekly = await pg()<
+    { id: string; planner_user_id: string; email: string; digest_sent_at: Date | null }[]
+  >`
+    select p.id, p.planner_user_id, u.email, p.digest_sent_at
+    from afterword.plans p join afterword.users u on u.id = p.planner_user_id
+    where p.release_state = 'none'
+      and (p.digest_sent_at is null or p.digest_sent_at < ${now}::timestamptz - interval '7 days')
+      and exists (
+        select 1 from afterword.events e
+        where e.plan_id = p.id and e.actor_id <> 'user:' || p.planner_user_id
+          and e.actor_id not like 'system:%'
+          and e.at > greatest(coalesce(p.digest_sent_at, '-infinity'::timestamptz),
+                              ${now}::timestamptz - interval '7 days'))
+      ${onlyPlans}`;
+  for (const r of weekly) {
+    // Opened as the planner by the system: no visit is recorded, nothing is stopped.
+    const p = await openPlan(systemActor("touch"), r.planner_user_id, r.id);
+    const since = new Date(Math.max(r.digest_sent_at?.getTime() ?? 0, now.getTime() - 7 * DAY));
+    const lines = await weekInWords(p, since, await actorNames(p));
+    if (!lines.length) continue;
+    await sendQuietly(
+      letter({
+        to: r.email,
+        subject: "What happened in your plan this week",
+        heading: `Hello ${firstName(p.name)},`,
+        body: ["This week, in your plan:", ...lines],
+        action: { label: "See what they did", url: `${origin}/plan/${r.id}/activity` },
+        footnote:
+          "We write each week that someone else does something in your plan. Nothing from your plan is in this email.",
+        key: `digest:${r.id}:${now.toISOString().slice(0, 10)}`,
+      }),
+    );
+    await pg()`update afterword.plans set digest_sent_at = ${now} where id = ${r.id}`;
+    counts.digests++;
   }
   return counts;
 }

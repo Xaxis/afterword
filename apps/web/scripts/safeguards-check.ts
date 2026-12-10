@@ -4,7 +4,8 @@
  * told money and property shows after her first week, and doesn't see the bank account shared with
  * everyone. Tom presses "I'm worried about June" and pauses changes; June is told someone is
  * looking out for her, and a shorter wait is refused while a longer one goes through. Tom ends the
- * pause. Local database only; erases its plan.
+ * pause. June opens "What others have done" and sees Sarah looked at the doctor, and nothing of who
+ * asked for the pause. Local database only; erases its plan.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/safeguards-check.ts [port]
  */
 import { mkdir, readdir, readFile } from "node:fs/promises";
@@ -52,6 +53,9 @@ await addItem(await opened(), {
   values: { bank: "Prairie State Bank" },
   sharing: { now: "circle", after: "circle", people: [], incapacity: false },
 });
+
+const doctor = (await addItem(await opened(), { kind: "doctor", values: { name: "Dr. Mensah" } }))
+  .item;
 
 async function tokenFor(to: string): Promise<string> {
   const files = (await readdir(mailDir)).filter((f) => f.endsWith(`-${to}.json`)).sort();
@@ -111,6 +115,8 @@ try {
     caret: "initial",
   });
   console.log("ok: a helper's first week keeps money and property from her, and says until when");
+  await sarah.goto(`${base}/plan/${planId}/e/${doctor.id}`);
+  await sarah.getByRole("heading", { name: "Dr. Mensah" }).waitFor();
 
   const tom = await as("tom");
   await tom.goto(`${base}/plan/${planId}`);
@@ -147,6 +153,19 @@ try {
   await tom.getByRole("button", { name: "End the pause" }).click();
   await tom.getByText("The pause has ended, and June has been told.").waitFor();
   console.log("ok: Tom ended the pause");
+
+  await june.goto(`${base}/plan/${planId}`);
+  await june.getByRole("link", { name: "What others have done" }).click();
+  await june.getByRole("heading", { name: "What others have done" }).waitFor();
+  await june.getByText("looked at Doctor: Dr. Mensah").waitFor();
+  await june.getByText("joined your circle").first().waitFor();
+  if (await june.getByText(/paus|worried/i).count()) throw new Error("the page says who paused");
+  await june.screenshot({
+    path: `${out}/safeguards-activity-phone.png`,
+    fullPage: true,
+    caret: "initial",
+  });
+  console.log("ok: June sees what others did, and not who asked for the pause");
 
   if (problems.length) throw new Error(`the pages logged problems:\n${problems.join("\n")}`);
   console.log("safeguards check passed");

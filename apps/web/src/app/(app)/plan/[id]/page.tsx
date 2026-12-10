@@ -11,6 +11,7 @@ import {
   CircleMinus,
   ClipboardCheck,
   Download,
+  Eye,
   HeartHandshake,
   History,
   Printer,
@@ -508,13 +509,22 @@ export default async function Contents({
                 </a>
               </li>
               {p.isPlanner ? (
-                <li>
-                  <Link href={`/plan/${id}/release`} className="row-link">
-                    <Send aria-hidden="true" className="size-5 shrink-0 text-press" />
-                    How your plan is passed on
-                    <ChevronRight aria-hidden="true" className="chev size-5" />
-                  </Link>
-                </li>
+                <>
+                  <li>
+                    <Link href={`/plan/${id}/release`} className="row-link">
+                      <Send aria-hidden="true" className="size-5 shrink-0 text-press" />
+                      How your plan is passed on
+                      <ChevronRight aria-hidden="true" className="chev size-5" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/plan/${id}/activity`} className="row-link">
+                      <Eye aria-hidden="true" className="size-5 shrink-0 text-press" />
+                      What others have done
+                      <ChevronRight aria-hidden="true" className="chev size-5" />
+                    </Link>
+                  </li>
+                </>
               ) : null}
               {canWrite ? (
                 <li>

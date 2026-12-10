@@ -11,8 +11,8 @@ other area builds on.
 - maintain (`/api/cron/maintain`, daily at 09:23 UTC): drops spent codes, sessions, limits,
   challenges and OAuth grants, entries removed 30 days ago, notes older than 30 days, old inbound
   events; then keeps in touch (`keepInTouch`, server/plan/touch.ts: "Your plan, six months on",
-  "Check on me" check-ins and asking the circle, trusted contacts' yearly note; its counts under
-  `touch`); pings Overlook's "Maintenance cron" heartbeat.
+  "Check on me" check-ins and asking the circle, trusted contacts' yearly note, the planner's
+  weekly "What happened in your plan this week"; its counts under `touch`); pings Overlook's "Maintenance cron" heartbeat.
 - overlook (`server/overlook.ts`): failures as signed "error" events; cron heartbeats. Off without
   `OVERLOOK_KEY` and the `OVERLOOK_BEAT_*` URLs, which local runs and tests always drop.
 - the door (`src/proxy.ts`): without a session, private pages redirect to `/signin?next=` and

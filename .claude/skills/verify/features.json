@@ -428,6 +428,7 @@
       "area": "plan",
       "tests": [
         "apps/web/test/plan.test.ts",
+        "apps/web/test/activity.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
@@ -447,6 +448,16 @@
       ]
     },
     {
+      "id": "page:/plan/[id]/activity",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/activity/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/activity",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/activity.test.ts"
+      ]
+    },
+    {
       "id": "page:/plan/[id]/add/[kind]",
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/add/[kind]/page.tsx",
@@ -461,6 +472,7 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle",
       "area": "plan",
       "tests": [
+        "apps/web/test/activity.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
@@ -485,6 +497,7 @@
       "reach": "http://localhost:$PORT/plan/[id]/circle/[member]",
       "area": "plan",
       "tests": [
+        "apps/web/test/activity.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
