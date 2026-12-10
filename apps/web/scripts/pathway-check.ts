@@ -83,7 +83,11 @@ try {
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText("We haven't confirmed Alabama's rule for this yet.").waitFor();
   if (await page.getByText("at least 14").count()) throw new Error("Texas's rule still shown");
-  await page.screenshot({ path: `${out}/pathway-unconfirmed.png`, fullPage: true, caret: "initial" });
+  await page.screenshot({
+    path: `${out}/pathway-unconfirmed.png`,
+    fullPage: true,
+    caret: "initial",
+  });
   console.log("ok: a rule not confirmed from the law itself says so, never a guess");
   if (problems.length) throw new Error(problems.join("\n"));
   console.log("pathway check passed");
