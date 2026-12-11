@@ -3,15 +3,19 @@
  * signs up with an emailed code (to a Resend test address, the code read back through Resend's API
  * with RESEND_FULL_KEY), starts a plan, answers the first question, adds a will and keeps a photo
  * with it, says the plan's state and sees that state's witness rule on the will, sees the will's
- * steps counted on "Make it count", downloads
+ * steps counted on "Make it count", connects Claude to it through the real consent page and asks
+ * its tools for the next question and the will, downloads
  * everything, and deletes the plan; then it removes its own account
  * (DATABASE_URL_ADMIN), so nothing of it stays. No model is called and no real person is mailed.
  *   heavy pnpm exec tsx --env-file=../../.env scripts/live-check.ts
  */
 import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import pg from "pg";
 import { chromium, type Page } from "playwright";
 import sharp from "sharp";
@@ -116,6 +120,82 @@ try {
   await page.getByRole("heading", { name: "Make it count", level: 1 }).waitFor();
   await page.getByText("0 of 7 steps done").waitFor();
   step("the will's steps are counted on Make it count");
+
+  // Claude, connecting as it does: discovery from the 401, consent in this signed-in browser,
+  // the code exchanged with PKCE, then the tools.
+  const CLAUDE = "https://claude.ai/oauth/mcp-oauth-client-metadata";
+  const CALLBACK = "https://claude.ai/api/mcp/auth_callback";
+  const bare = await fetch(`${base}/mcp`, { method: "POST", body: "{}" });
+  const meta = /resource_metadata="([^"]+)"/.exec(bare.headers.get("www-authenticate") ?? "")?.[1];
+  if (bare.status !== 401 || !meta) throw new Error(`/mcp without a token answered ${bare.status}`);
+  const prm = await (await fetch(meta)).json();
+  const as = await (
+    await fetch(`${prm.authorization_servers[0]}/.well-known/oauth-authorization-server`)
+  ).json();
+  const verifier = randomBytes(32).toString("base64url");
+  const authorize = new URL(as.authorization_endpoint);
+  for (const [k, v] of Object.entries({
+    response_type: "code",
+    client_id: CLAUDE,
+    redirect_uri: CALLBACK,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    resource: prm.resource,
+    scope: "read write",
+    state: "live-1",
+  }))
+    authorize.searchParams.set(k, v);
+  let landed = "";
+  await page.route("**/oauth/approve", async (route) => {
+    const res = await route.fetch({ maxRedirects: 0 });
+    landed = res.headers().location ?? "";
+    await route.fulfill({ status: 200, contentType: "text/plain", body: "back at Claude" });
+  });
+  await page.goto(authorize.toString());
+  await page.getByRole("heading", { name: "Connect Claude to Afterword?" }).waitFor();
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
+  await page.getByText("back at Claude").waitFor();
+  await page.unroute("**/oauth/approve");
+  const code = new URL(landed).searchParams.get("code") ?? "";
+  const tokens = await (
+    await fetch(as.token_endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        code_verifier: verifier,
+        client_id: CLAUDE,
+        redirect_uri: CALLBACK,
+        resource: prm.resource,
+      }),
+    })
+  ).json();
+  if (!tokens.access_token) throw new Error("Claude's token exchange failed on the live site");
+  const claude = new Client({ name: "live-check", version: "1.0.0" });
+  await claude.connect(
+    new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+      requestInit: { headers: { authorization: `Bearer ${tokens.access_token}` } },
+    }),
+  );
+  const ask = async (name: string, args: Record<string, unknown> = {}) => {
+    const r = await claude.callTool({ name, arguments: args });
+    const text = (r.content as { text: string }[])[0]!.text;
+    if (r.isError) throw new Error(`${name}: ${text}`);
+    return JSON.parse(text);
+  };
+  const tools = (await claude.listTools()).tools.map((t) => t.name);
+  for (const t of ["answer_question", "find_entries", "who_receives", "what_to_do_now"]) {
+    if (!tools.includes(t)) throw new Error(`the live connector has no ${t}`);
+  }
+  const overview = await ask("plan_overview");
+  if (!overview.next?.ask) throw new Error("plan_overview gave no next question");
+  const will = await ask("find_entries", { words: "will" });
+  if (will.entries[0]?.kind !== "will") throw new Error("find_entries didn't find the will");
+  await claude.close();
+  step(
+    `Claude connected through the consent page: ${tools.length} tools, next question "${overview.next.ask}", and it found the will`,
+  );
 
   await page.goto(planUrl);
   const [download] = await Promise.all([
