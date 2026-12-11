@@ -8,7 +8,13 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { describe, expect, it } from "vitest";
 import { DELETE, GET, POST } from "../src/app/mcp/route";
-import { approve, parseAuthorize, type Scope, token } from "../src/server/auth/oauth";
+import {
+  approve,
+  listConnections,
+  parseAuthorize,
+  type Scope,
+  token,
+} from "../src/server/auth/oauth";
 import type { User } from "../src/server/auth/users";
 import { pg } from "../src/server/db";
 import { createPlanFor, openPlan, setHomeState } from "../src/server/plan/access";
@@ -496,5 +502,26 @@ describe("the connector", () => {
     expect(seen.status).toBe("Sarah Ellis is doing it");
     const done = await call(c, "mark_task", { task_key: "ssa", action: "done" });
     expect(done.json.status).toMatch(/^done/);
+  });
+  it("lists an assistant once: connecting it again replaces the earlier connection", async () => {
+    const mom = await person("Margaret");
+    await planFor(mom);
+    const first = await connect(mom, ["read", "write"]);
+    expect((await call(await client(first), "plan_overview")).isError).toBe(false);
+    const second = await connect(mom, ["read", "write"]);
+    const listed = await listConnections(mom.id);
+    expect(listed.map((x) => x.label)).toEqual(["Claude"]);
+    // The old token stops working; the new one works.
+    const old = await mcpFetch(MCP_URL, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${first}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    });
+    expect(old.status).toBe(401);
+    expect((await call(await client(second), "plan_overview")).isError).toBe(false);
   });
 });

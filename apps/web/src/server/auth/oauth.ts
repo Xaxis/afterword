@@ -493,6 +493,12 @@ async function exchange(form: URLSearchParams, clientId: string, now: Date): Pro
   const user = await userById(g.user_id);
   if (!user) throw grantError("That person's account is gone.");
   const tokens = await issue(g, "code", now);
+  // The same assistant connected again replaces its earlier connection, once the new one works:
+  // the assistant has thrown the old tokens away, so they'd only linger as live credentials, and
+  // Settings would list "Claude" once for every try.
+  await pg()`
+    update afterword.oauth_grants set revoked_at = ${now}
+    where user_id = ${g.user_id} and label = ${g.label} and id <> ${g.id} and revoked_at is null`;
   await logEvent(userActor(user), {
     action: "oauth.connected",
     target: g.id,

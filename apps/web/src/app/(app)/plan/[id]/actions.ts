@@ -12,6 +12,7 @@ import { setHomeState } from "@/server/plan/access";
 import {
   approveMember,
   changeMember,
+  changeTakeOverEmail,
   invite,
   inviteToTakeOver,
   removeMember,
@@ -354,6 +355,19 @@ export async function deletePlan(form: FormData): Promise<void> {
 }
 
 /** A helper setting a plan up invites the person it's about to take it over, or again. */
+export async function changeOfferEmail(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const { p } = await pagePlan(planId);
+  try {
+    await changeTakeOverEmail(p, str(form, "email"));
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/plan/${planId}?problem=${encodeURIComponent(messageFor(e))}#h-offer`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`/plan/${planId}?readdressed=1#h-offer`);
+}
+
 export async function offerPlan(form: FormData): Promise<void> {
   const planId = str(form, "plan");
   const { p } = await pagePlan(planId);

@@ -114,7 +114,10 @@ Afterword is its own OAuth 2.1 authorization server for one resource, `/mcp`
   `/mcp`, and never passed on.
 - **Tokens.** A code works once for 10 minutes. An access token lasts an hour. The refresh token
   changes on every use and lasts 60 days; a connection ends after 180 days in any case. A refresh
-  token used twice ends the whole connection and emails the person.
+  token used twice ends the whole connection and emails the person. Connecting the same assistant
+  again (by its name: Claude, ChatGPT) replaces its earlier connection once the new code is
+  exchanged, so Settings lists each assistant once and the tokens it threw away stop working. The
+  cost: two Claude accounts can't both stay connected to one person.
 - **Scopes: `read` and `write`.** Read is always granted. Write is granted only when the assistant
   asked for it and the person left the box ticked: never more than either (`approve()`, proven in
   `apps/web/test/mcp.test.ts`). Write adds and changes entries, nothing else.

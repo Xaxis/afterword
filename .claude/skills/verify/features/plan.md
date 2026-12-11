@@ -12,9 +12,12 @@ entry now and who receives it later.
   its planner's seat held for their address (`planner_user_id` null, `OpenPlan.settingUp`), the
   starter its first helper, who answers the guided questions ("A question for June") and invites
   helpers without a yes; "When June is ready" on the contents page sends the takeover email
-  (`inviteToTakeOver`); `/invite/<token>` then offers "Take over my plan" (`takeOver`), landing
-  on `?yours=1`. `scripts/for-someone-check.ts $PORT` drives it all; `test/started-for.test.ts`
-  holds the rules (no report, trusted contacts wait, a second own plan refused).
+  (`inviteToTakeOver`), and "Use a different address for June" corrects where it goes, saying why
+  it must be hers (`changeTakeOverEmail`: not the starter's own, the old invitation stops working,
+  refused once taken over); `/invite/<token>` then offers "Take over my plan" (`takeOver`), landing
+  on `?yours=1`. `scripts/for-someone-check.ts $PORT` drives it all, a corrected address included;
+  `test/started-for.test.ts` holds the rules (no report, trusted contacts wait, a second own plan
+  refused, the address corrected).
 - before it can reach the family (`readiness`, server/plan/ready.ts): a planner's contents card
   listing a missing executor (suggested from the will entry's "Executor named in it"), fewer than
   two trusted contacts, and entries that would reach nobody; `test/ready.test.ts`.

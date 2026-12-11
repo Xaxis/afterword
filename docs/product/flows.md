@@ -717,7 +717,13 @@ someone else"**; "Your plans" always has it too, for a second parent.
    in.
 4. The contents page reads "You're setting this up for June", with the progress card and a card
    "When June is ready" ("Invite June to take it over", secondary: filling it in is the main thing),
-   which once sent says when and to which address, with "Send it again". The circle card offers
+   which once sent says when and to which address, with "Send it again". Folded under it, "Use a
+   different address for June" says the address must be June's own ("If anyone ever tells
+   Afterword that June has died and it isn't true, that address is how we reach June to stop it.
+   If June doesn't have one, or shares one, you could set one up together first.") and takes a new
+   one; an invitation already sent stops working (`changeTakeOverEmail`). There is no hand-over
+   without an address of her own: a false report must reach her, and a shared address would make
+   someone else's sign-in count as hers. The circle card offers
    "Invite someone to help": a helper is emailed at once; a trusted contact waits for June's yes.
    No report link: nothing can be passed on.
 5. June's email: "Tom Parker has started a plan for you on Afterword", saying it's hers, nothing

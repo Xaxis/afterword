@@ -82,7 +82,8 @@ try {
   await tom.getByRole("link", { name: "Start a plan for someone else" }).click();
   await tom.waitForURL(/for=someone/);
   await tom.getByLabel("Their full name").fill("June Ellis Parker");
-  await tom.getByLabel("Their email address").fill(JUNE);
+  // A slip of the keyboard, corrected before she's invited.
+  await tom.getByLabel("Their email address").fill(JUNE.replace("@", "x@"));
   await tom.getByLabel("Who they are to you").fill("my mother");
   await tom.getByLabel("Your name").fill("Tom Parker");
   await shot(tom, "for-someone-form");
@@ -122,6 +123,15 @@ try {
 
   // June is invited to take it over.
   await tom.goto(`${base}${plan}`);
+  await tom.getByText("Use a different address for June").click();
+  await tom.getByText("It needs to be June's own.").waitFor();
+  await tom.getByLabel("June's email address").fill(JUNE);
+  await shot(tom, "readdress");
+  await tom.getByRole("button", { name: "Use this address" }).click();
+  await tom.getByText(/Changed\. We'll email/).waitFor();
+  if (!(await tom.getByText(JUNE).count()))
+    throw new Error("the card doesn't show June's new address");
+  step("Tom corrected June's address before inviting her, and the card says why it must be hers");
   const offered = Date.now();
   await tom.getByRole("button", { name: "Invite June to take it over" }).click();
   await tom.getByText(/We emailed June at/).waitFor();

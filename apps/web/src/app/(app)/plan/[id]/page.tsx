@@ -39,7 +39,7 @@ import { canConfirm, incapacityDates, waitingReport } from "@/server/plan/releas
 import { pausedUntil } from "@/server/plan/safeguards";
 import { type EntrySteps, entrySteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
-import { offerPlan } from "./actions";
+import { changeOfferEmail, offerPlan } from "./actions";
 import { managingNow, takeBack } from "./release-actions";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +59,7 @@ export default async function Contents({
     yours?: string;
     offered?: string;
     managing?: string;
+    readdressed?: string;
   }>;
 }) {
   const { id } = await params;
@@ -367,10 +368,41 @@ export default async function Contents({
             </form>
             {offer.sentAt ? null : (
               <p className="note mt-3">
-                We'll email <Email address={offer.email} />. Or sit with {owner} and open the email
-                together.
+                {sp.readdressed ? "Changed. " : ""}We'll email <Email address={offer.email} />. Or
+                sit with {owner} and open the email together.
               </p>
             )}
+            <details className="mt-4">
+              <summary className="cursor-pointer font-sans text-[1.125rem]">
+                Use a different address for {owner}
+              </summary>
+              <p className="mt-3 mb-4">
+                It needs to be {owner}'s own. If anyone ever tells Afterword that {owner} has died
+                and it isn't true, that address is how we reach {owner} to stop it. If {owner}{" "}
+                doesn't have one, or shares one, you could set one up together first.
+                {offer.sentAt ? " The invitation already sent will stop working." : ""}
+              </p>
+              <form action={changeOfferEmail}>
+                <input type="hidden" name="plan" value={id} />
+                <label htmlFor="f-offer-email" className="label">
+                  {owner}'s email address
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="f-offer-email"
+                    name="email"
+                    type="email"
+                    autoComplete="off"
+                    spellCheck={false}
+                    required
+                    className="input min-w-0 flex-1"
+                  />
+                  <Submit kind="secondary" busy="Saving…">
+                    Use this address
+                  </Submit>
+                </div>
+              </form>
+            </details>
           </section>
         ) : null}
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">

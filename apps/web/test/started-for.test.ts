@@ -8,6 +8,7 @@ import { pg } from "../src/server/db";
 import { createPlanFor } from "../src/server/plan/access";
 import {
   acceptInvitation,
+  changeTakeOverEmail,
   invite,
   inviteToTakeOver,
   listMembers,
@@ -118,5 +119,31 @@ describe("a plan started for someone else", () => {
     await expect(
       createPlanFor(siteActor(tom), tom, { name: "June", email: tom.email }),
     ).rejects.toMatchObject({ code: "own_email" });
+  });
+  it("lets the son correct her address before she takes it over, and the old invitation stops", async () => {
+    const { tom, planId } = await startedForJune();
+    await inviteToTakeOver(await open(tom, planId));
+    const wrong = (await takeOverOffer(await open(tom, planId)))!.email;
+    const oldToken = await inviteToken(wrong);
+    // Not his own address: the plan has to reach her.
+    await expect(changeTakeOverEmail(await open(tom, planId), tom.email)).rejects.toMatchObject({
+      code: "own_email",
+    });
+    await expect(
+      changeTakeOverEmail(await open(tom, planId), "not an address"),
+    ).rejects.toMatchObject({ code: "bad_email" });
+    const june = await person("Junie");
+    await changeTakeOverEmail(await open(tom, planId), june.email.toUpperCase());
+    const offer = (await takeOverOffer(await open(tom, planId)))!;
+    expect(offer).toEqual({ email: june.email, sentAt: null });
+    // The invitation that went to the old address no longer opens anything.
+    await expect(acceptInvitation(oldToken, await person("Someone"))).rejects.toThrow();
+    await inviteToTakeOver(await open(tom, planId));
+    await acceptInvitation(await inviteToken(june.email), june);
+    expect((await open(june, planId)).isPlanner).toBe(true);
+    // Once it's hers, nobody else changes where it's sent.
+    await expect(
+      changeTakeOverEmail(await open(tom, planId), "x@example.com"),
+    ).rejects.toMatchObject({ code: "not_setting_up" });
   });
 });

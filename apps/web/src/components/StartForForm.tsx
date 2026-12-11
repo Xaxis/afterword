@@ -71,7 +71,7 @@ export function StartForForm({ askName }: { askName: boolean }) {
       {field(
         "email",
         "Their email address",
-        "We won't email them until you say so. It's how they'll take the plan over.",
+        "Their own, not one they share. We won't email them until you say so. It's how they'll take the plan over.",
         { type: "email", autoComplete: "off", spellCheck: false },
       )}
       {field("relationship", "Who they are to you", 'Like "my mother". Optional.', {

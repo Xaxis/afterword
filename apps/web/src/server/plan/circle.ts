@@ -290,6 +290,38 @@ export async function inviteToTakeOver(p: OpenPlan): Promise<void> {
 }
 
 /** When the person a plan is about was last invited to take it over, if they have been. */
+/**
+ * The address the plan will be handed to, corrected before it's taken over: a typo, or the parent
+ * has just set up an address of her own. Any invitation already sent stops working, since it went
+ * to the old address. It must be hers alone (see the offer card): it's how a report of her death
+ * reaches her, and a shared address would make someone else's sign-in count as hers.
+ */
+export async function changeTakeOverEmail(p: OpenPlan, raw: string): Promise<void> {
+  if (!p.settingUp || p.role !== "helper") {
+    throw new AppError(409, "not_setting_up", "This plan is already its planner's.");
+  }
+  const email = parseEmail(raw);
+  if (!email) throw new AppError(400, "bad_email", "That doesn't look like an email address.");
+  const [me] = await pg()<{ email: string }[]>`
+    select email from afterword.users where id = ${p.actor.userId}`;
+  if (me && me.email.toLowerCase() === email) {
+    throw new AppError(
+      400,
+      "own_email",
+      "That's your own email address. Give theirs, so the plan can be handed to them.",
+    );
+  }
+  const [user] = await pg()<
+    { id: string }[]
+  >`select id from afterword.users where email = ${email}`;
+  const changed = await pg()`
+    update afterword.members set email = ${email}, user_id = ${user?.id ?? null},
+      invite_hash = null, invite_sent_at = null, invite_expires_at = null
+    where plan_id = ${p.plan.id} and role = 'planner' and removed_at is null and accepted_at is null`;
+  if (!changed.count) throw new AppError(409, "taken", "This plan has been taken over already.");
+  await logEvent(p.actor, { planId: p.plan.id, action: "plan.offer_address_changed" });
+}
+
 export async function takeOverOffer(
   p: OpenPlan,
 ): Promise<{ email: string; sentAt: Date | null } | null> {

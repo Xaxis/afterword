@@ -25,7 +25,8 @@ deleting or sending.
   `answer_question` and `mark_task`. Writes are saved as needs checking with source `assistant`;
   secrets and unknown field keys are refused by name. Reads are logged as `assistant.read` (tool
   name only). Prompts: `work_on_my_plan` (write only), `review_my_plan`, `what_to_do_now`.
-- disconnect: Settings, "Claude and ChatGPT", Disconnect.
+- disconnect: Settings, "Claude and ChatGPT", Disconnect. Connecting the same assistant again
+  replaces the earlier connection (`token` in `server/auth/oauth.ts`), so each is listed once.
 
 ## How to reach it
 
