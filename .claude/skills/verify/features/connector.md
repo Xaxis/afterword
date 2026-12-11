@@ -39,6 +39,10 @@ Runtime (from `apps/web`):
 
 ```sh
 ~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/connector-check.ts $PORT
+# The address people paste: /assistants and Settings (#assistant) show it in a field with a Copy
+# button (components/CopyField.tsx). Passes when it prints "copy check passed": at phone width,
+# Copy puts exactly the resource from /.well-known/oauth-protected-resource/mcp on the clipboard.
+~/.claude/claude-core/bin/heavy pnpm exec tsx --env-file=../../.env scripts/copy-check.ts $PORT
 curl -si -X POST localhost:$PORT/mcp -d '{}' | grep -i www-authenticate
 curl -s localhost:$PORT/.well-known/oauth-authorization-server | python3 -m json.tool | head -20
 ```

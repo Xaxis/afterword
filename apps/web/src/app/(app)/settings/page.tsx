@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { AddPasskey } from "@/components/AddPasskey";
+import { CopyField } from "@/components/CopyField";
 import { Email } from "@/components/Email";
 import { LocalTime } from "@/components/LocalTime";
 import { Page } from "@/components/Page";
@@ -428,9 +429,13 @@ export default async function Settings({
           Claude and ChatGPT
         </h2>
         <p className="mb-6">
-          If you use Claude or ChatGPT, you can let it read your plan and add to it for you.{" "}
-          <Link href="/assistants">How to connect one</Link>.
+          If you use Claude or ChatGPT, you can let it read your plan and add to it for you. In
+          Claude or ChatGPT, add a connector named Afterword with this address, then sign in when
+          Afterword opens. <Link href="/assistants">Step by step</Link>.
         </p>
+        <div className="mb-6">
+          <CopyField label="Afterword's connector address" value={`${env().PUBLIC_ORIGIN}/mcp`} />
+        </div>
         {sp.assistant ? (
           <p role="status" className="inset mb-6 font-sans">
             Disconnected.

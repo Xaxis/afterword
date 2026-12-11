@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CopyField } from "@/components/CopyField";
 import { Page } from "@/components/Page";
 
 export const metadata: Metadata = { title: "Claude and ChatGPT" };
@@ -25,7 +26,9 @@ export default function Assistants() {
           what, invite anyone, change how your plan is passed on, or delete anything.
         </p>
         <h2>The address to use</h2>
-        <p className="inset code break-all text-[1.25rem]">{ORIGIN}/mcp</p>
+        <div className="my-6">
+          <CopyField label="Afterword's connector address" value={`${ORIGIN}/mcp`} />
+        </div>
         <h2>Claude</h2>
         <ol>
           <li>In Claude, open Settings, then Connectors.</li>
