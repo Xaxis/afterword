@@ -16,14 +16,22 @@ export default function Assistants() {
           ask it things like:
         </p>
         <ul>
-          <li>"What's still missing from my plan?"</li>
+          <li>
+            "Ask me the next question for my plan." It asks one at a time, and writes down your
+            answers.
+          </li>
           <li>"Help me write a letter to my grandson for his wedding day."</li>
           <li>"Add my new doctor, Dr. Patel at Riverside, 555-0142."</li>
-          <li>"Who gets the truck?"</li>
+          <li>"Who gets the truck?" or "Where did I say the will is kept?"</li>
+          <li>"Will everything reach someone?"</li>
         </ul>
         <p>
+          A son or daughter helping can use it too, and after a death the family can ask "What do we
+          do now?" and keep track of who is doing what.
+        </p>
+        <p>
           Anything it adds is marked "needs checking" until you look at it. It can't change who sees
-          what, invite anyone, change how your plan is passed on, or delete anything.
+          what, invite anyone, change how your plan is passed on, send anything, or delete anything.
         </p>
         <h2>The address to use</h2>
         <div className="my-6">

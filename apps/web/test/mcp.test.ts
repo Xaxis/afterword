@@ -11,11 +11,11 @@ import { DELETE, GET, POST } from "../src/app/mcp/route";
 import { approve, parseAuthorize, type Scope, token } from "../src/server/auth/oauth";
 import type { User } from "../src/server/auth/users";
 import { pg } from "../src/server/db";
-import { openPlan, setHomeState } from "../src/server/plan/access";
+import { createPlanFor, openPlan, setHomeState } from "../src/server/plan/access";
 import { acceptInvitation, invite } from "../src/server/plan/circle";
 import { addItem, checkItem, listItems } from "../src/server/plan/items";
 import { setStep } from "../src/server/plan/steps";
-import { inviteToken, mailTo, open, person, planFor } from "./world";
+import { inviteToken, mailTo, open, person, planFor, siteActor } from "./world";
 
 const ORIGIN = "http://localhost:3570";
 const MCP_URL = `${ORIGIN}/mcp`;
@@ -78,7 +78,12 @@ async function call(
 ): Promise<{ isError: boolean; json: Json }> {
   const r = await c.callTool({ name, arguments: args });
   const text = (r.content as { type: string; text: string }[])[0]?.text ?? "";
-  return { isError: r.isError === true, json: JSON.parse(text) };
+  // The SDK answers input that fails a tool's schema in plain words, not JSON.
+  try {
+    return { isError: r.isError === true, json: JSON.parse(text) };
+  } catch {
+    return { isError: r.isError === true, json: { message: text } };
+  }
 }
 
 describe("the connector", () => {
@@ -125,10 +130,19 @@ describe("the connector", () => {
     const names = (await read.listTools()).tools.map((t) => t.name).sort();
     expect(names).toEqual([
       "entry_kinds",
+      "find_entries",
       "get_entry",
       "list_entries",
       "list_plans",
+      "notes_waiting",
       "plan_overview",
+      "what_to_do_now",
+      "who_receives",
+    ]);
+    // A read-only connection isn't offered the prompt that writes.
+    expect((await read.listPrompts()).prompts.map((x) => x.name).sort()).toEqual([
+      "review_my_plan",
+      "what_to_do_now",
     ]);
     const both = await client(await connect(mom, ["read", "write"]));
     const tools = (await both.listTools()).tools;
@@ -205,6 +219,7 @@ describe("the connector", () => {
     const changed = await call(c, "change_entry", {
       entry_id: bank.id,
       values: { last4: "9921" },
+      rev: bank.rev,
       sharing: { now: "circle", after: "circle", people: [], incapacity: true },
     });
     expect(changed.isError).toBe(false);
@@ -221,6 +236,7 @@ describe("the connector", () => {
     const sneaky = await call(c, "change_entry", {
       entry_id: bank.id,
       values: { joint: "password: Bluebird77" },
+      rev: changed.json.rev,
     });
     expect(sneaky.isError).toBe(true);
     expect(sneaky.json.error).toBe("secret");
@@ -306,5 +322,179 @@ describe("the connector", () => {
     // No tool sets a step: that stays with the person, on the site.
     const tools = (await c.listTools()).tools.map((t) => t.name);
     expect(tools.some((t) => /step/i.test(t))).toBe(false);
+  });
+  it("builds a plan by talking: the next question, answers, and what's added isn't asked again", async () => {
+    const mom = await person("Margaret");
+    await planFor(mom);
+    const c = await client(await connect(mom, ["read", "write"]));
+    expect((await c.listPrompts()).prompts.map((x) => x.name)).toContain("work_on_my_plan");
+    const first = (await call(c, "plan_overview")).json;
+    expect(first.next).toMatchObject({ kind: expect.any(String), ask: expect.any(String) });
+
+    // One the person doesn't have: answered, and the next question comes back.
+    const skip = first.missing.find((q: Json) => q.other_answers?.includes("doesnt_apply"));
+    const answered = await call(c, "answer_question", { kind: skip.kind, answer: "doesnt_apply" });
+    expect(answered.isError).toBe(false);
+    expect(answered.json.saved).toMatch(/doesn't apply/);
+    expect(answered.json.next.kind).not.toBe(skip.kind);
+    const [ev] = await pg()<{ via: string }[]>`
+      select via from afterword.events where action = 'kind.skipped' and detail->>'kind' = ${skip.kind}
+      order by at desc limit 1`;
+    expect(ev?.via).toBe("assistant");
+    // Everyone has a name: that question takes no "doesn't apply", and says what to do instead.
+    const wrong = await call(c, "answer_question", { kind: "me", answer: "doesnt_apply" });
+    expect(wrong.json).toMatchObject({ error: "bad_answer" });
+    expect(wrong.json.message).toMatch(/add_entries/);
+
+    // What the assistant just added waits to be checked: it isn't asked about again.
+    const ask = (await call(c, "plan_overview")).json.next;
+    const kind = ask.kind === "me" ? "doctor" : ask.kind;
+    await call(c, "add_entries", {
+      entries: [{ kind: "doctor", values: { name: "Dr. Amy Ruiz", phone: "918-555-0142" } }],
+    });
+    const after = (await call(c, "plan_overview")).json;
+    expect(after.missing.map((q: Json) => q.kind)).not.toContain("doctor");
+    expect(after.added_waiting_for_check).toContain("Doctor");
+    expect(kind).toBeTruthy();
+
+    // One per plan: adding again would write over it, so the assistant is told to change it.
+    await call(c, "add_entries", { entries: [{ kind: "funeral", values: { body: "Burial" } }] });
+    const again = await call(c, "add_entries", {
+      entries: [{ kind: "funeral", values: { body: "Cremation" } }],
+    });
+    expect(again.json.results[0].saved).toBe(false);
+    expect(again.json.results[0].reason).toMatch(/change_entry/);
+
+    // A change needs the rev it read, and a stale one says how to recover.
+    const doc = (await call(c, "find_entries", { words: "ruiz" })).json.entries[0];
+    expect(doc).toMatchObject({ kind: "doctor", matched: expect.stringContaining("Ruiz") });
+    const norev = await call(c, "change_entry", { entry_id: doc.entry_id, values: { phone: "1" } });
+    expect(norev.isError).toBe(true);
+    expect(norev.json.message).toMatch(/rev/);
+    const stale = await call(c, "change_entry", {
+      entry_id: doc.entry_id,
+      values: { phone: "918-555-0199" },
+      rev: 99,
+    });
+    expect(stale.json.error).toBe("changed");
+    expect(stale.json.message).toMatch(/get_entry/);
+  });
+
+  it("finds who gets the truck, and shows only the planner who receives what", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    await addItem(p, {
+      kind: "vehicle",
+      values: { what: "2014 Ford F-150, blue", goes_to: "Tom, my grandson" },
+    });
+    const sarah = await person("Sarah");
+    await invite(p, true, { name: "Sarah Ellis", email: sarah.email, role: "helper" });
+    await acceptInvitation(await inviteToken(sarah.email), sarah);
+    const c = await client(await connect(mom, ["read"]));
+    const found = await call(c, "find_entries", { words: "the Ford" });
+    expect(found.json.entries[0]).toMatchObject({ kind: "vehicle" });
+    const truck = await call(c, "get_entry", { entry_id: found.json.entries[0].entry_id });
+    expect(truck.json.fields).toContainEqual(
+      expect.objectContaining({ key: "goes_to", value: "Tom, my grandson" }),
+    );
+    expect(truck.json.who_sees_this_entry).toEqual(expect.any(String));
+
+    const who = await call(c, "who_receives");
+    expect(who.isError).toBe(false);
+    expect(who.json.after_death).toHaveProperty("reaches_nobody");
+    expect(who.json.people_in_the_circle).toBe(1);
+    expect(JSON.stringify(who.json)).not.toContain("@");
+    const hers = await call(await client(await connect(sarah, ["read"])), "who_receives");
+    expect(hers.json.error).toBe("planner_only");
+    // Searching reaches only what the person can see.
+    const peek = await call(await client(await connect(sarah, ["read"])), "find_entries", {
+      words: "Ford",
+    });
+    expect(peek.json.total).toBe(0);
+  });
+
+  it("gives a son setting up his mother's plan the questions, and shows who hasn't said yes", async () => {
+    const tom = await person("Tom");
+    const planId = await createPlanFor(siteActor(tom), tom, {
+      name: "June Parker",
+      email: "june@example.com",
+      relationship: "mother",
+    });
+    const sarah = await person("Sarah");
+    await invite(await open(tom, planId), true, {
+      name: "Sarah Parker",
+      email: sarah.email,
+      role: "helper",
+    });
+    const c = await client(await connect(tom, ["read", "write"]));
+    const o = (await call(c, "plan_overview")).json;
+    expect(o.state).toMatch(/Being set up for June/);
+    expect(o.you_are).toMatch(/setting this plan up for June/);
+    expect(o.next).toBeDefined();
+    expect(o.circle).toContainEqual(
+      expect.objectContaining({
+        name: "Sarah Parker",
+        status: expect.stringMatching(/hasn't said yes/),
+      }),
+    );
+  });
+
+  it("keeps a new helper's own entries theirs on the site when added through Claude", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    const sarah = await person("Sarah");
+    await invite(p, true, { name: "Sarah Ellis", email: sarah.email, role: "helper" });
+    await acceptInvitation(await inviteToken(sarah.email), sarah);
+    // Money waits a week for a new helper, but not what she adds herself, however she adds it.
+    const c = await client(await connect(sarah, ["read", "write"]));
+    const added = await call(c, "add_entries", {
+      entries: [{ kind: "bank_account", values: { bank: "Arvest Bank", last4: "4417" } }],
+    });
+    expect(added.json.results[0].saved).toBe(true);
+    const onSite = await listItems(await open(sarah, p.plan.id), { includeDrafts: true });
+    expect(onSite.map((i) => i.kind.key)).toContain("bank_account");
+    await addItem(p, { kind: "bank_account", values: { bank: "First Federal" } });
+    const hers = (await call(c, "find_entries", { words: "bank" })).json.entries;
+    expect(hers.map((e: Json) => e.title)).toEqual([expect.stringContaining("Arvest")]);
+  });
+
+  it("gives the family what to do now after a death, and lets them take tasks on", async () => {
+    const mom = await person("Margaret");
+    const p = await planFor(mom);
+    await addItem(p, { kind: "bank_account", values: { bank: "First Federal" } });
+    const sarah = await person("Sarah");
+    await invite(p, true, { name: "Sarah Ellis", email: sarah.email, role: "helper" });
+    await acceptInvitation(await inviteToken(sarah.email), sarah);
+    const early = await call(await client(await connect(sarah, ["read"])), "what_to_do_now");
+    expect(early.json.error).toBe("not_after");
+
+    await pg()`update afterword.plans set release_state = 'death', released_at = now()
+               where id = ${p.plan.id}`;
+    const c = await client(await connect(sarah, ["read", "write"]));
+    const now = (await call(c, "what_to_do_now")).json;
+    const tasks = now.phases.flatMap((x: Json) => x.tasks);
+    const ssa = tasks.find((t: Json) => t.task_key === "ssa");
+    expect(ssa.status).toBe("nobody has taken it on");
+    expect(now.what_not_to_do.length).toBeGreaterThan(0);
+    expect(now.note).toMatch(/legal advice/i);
+    expect((await call(c, "plan_overview")).json.after_a_death).toMatch(/what_to_do_now/);
+
+    const marked = await call(c, "mark_task", { task_key: "ssa", action: "claim" });
+    expect(marked.json.status).toMatch(/talking with is doing it/);
+    // The rest of the family sees who's doing it, on the site too.
+    const tom = await person("Tom");
+    await pg()`update afterword.plans set release_state = 'none' where id = ${p.plan.id}`;
+    await invite(await open(mom, p.plan.id), true, {
+      name: "Tom Ellis",
+      email: tom.email,
+      role: "trusted",
+    });
+    await acceptInvitation(await inviteToken(tom.email), tom);
+    await pg()`update afterword.plans set release_state = 'death' where id = ${p.plan.id}`;
+    const his = (await call(await client(await connect(tom, ["read"])), "what_to_do_now")).json;
+    const seen = his.phases.flatMap((x: Json) => x.tasks).find((t: Json) => t.task_key === "ssa");
+    expect(seen.status).toBe("Sarah Ellis is doing it");
+    const done = await call(c, "mark_task", { task_key: "ssa", action: "done" });
+    expect(done.json.status).toMatch(/^done/);
   });
 });

@@ -81,6 +81,12 @@ export interface OpenPlan {
    * for its planner.
    */
   settingUp: boolean;
+  /**
+   * Who counts as this person when an entry says who added it: on the site and through each of
+   * their connected assistants. Set only while a new helper's first week holds entries back, so an
+   * entry they added through Claude stays theirs on the site, and the other way round.
+   */
+  selfIds?: string[];
 }
 
 export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
@@ -157,11 +163,21 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
       settling = false;
     }
   }
+  const selfIds = settling
+    ? [
+        `user:${userId}`,
+        ...(
+          await pg()<{ id: string }[]>`
+            select id from afterword.oauth_grants where user_id = ${userId}`
+        ).map((g) => `grant:${g.id}`),
+      ]
+    : undefined;
   return {
     plan,
     key,
     name,
     member,
+    selfIds,
     role: member.role,
     viewer: { memberId: member.id, role: member.role, executor: member.executor, settling },
     settlingUntil: settling ? settlingUntil : null,

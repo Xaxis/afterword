@@ -17,10 +17,14 @@ deleting or sending.
   when the assistant asked for write: a grant never exceeds what was asked); Allow or Don't allow;
   the person is emailed that it connected.
 - tokens (`/oauth/token`): code with PKCE, then rotating refresh tokens; access lasts an hour.
-- tools (`/mcp`, POST only, stateless JSON): `list_plans`, `plan_overview`, `entry_kinds`,
-  `list_entries`, `get_entry`, and with write `add_entries` and `change_entry`. Writes are saved as
-  needs checking with source `assistant`; secrets and unknown field keys are refused by name.
-  Reads are logged as `assistant.read` (tool name only).
+- tools (`/mcp`, POST only, stateless JSON): reads `list_plans`, `plan_overview` (next question,
+  missing, added waiting for check, readiness, notes, steps, stale entries, circle with status),
+  `entry_kinds`, `list_entries`, `find_entries`, `get_entry`, `who_receives` (planner only, no
+  outside addresses), `notes_waiting`, `what_to_do_now` (after a death); with write `add_entries`
+  (one-per-plan kinds refused with the id to change), `change_entry` (`rev` required),
+  `answer_question` and `mark_task`. Writes are saved as needs checking with source `assistant`;
+  secrets and unknown field keys are refused by name. Reads are logged as `assistant.read` (tool
+  name only). Prompts: `work_on_my_plan` (write only), `review_my_plan`, `what_to_do_now`.
 - disconnect: Settings, "Claude and ChatGPT", Disconnect.
 
 ## How to reach it
@@ -30,10 +34,15 @@ deleting or sending.
 
 ## How to check it
 
-Static: `test/mcp.test.ts` (401 and 405 and 403 at the door, read-only scope lists only reads, no
-tool reaches the circle/sharing/release/delete, drafts and secrets and unknown fields, sharing
-untouched, never a sign of life, other plans unreachable, trusted contacts read-only, a death
-release blocks writes, only a person checks an entry).
+Static: `test/mcp.test.ts` (401 and 405 and 403 at the door, read-only scope lists only reads and
+the prompts that don't write, no tool reaches the circle/sharing/release/delete, drafts and secrets
+and unknown fields, sharing untouched, never a sign of life, other plans unreachable, trusted
+contacts read-only, a death release blocks writes, only a person checks an entry; building a plan
+by talking with `next` and `answer_question`, what was just added isn't missing, one-per-plan kinds
+refused, `rev` required and a stale one says to read again; `find_entries` finds the truck and only
+what the person sees; `who_receives` is the planner's; a son setting a plan up gets the questions and
+sees who hasn't said yes; a new helper's entries added through Claude stay hers on the site; the
+family's `what_to_do_now` and `mark_task` after a death).
 
 Runtime (from `apps/web`):
 

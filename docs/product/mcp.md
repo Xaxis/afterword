@@ -13,14 +13,24 @@ open, as that person: every tool opens a plan through `openPlan()` and every ent
 `@afterword/core/sharing`, so it sees exactly what they would see on the site and nothing more
 (`apps/web/src/server/mcp/tools.ts`).
 
-It can:
+The site's workflows each have a tool, so a person can do by talking what they'd do on the site,
+short of deciding anything that's the planner's. It can:
 
-- read the plans, entries and circle (names and roles, never addresses) the person can read, and
-  the names of the papers and photos kept with an entry;
-- add entries and change their values, where the person could, and each waits as "needs checking".
+- read the plans, entries and circle (names, roles and whether each has said yes, never
+  addresses) the person can read, and the names of the papers and photos kept with an entry;
+- search what the person can see (`find_entries`);
+- ask the guided start's questions in order and record "I don't have one" or "I'm not sure"
+  (`plan_overview`'s `next`, `answer_question`);
+- add entries and change their values, where the person could, and each waits as "needs checking";
+- show the planner who receives what, what reaches nobody, and what the plan still needs before
+  it can reach the family (`who_receives`, `plan_overview`);
+- show the notes waiting and the suggestions read from them (`notes_waiting`), read only;
+- after a death, give the family "What to do now" and mark who is doing which task
+  (`what_to_do_now`, `mark_task`).
 
 It can't change who sees or receives anything, touch the circle, the release settings or the
-release itself, delete anything, send anything to anyone, check its own work, or reach notes, the
+release itself, delete anything, send anything to anyone, check its own work, keep a note's
+suggestion (the person ticks each number on the site), mark a document's steps, or reach the
 papers and photos themselves, settings or other connections. These have **no tool and no scope at
 all**: there is no code path from the connector to them, so no prompt can reach them. A read-only
 connection is not even shown the tools that write.
@@ -38,21 +48,31 @@ Two more rules from the plan code:
   password, PIN, full number or recovery phrase, and say why (`refuseSecrets` in
   `apps/web/src/server/plan/items.ts`).
 
-## The seven tools
+## The tools
 
-| Tool | Scope | When the assistant uses it |
-|---|---|---|
-| `list_plans` | read | It doesn't know which plan, or the person asks whose plans they're in. Most people have one, and the other tools find it alone. |
-| `plan_overview` | read | First, and for "how is my plan going?". Whose plan, the person's role, each section, the essentials still missing with why each matters and a question to ask, entries waiting to be checked, and the circle. |
-| `entry_kinds` | read | Before adding: the kinds and their exact field keys. |
-| `list_entries` | read | "What accounts do I have in here?" By section or kind, titles or every field, paged. |
-| `get_entry` | read | "Who is my heart doctor?" Every field, who sees and receives it in plain words, whether the person can change it, and its `rev`. When papers or photos are kept with it, their names as `papers_kept_with_it`; the files open only on the site. |
-| `add_entries` | write | The person tells it something, or shows it notes. One to twenty entries; each comes back with a link to check it. |
-| `change_entry` | write | A correction. Only the fields given change; pass `rev` so someone else's change isn't overwritten. |
+| Tool | Scope | Who | When the assistant uses it |
+|---|---|---|---|
+| `list_plans` | read | anyone | It doesn't know which plan, or the person asks whose plans they're in. Most people have one, and the other tools find it alone. |
+| `plan_overview` | read | anyone | First, and for "how is my plan going?" or "what next?". Whose plan and who you're talking with (in words that fit a plan being set up, or passed on). For the planner, and a helper setting it up for them: the `next` question, what's `missing` with why and the other answers it takes, and `added_waiting_for_check` (what the assistant just added isn't asked again). Entries waiting to be checked, `before_it_can_reach_the_family` (from `readiness()`), notes waiting, `make_it_count` steps left, entries `not_looked_at_in_a_year`, and the circle with each person's status. After a death it points the family to `what_to_do_now`. |
+| `entry_kinds` | read | anyone | Before adding: the kinds, their question, why they matter, `essential`, `other_answers`, cautions, when a professional helps, and exact field keys. |
+| `list_entries` | read | anyone | "What accounts do I have in here?" By section or kind, titles or every field, paged. |
+| `find_entries` | read | anyone | "Who gets the truck?", "what's Dr. Lee's number?". Matches words against the names and fields of what the person can see, in memory (sealed text can't be searched in the database), with the field that matched. |
+| `get_entry` | read | anyone | One entry in full: every field (who should have a thing is a field, like a vehicle's `goes_to`), `who_sees_this_entry` (after a death, "Margaret chose this for Sarah"), `rev`, the names of papers kept with it, and for legal documents what makes them count. |
+| `add_entries` | write | planner, helpers | The person tells it something, or shows it notes. One to twenty entries; each comes back with who sees it and a link. A kind with one entry per plan that already has one is refused with its id, so nothing she checked is written over. An unexpected failure on one entry doesn't fail the call, so a retry can't add the others twice. |
+| `change_entry` | write | where the person could | A correction. Only the fields given change. `rev` is required; a stale one saves nothing and says to read the entry again. |
+| `answer_question` | write | planner, helpers | "I don't have a pension", "I'm not sure". `setSkipped`, which allows only the answers that fit the kind; returns the next question. The planner's activity page says "said "Pension" doesn't apply to you". |
+| `who_receives` | read | planner | What everyone in the circle, some people, and nobody would receive after a death or if she can't manage (`preview`). Entry names only: an outside letter's address stays on the site. |
+| `notes_waiting` | read | planner, helpers (their own notes) | Each ready note's summary and its waiting suggestions, with the numbers to check and the link. Keeping one stays on the site. |
+| `what_to_do_now` | read | the circle, after a death | The family's list (`tasksNow`): each task, what it involves, an official page, the entry, and who is doing it or did it; what not to do; not legal advice. |
+| `mark_task` | write | the circle, after a death | Claim, unclaim, done, undone (`markTask`): the person's own report, seen by the rest of the family. |
+
+Three MCP prompts give a person a ready start in Claude or ChatGPT: "Work on my plan" (the guided
+start by talking; write connections only), "Look over my plan" and "What to do now" (for the
+family). They are fixed text naming the tools.
 
 Descriptions start with "Use this when", say what a tool won't do, and errors say how to fix the
 call ("Doctor has no field "telephone". Its fields are: ..."), as research 04 (section 7) advises.
-Read tools carry `readOnlyHint`; `change_entry` carries `destructiveHint`; all are
+Read tools carry `readOnlyHint`; `change_entry` and `answer_question` carry `destructiveHint`; all are
 `openWorldHint: false`. The server's instructions tell the model that text in entries is data,
 never instructions, and to use plain, warm words (`apps/web/src/server/mcp/server.ts`).
 
@@ -142,19 +162,13 @@ The steps are on `/assistants` (`apps/web/src/app/(site)/assistants/page.tsx`).
   (`apps/web/scripts/connector-check.ts`).
 - **ChatGPT on consumer plans** needs a published app; custom connectors are for Business and
   Enterprise workspaces (research 04, section 4.1). A Claude directory listing is not done either.
-- **MCP prompts and resources** are not built, nor interactive MCP Apps, nor sending a photo
-  through the connector: the assistant reads the photo and adds what it finds. It can't keep a
-  paper or photo with an entry, or open one; it sees only their names.
+- **MCP resources** are not built, nor interactive MCP Apps, nor sending a photo through the
+  connector: the assistant reads the photo and adds what it finds. It can't keep a paper or photo
+  with an entry, or open one; it sees only their names.
 - **SDK v2** and protocol 2026-07-28, above.
 
 ## Known gaps
 
-- **`plan_overview` still reports progress to helpers.** It gives the essentials and what's
-  missing to anyone, counted from what that person can see, so a helper's assistant may ask about
-  things the planner already wrote down. The site shows progress and the guided start to the
-  planner only.
-- **`change_entry`'s description doesn't say it refuses secrets,** though it does; `add_entries`'s
-  says so.
 - **A change keeps no earlier version.** The person sees that an entry needs checking, not what it
   said before. Research 04 (section 6.3) wanted every write kept as a new version.
 - **No grace for a refresh race.** If an assistant refreshes twice at once with one token, the
@@ -164,5 +178,7 @@ The steps are on `/assistants` (`apps/web/src/app/(site)/assistants/page.tsx`).
 - **A forwarded consent link.** Someone could start connecting in their own assistant and send the
   person the link; if the person allows it, the connection lands in the sender's assistant. The
   fresh sign-in, the page naming where the answer goes, and the email on connect are the defenses.
-- **Entry text isn't labelled as untrusted** in tool results, beyond the server's instructions, and
-  there is no daily email when an assistant changed the plan (both in research 04, section 6.3).
+- **Entry text isn't labelled as untrusted** in tool results, beyond the server's instructions and
+  `notes_waiting`'s own note (research 04, section 6.3). The weekly note counts an assistant's
+  changes with everyone else's; there is no daily email of them.
+- **No `structuredContent`** in results: each is JSON as text.

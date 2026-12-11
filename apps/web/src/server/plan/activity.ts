@@ -7,6 +7,7 @@
  * Views are recorded here: someone other than the planner opening an entry on the site, at most
  * once an hour per entry. An assistant's reads are recorded by the connector ("assistant.read").
  */
+import { kindOf } from "@afterword/core";
 import { pg } from "../db";
 import { logEvent } from "../events";
 import { AppError } from "../http";
@@ -34,7 +35,13 @@ const TOOL_WORDS: Record<string, string> = {
   plan_overview: "looked over your plan",
   list_entries: "looked through your entries",
   get_entry: "opened an entry",
+  find_entries: "searched your plan",
+  who_receives: "looked at who receives what",
+  notes_waiting: "looked at your notes waiting",
 };
+
+const kindWord = (d: Record<string, unknown>) =>
+  `"${kindOf(String(d.kind))?.label ?? "a question"}"`;
 
 /** Each action shown, as what someone did, given the entry's name where there is one. */
 const SAID: Record<string, (entry: string, detail: Record<string, unknown>) => string> = {
@@ -46,6 +53,9 @@ const SAID: Record<string, (entry: string, detail: Record<string, unknown>) => s
   "item.checked": (e) => `said ${e} is right`,
   "item.reviewed": (e) => `said ${e} is still right`,
   "item.steps_changed": (e) => `marked a step done on ${e}`,
+  "kind.skipped": (_, d) => `said ${kindWord(d)} doesn't apply to you`,
+  "kind.unsure": (_, d) => `marked ${kindWord(d)} as one to find out`,
+  "kind.unskipped": (_, d) => `took back an answer about ${kindWord(d)}`,
   "file.added": (e) => `added a paper or photo to ${e}`,
   "file.removed": (e) => `removed a paper or photo from ${e}`,
   "note.added": () => "added notes for Afterword to read",

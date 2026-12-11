@@ -154,6 +154,19 @@ const read = await answer("get_entry", { entry_id: added.results[0].entry_id });
 step(
   `get_entry: ${read.fields.map((f: { label: string; value: string }) => `${f.label}: ${f.value}`).join("; ")}`,
 );
+const found = await answer("find_entries", { words: "Connector Check" });
+if (!found.entries.some((e: { entry_id: string }) => e.entry_id === added.results[0].entry_id)) {
+  throw new Error("find_entries didn't find what was just added");
+}
+step(`find_entries: ${found.total} found, matched ${found.entries[0].matched}`);
+const who = await answer("who_receives");
+if (JSON.stringify(who).includes("@")) throw new Error("who_receives showed an address");
+step(
+  `who_receives: ${who.after_death.everyone_in_the_circle.length} to everyone, ${who.after_death.reaches_nobody.length} to nobody`,
+);
+const prompts = (await client.listPrompts()).prompts.map((x) => x.name);
+if (!prompts.includes("work_on_my_plan")) throw new Error(`prompts: ${prompts.join(", ")}`);
+step(`prompts: ${prompts.join(", ")}`);
 await client.close();
 
 // 5. Margaret finds what Claude added on her contents page, and says it's right.

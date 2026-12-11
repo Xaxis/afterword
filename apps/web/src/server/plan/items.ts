@@ -85,7 +85,7 @@ const titleAad = (id: string) => `item:${id}:title`;
 const entryOf = (p: OpenPlan, r: Pick<ItemRow, "sharing" | "section" | "created_by">): Entry => ({
   sharing: r.sharing,
   section: r.section,
-  mine: r.created_by === p.actor.id,
+  mine: !!r.created_by && (p.selfIds ?? [p.actor.id]).includes(r.created_by),
 });
 const dataAad = (id: string) => `item:${id}:data`;
 
