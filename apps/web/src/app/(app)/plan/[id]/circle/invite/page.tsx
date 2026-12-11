@@ -23,12 +23,15 @@ export default async function Invite({ params }: { params: Promise<{ id: string 
       <p className="text-lead mb-8 font-serif">
         {p.isPlanner
           ? "They'll get an email with a link. It only works for them, at that address."
-          : `${firstName(p.name)} will be asked first. Nobody is invited until ${firstName(p.name)} says yes.`}
+          : p.settingUp
+            ? `A helper is emailed now, and can add to the plan with you. A trusted contact waits until ${firstName(p.name)} takes the plan over and says yes.`
+            : `${firstName(p.name)} will be asked first. Nobody is invited until ${firstName(p.name)} says yes.`}
       </p>
       <div className="card card-pad">
         <InviteForm
           planId={id}
           isPlanner={p.isPlanner}
+          settingUp={p.settingUp}
           means={{
             helper: roleMeans("helper", p.isPlanner ? undefined : firstName(p.name)),
             trusted: roleMeans("trusted", p.isPlanner ? undefined : firstName(p.name)),

@@ -19,15 +19,17 @@ import {
   Send,
   Trash2,
   Undo2,
+  UserPlus,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Email } from "@/components/Email";
 import { Page } from "@/components/Page";
 import { Problem } from "@/components/Problem";
 import { Submit } from "@/components/Submit";
 import { Avatar, ChapterIcon, Pill, ProgressBar } from "@/components/ui";
 import { firstName, planTitle } from "@/server/plan/access";
-import { listMembers } from "@/server/plan/circle";
+import { listMembers, takeOverOffer } from "@/server/plan/circle";
 import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/server/plan/items";
 import { outsideSent } from "@/server/plan/letters";
 import { notesWaiting } from "@/server/plan/notes";
@@ -36,6 +38,7 @@ import { canConfirm, waitingReport } from "@/server/plan/release";
 import { pausedUntil } from "@/server/plan/safeguards";
 import { type EntrySteps, entrySteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
+import { offerPlan } from "./actions";
 import { takeBack } from "./release-actions";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +50,14 @@ export default async function Contents({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ joined?: string; takenback?: string; problem?: string; rest?: string }>;
+  searchParams: Promise<{
+    joined?: string;
+    takenback?: string;
+    problem?: string;
+    rest?: string;
+    yours?: string;
+    offered?: string;
+  }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -62,6 +72,7 @@ export default async function Contents({
     p.role !== "trusted" && p.state !== "death" ? entrySteps(p) : Promise.resolve([]),
     p.isPlanner && p.state === "death" ? outsideSent(p) : Promise.resolve([]),
   ]);
+  const offer = p.settingUp ? await takeOverOffer(p) : null;
   // "Make it count", a few lines: each kind once, with the next step most of its entries share.
   const unfinished = legal.filter((l) => l.next);
   const byKind = new Map<string, EntrySteps[]>();
@@ -99,12 +110,38 @@ export default async function Contents({
           good place to start.
         </p>
       ) : null}
+      {sp.yours && p.isPlanner ? (
+        <div role="status" className="inset inset-ok mb-6 space-y-3 font-sans text-[1.1875rem]">
+          <p>
+            This is your plan now. Everything in it says who added it: look through it when you
+            like, and change or remove anything.
+          </p>
+          <p>
+            From now on you decide who sees each part, and who receives what. The people who helped
+            set it up are still helpers; you can change that in your circle.
+          </p>
+          {members.some((m) => m.status === "waiting") ? (
+            <p>
+              <Link href={`/plan/${id}/circle`}>
+                Someone is waiting for your yes in your circle
+              </Link>
+              .
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {sp.joined && !p.isPlanner ? (
         <div role="status" className="inset inset-ok mb-6 space-y-3 font-sans text-[1.1875rem]">
           <p>
             Welcome. You're in {owner}'s circle now, as a {ROLE_NAME[p.role].toLowerCase()}
             {p.member.executor ? " and executor" : ""}.
           </p>
+          {p.settingUp ? (
+            <p>
+              This plan is being set up for {owner}. Add what you know: when {owner} takes it over,
+              it's {owner}'s to decide who sees each part.
+            </p>
+          ) : null}
           {p.role === "trusted" ? (
             <p>
               There's nothing you need to do now. If {owner} dies or can no longer manage, you'll be
@@ -154,7 +191,7 @@ export default async function Contents({
           </Link>
         </div>
       ) : null}
-      {sp.rest && p.isPlanner ? (
+      {sp.rest && (p.isPlanner || p.settingUp) ? (
         <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
           That's plenty for today. Everything you wrote is saved.
           {prog.next ? ` Next time, we'll pick up at ${prog.next.plural.toLowerCase()}.` : ""}
@@ -206,15 +243,55 @@ export default async function Contents({
     <Page wide>
       <header className="mb-8">
         <p className="running mb-1">
-          {p.isPlanner ? "Your plan" : `${owner}'s plan, shared with you`}
+          {p.isPlanner
+            ? "Your plan"
+            : p.settingUp
+              ? `You're setting this up for ${owner}`
+              : `${owner}'s plan, shared with you`}
         </p>
         <h1 className="text-h1">{planTitle(p.name)}</h1>
       </header>
       {notices}
 
       <div className="space-y-10">
+        {offer ? (
+          <section aria-labelledby="h-offer" className="card card-pad border-press">
+            <h2 id="h-offer" className="mb-2 flex items-center gap-3 text-h3">
+              <span className="icon-chip" aria-hidden="true">
+                <HeartHandshake className="size-6" strokeWidth={1.75} />
+              </span>
+              {offer.sentAt ? `${owner} is invited to take it over` : `When ${owner} is ready`}
+            </h2>
+            {offer.sentAt ? (
+              <p className="mb-4">
+                {sp.offered ? "Sent. " : ""}We emailed {owner} at <Email address={offer.email} /> on{" "}
+                {dateWords(offer.sentAt)}. When {owner} takes it over, it's {owner}'s to decide who
+                sees each part, and who receives what. Until then, nothing in it is passed on.
+              </p>
+            ) : (
+              <p className="mb-4">
+                When you've written down what you know, invite {owner} to take the plan over. Then
+                it's {owner}'s to decide who sees each part, and who receives what. Until then,
+                nothing in it is passed on to anyone.
+              </p>
+            )}
+            <form action={offerPlan}>
+              <input type="hidden" name="plan" value={id} />
+              {/* Secondary: filling the plan in is the page's one main thing to do. */}
+              <Submit kind="secondary" busy="Sending…">
+                {offer.sentAt ? "Send it again" : `Invite ${owner} to take it over`}
+              </Submit>
+            </form>
+            {offer.sentAt ? null : (
+              <p className="note mt-3">
+                We'll email <Email address={offer.email} />. Or sit with {owner} and open the email
+                together.
+              </p>
+            )}
+          </section>
+        ) : null}
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-          {p.isPlanner && p.state !== "death" ? (
+          {(p.isPlanner || p.settingUp) && p.state !== "death" ? (
             <section aria-labelledby="h-progress" className="card card-pad">
               <h2 id="h-progress" className="mb-1 font-serif text-[1.625rem] leading-tight">
                 {progressWords(prog)}
@@ -239,6 +316,25 @@ export default async function Contents({
             </section>
           ) : lead ? (
             <p className="text-lead font-serif">{lead}</p>
+          ) : null}
+          {p.isPlanner && p.state !== "death" && members.length === 1 ? (
+            <section aria-labelledby="h-help" className="card card-pad">
+              <h2 id="h-help" className="mb-2 flex items-center gap-3 text-h3">
+                <span className="icon-chip" aria-hidden="true">
+                  <UserPlus className="size-6" strokeWidth={1.75} />
+                </span>
+                Would someone like to help?
+              </h2>
+              <p className="note mb-4">
+                Invite a son, daughter or friend to add what they know. You decide what they see.
+              </p>
+              <Link
+                href={`/plan/${id}/circle/invite`}
+                className="button button-secondary button-block"
+              >
+                Invite someone to help
+              </Link>
+            </section>
           ) : null}
           {canWrite ? (
             <section aria-labelledby="h-notes" className="card card-pad">
@@ -479,7 +575,7 @@ export default async function Contents({
           </section>
         ) : null}
 
-        {p.isPlanner ? <Essentials planId={id} ess={ess} /> : null}
+        {p.isPlanner || p.settingUp ? <Essentials planId={id} ess={ess} /> : null}
 
         <div className="grid items-start gap-6 md:grid-cols-2">
           <section aria-labelledby="h-circle" className="card card-pad">
@@ -515,12 +611,12 @@ export default async function Contents({
                 </li>
               ))}
             </ul>
-            {p.isPlanner && members.length === 1 ? (
+            {(p.isPlanner && members.length === 1) || p.settingUp ? (
               <Link
                 href={`/plan/${id}/circle/invite`}
                 className="button button-secondary button-block"
               >
-                Invite someone
+                {p.settingUp ? "Invite someone to help" : "Invite someone"}
               </Link>
             ) : (
               <Link href={`/plan/${id}/circle`} className="button button-secondary button-block">
@@ -587,7 +683,7 @@ export default async function Contents({
                   </Link>
                 </li>
               ) : null}
-              {!p.isPlanner && p.state !== "death" && !waiting ? (
+              {!p.isPlanner && !p.settingUp && p.state !== "death" && !waiting ? (
                 <li>
                   <Link href={`/plan/${id}/report`} className="row-link">
                     <Bell aria-hidden="true" className="size-5 shrink-0 text-press" />

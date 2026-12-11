@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight, HeartHandshake } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -77,12 +77,17 @@ export default async function Plans({
                 <span>
                   <span className="font-serif text-[1.3125rem]">{i.title}</span>
                   <span className="block font-sans text-[1.0625rem] text-ink-soft">
-                    as a {ROLE_NAME[i.role].toLowerCase()}
+                    {i.role === "planner"
+                      ? "Started for you, to take over"
+                      : `as a ${ROLE_NAME[i.role].toLowerCase()}`}
                   </span>
                 </span>
                 <form action={acceptFromList}>
                   <input type="hidden" name="member" value={i.memberId} />
-                  <Submit busy="Joining…">Accept</Submit>
+                  <input type="hidden" name="role" value={i.role} />
+                  <Submit busy="Opening…">
+                    {i.role === "planner" ? "Take over my plan" : "Accept"}
+                  </Submit>
                 </form>
               </li>
             ))}
@@ -135,9 +140,9 @@ export default async function Plans({
                   <span className="min-w-0 flex-1">
                     <span className="block font-serif text-[1.375rem] leading-snug">{p.title}</span>
                     <span className="block font-sans text-[1.0625rem] text-ink-soft">
-                      You're a {ROLE_NAME[p.role].toLowerCase()}
-                      {p.executor ? " and executor" : ""}
-                      {p.state === "death" ? ". It has been passed on" : ""}
+                      {p.settingUp
+                        ? `You're setting it up for ${p.name.split(/\s+/)[0]}`
+                        : `You're a ${ROLE_NAME[p.role].toLowerCase()}${p.executor ? " and executor" : ""}${p.state === "death" ? ". It has been passed on" : ""}`}
                     </span>
                   </span>
                   <ChevronRight aria-hidden="true" className="size-6 shrink-0 text-ink-soft" />
@@ -147,6 +152,13 @@ export default async function Plans({
           </ul>
         </section>
       ) : null}
+
+      <p className="mb-10">
+        <Link href="/plans/new?for=someone" className="button button-secondary">
+          <HeartHandshake aria-hidden="true" className="size-5" />
+          Start a plan for someone else
+        </Link>
+      </p>
 
       {!own && !others.length && !invitations.length ? (
         <p className="note">

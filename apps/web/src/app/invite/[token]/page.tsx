@@ -49,21 +49,38 @@ export default async function InvitePage({
       <>
         <p className="running mb-2">An invitation</p>
         <h1 className="text-h1 mb-6">
-          {inv.role === "helper"
-            ? `${inv.inviter} has asked you to help with ${planTitle(inv.planName)}`
-            : `${inv.inviter} has asked you to be a trusted contact for ${planTitle(inv.planName)}`}
+          {inv.role === "planner"
+            ? `${inv.inviter} has started a plan for you`
+            : inv.role === "helper"
+              ? `${inv.inviter} has asked you to help with ${planTitle(inv.planName)}`
+              : `${inv.inviter} has asked you to be a trusted contact for ${planTitle(inv.planName)}`}
         </h1>
-        <p className="text-lead mb-6 font-serif">
-          Afterword is where {owner} is gathering what family will need one day: wishes, documents,
-          accounts and letters.
-        </p>
-        <dl className="mb-10">
-          <dt className="font-sans font-bold">
-            You'd be {inv.role === "helper" ? "a helper" : "a trusted contact"}
-            {inv.executor ? ", and the executor" : ""}
-          </dt>
-          <dd>{roleForInvitee(inv.role === "helper" ? "helper" : "trusted", owner)}</dd>
-        </dl>
+        {inv.role === "planner" ? (
+          <div className="mb-10 space-y-4">
+            <p className="text-lead font-serif">
+              {inv.inviter} has been writing down what your family will need one day: your wishes,
+              where your papers are, the people to call. It's your plan, in your name.
+            </p>
+            <p>
+              Nothing in it is passed on to anyone until you take it over. Then you decide who sees
+              each part, and who receives what after you die. You can change or remove anything.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="text-lead mb-6 font-serif">
+              Afterword is where {owner} is gathering what family will need one day: wishes,
+              documents, accounts and letters.
+            </p>
+            <dl className="mb-10">
+              <dt className="font-sans font-bold">
+                You'd be {inv.role === "helper" ? "a helper" : "a trusted contact"}
+                {inv.executor ? ", and the executor" : ""}
+              </dt>
+              <dd>{roleForInvitee(inv.role === "helper" ? "helper" : "trusted", owner)}</dd>
+            </dl>
+          </>
+        )}
         {inv.expired ? (
           <div className="problem">
             <h2>This invitation has run out</h2>
@@ -72,7 +89,10 @@ export default async function InvitePage({
         ) : right ? (
           <form action={accept}>
             <input type="hidden" name="token" value={token} />
-            <Submit busy="Joining…">Accept and open the plan</Submit>
+            <input type="hidden" name="role" value={inv.role} />
+            <Submit busy="Opening…">
+              {inv.role === "planner" ? "Take over my plan" : "Accept and open the plan"}
+            </Submit>
           </form>
         ) : viewer ? (
           <div className="inset">
@@ -112,10 +132,9 @@ export default async function InvitePage({
           </>
         )}
         <p className="note mt-12">
-          If you weren't expecting this, you can ignore it, or check with {owner} first. Nothing
-          happens unless you accept. You'd be{" "}
-          {inv.role === "helper" ? "a helper" : "a trusted contact"} only on{" "}
-          {planTitle(inv.planName)}.
+          {inv.role === "planner"
+            ? `If you weren't expecting this, check with ${inv.inviter} first. Nothing happens unless you take it over.`
+            : `If you weren't expecting this, you can ignore it, or check with ${owner} first. Nothing happens unless you accept. You'd be ${inv.role === "helper" ? "a helper" : "a trusted contact"} only on ${planTitle(inv.planName)}.`}
         </p>
       </>
     );

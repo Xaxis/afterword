@@ -465,6 +465,7 @@
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
+        "apps/web/test/started-for.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts",
         "apps/web/test/world.ts"
@@ -510,6 +511,7 @@
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
+        "apps/web/test/started-for.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts"
       ]
@@ -536,6 +538,7 @@
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
         "apps/web/test/sharing.test.ts",
+        "apps/web/test/started-for.test.ts",
         "apps/web/test/steps.test.ts",
         "apps/web/test/touch.test.ts"
       ]
@@ -655,7 +658,8 @@
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
         "apps/web/test/letters.test.ts",
-        "apps/web/test/safeguards.test.ts"
+        "apps/web/test/safeguards.test.ts",
+        "apps/web/test/started-for.test.ts"
       ]
     },
     {

@@ -39,7 +39,7 @@ export function SignInForm({
   next: string;
   again: boolean;
   /** Arriving from "Start your plan" or an invitation: likely nothing yet to sign back into. */
-  start?: "plan" | "invited";
+  start?: "plan" | "someone" | "invited";
   email: string;
 }) {
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -242,9 +242,11 @@ export function SignInForm({
           ? "Confirm it's you"
           : start === "plan"
             ? "Start your plan"
-            : start === "invited"
-              ? "Accept the invitation"
-              : "Sign in to Afterword"}
+            : start === "someone"
+              ? "Start a plan for someone"
+              : start === "invited"
+                ? "Accept the invitation"
+                : "Sign in to Afterword"}
       </h1>
       <p className="text-lead mb-8 font-serif">
         {again
@@ -296,7 +298,7 @@ export function SignInForm({
       ) : null}
       {start ? (
         <p className="mt-10 font-sans text-[1.125rem]">
-          {start === "plan"
+          {start === "plan" || start === "someone"
             ? "Already started one? This signs you back in too."
             : "Already have an account? This signs you in too."}
         </p>

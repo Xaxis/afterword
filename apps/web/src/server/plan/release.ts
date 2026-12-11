@@ -262,6 +262,13 @@ export async function makeReport(
 ): Promise<Report> {
   if (p.isPlanner)
     throw new AppError(400, "planner", "This is for the people around a plan, not its planner.");
+  if (p.settingUp) {
+    throw new AppError(
+      409,
+      "not_taken_over",
+      `${firstName(p.name)} hasn't taken this plan over yet, so nothing in it can be passed on.`,
+    );
+  }
   const kind = input.kind === "death" || input.kind === "incapacity" ? input.kind : null;
   if (!kind) throw new AppError(400, "bad_kind", "Choose what has happened.");
   if (p.state === "death") throw new AppError(409, "kept", "This plan has already been passed on.");

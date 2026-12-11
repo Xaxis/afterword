@@ -75,6 +75,12 @@ export interface OpenPlan {
   stopped: "report" | "incapacity" | null;
   /** A helper in their first week: when it ends (money and property shows from then). */
   settlingUntil: Date | null;
+  /**
+   * Started by someone else (a son or daughter) and not yet taken over by the person it's about:
+   * its helpers build it, nothing in it can be passed on, and who sees and receives what waits
+   * for its planner.
+   */
+  settingUp: boolean;
 }
 
 export const memberNameAad = (m: { id: string }) => `member:${m.id}:name`;
@@ -141,7 +147,10 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
             Math.max(member.settle_days ?? SETTLING_DAYS, SETTLING_DAYS) * 86_400_000,
         )
       : null;
-  const settling = !!settlingUntil && settlingUntil.getTime() > Date.now();
+  const settingUp = !plan.planner_user_id && plan.release_state === "none";
+  // While a plan is being set up, everything in it was written by its helpers: there's nothing of
+  // the planner's to hold back yet.
+  const settling = !settingUp && !!settlingUntil && settlingUntil.getTime() > Date.now();
   return {
     plan,
     key,
@@ -154,6 +163,7 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
     isPlanner,
     actor,
     stopped,
+    settingUp,
   };
 }
 
@@ -168,6 +178,8 @@ export async function listPlans(userId: string): Promise<
     executor: boolean;
     /** How often the planner hears about it (touch.ts); only meaningful to the planner. */
     nudgeMonths: number | null;
+    /** Being set up for someone who hasn't taken it over yet. */
+    settingUp: boolean;
   }[]
 > {
   const rows = await pg()<(PlanRow & { role: Role; executor: boolean })[]>`
@@ -187,6 +199,7 @@ export async function listPlans(userId: string): Promise<
       state: r.release_state,
       executor: r.executor,
       nudgeMonths: r.nudge_months,
+      settingUp: !r.planner_user_id && r.release_state === "none",
     };
   });
 }
@@ -229,6 +242,54 @@ export async function createPlan(
       values (${memberId}, ${id}, ${user.id}, ${user.email},
               ${seal(key, name, memberNameAad({ id: memberId }))}, 'planner', now(), now())`;
     await logEvent(actor, { planId: id, action: "plan.started", target: id }, tx);
+  });
+  return id;
+}
+
+/**
+ * Starts a plan for someone else, the person it's about: a son or daughter setting one up for a
+ * parent. The plan is theirs from the start, in their name, with a planner's seat waiting for them;
+ * the person starting it is its first helper. Nothing is emailed yet: `inviteToTakeOver` does that
+ * when the helper is ready.
+ */
+export async function createPlanFor(
+  actor: Actor,
+  user: { id: string; email: string },
+  input: { name: string; email: string; relationship?: string | null },
+): Promise<string> {
+  const name = input.name.trim().slice(0, 120);
+  const email = input.email.trim().toLowerCase();
+  if (email === user.email.toLowerCase()) {
+    throw new AppError(
+      400,
+      "own_email",
+      "That's your own email address. Give theirs, so the plan can be handed to them.",
+    );
+  }
+  const id = newId("p");
+  const { key, wrapped } = newPlanKey(id);
+  const planner = newId("m");
+  const helper = newId("m");
+  const relationship = input.relationship?.trim().slice(0, 120) || null;
+  const [existing] = await pg()<{ id: string }[]>`
+    select id from afterword.users where email = ${email}`;
+  await pg().begin(async (tx) => {
+    await tx`
+      insert into afterword.plans (id, planner_user_id, name_sealed, data_key)
+      values (${id}, null, ${seal(key, name, planNameAad(id))}, ${wrapped})`;
+    // The planner's seat: approved, waiting for them to take it over.
+    await tx`
+      insert into afterword.members (id, plan_id, user_id, email, name_sealed, relationship_sealed,
+                                     role, invited_by, approved_at)
+      values (${planner}, ${id}, ${existing?.id ?? null}, ${email},
+              ${seal(key, name, memberNameAad({ id: planner }))},
+              ${relationship ? seal(key, relationship, memberRelAad({ id: planner })) : null},
+              'planner', ${user.id}, now())`;
+    await tx`
+      insert into afterword.members (id, plan_id, user_id, email, name_sealed, role, accepted_at, approved_at)
+      values (${helper}, ${id}, ${user.id}, ${user.email},
+              ${seal(key, actor.label, memberNameAad({ id: helper }))}, 'helper', now(), now())`;
+    await logEvent(actor, { planId: id, action: "plan.started_for", target: id }, tx);
   });
   return id;
 }

@@ -8,6 +8,7 @@ import { OneAnswer } from "@/components/OneAnswer";
 import { Page } from "@/components/Page";
 import { Submit } from "@/components/Submit";
 import { ChapterIcon, ProgressBar } from "@/components/ui";
+import { firstName } from "@/server/plan/access";
 import { countKinds, skipsOf } from "@/server/plan/items";
 import { pagePlan } from "@/server/plan/page";
 import { skipKind } from "../actions";
@@ -30,8 +31,10 @@ export default async function Next({
   const sp = await searchParams;
   const { p } = await pagePlan(id, `/plan/${id}/next`);
   // The guided start is the planner's: a helper sees only part of the plan, so "what's missing"
-  // would ask them about things the planner already wrote down.
-  if (!p.isPlanner || p.state === "death") redirect(`/plan/${id}`);
+  // would ask them about things the planner already wrote down. While a plan is being set up for
+  // someone, its helpers wrote all of it, so they're the ones asked, on the planner's behalf.
+  if ((!p.isPlanner && !p.settingUp) || p.state === "death") redirect(`/plan/${id}`);
+  const owner = firstName(p.name);
   const tally = { counts: await countKinds(p), ...(await skipsOf(p)) };
   const missing = essentials(tally)
     .filter((e) => e.state === "missing")
@@ -111,6 +114,11 @@ export default async function Next({
         <div className="mb-5">
           <ChapterIcon section={section.key} large />
         </div>
+        {p.isPlanner ? null : (
+          <p className="mb-2 font-sans text-[1.0625rem] font-semibold text-ink-soft">
+            A question for {owner}: answer what you know
+          </p>
+        )}
         <h1 className="text-h1 mb-5">{next.prompt}</h1>
         <p className="text-lead mb-8 font-serif">{next.why}</p>
         <OneAnswer key={next.key}>
@@ -124,7 +132,7 @@ export default async function Next({
                 <input type="hidden" name="kind" value={next.key} />
                 <input type="hidden" name="back" value="next" />
                 <Submit kind="secondary" busy="Saving…">
-                  This doesn't apply to me
+                  {p.isPlanner ? "This doesn't apply to me" : `This doesn't apply to ${owner}`}
                 </Submit>
               </form>
             ) : null}
@@ -135,7 +143,7 @@ export default async function Next({
                 <input type="hidden" name="answer" value="not_sure" />
                 <input type="hidden" name="back" value="next" />
                 <Submit kind="secondary" busy="Saving…">
-                  I'm not sure
+                  {p.isPlanner ? "I'm not sure" : "Not sure yet"}
                 </Submit>
               </form>
             ) : null}

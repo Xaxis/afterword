@@ -90,6 +90,10 @@ export default async function Home() {
               See how it works
             </Link>
           </div>
+          <p className="mt-5 font-sans text-[1.125rem]">
+            Setting one up for a parent? <Link href="/signin?start=someone">Start it for them</Link>
+            , and they take it over when it's ready.
+          </p>
           <ul className="mt-8 flex list-none flex-wrap gap-x-6 gap-y-3 p-0 font-sans text-[1.125rem]">
             <li className="flex items-center gap-2">
               <Check aria-hidden="true" className="size-5 shrink-0 text-sage" strokeWidth={2.75} />

@@ -8,6 +8,13 @@ entry now and who receives it later.
 ## Sub-features
 
 - plans, new, welcome: the plans a person is in (theirs first); starting one; the first visit.
+  `/plans/new?for=someone` starts a plan for someone else (`createPlanFor`): the plan is theirs,
+  its planner's seat held for their address (`planner_user_id` null, `OpenPlan.settingUp`), the
+  starter its first helper, who answers the guided questions ("A question for June") and invites
+  helpers without a yes; "When June is ready" on the contents page sends the takeover email
+  (`inviteToTakeOver`); `/invite/<token>` then offers "Take over my plan" (`takeOver`), landing
+  on `?yours=1`. `scripts/for-someone-check.ts $PORT` drives it all; `test/started-for.test.ts`
+  holds the rules (no report, trusted contacts wait, a second own plan refused).
   Someone with no plan and no invitation goes from `/plans` straight to `/plans/new`.
   `scripts/first-visit.ts $PORT` walks a first visit on a phone (WIDTH=1280 for a computer) and
   shoots every screen in order into `.local/shots/first/`: read them as a newcomer would.

@@ -29,7 +29,8 @@ export default async function SignInPage({
   }>;
 }) {
   const sp = await searchParams;
-  const next = safeNext(sp.next);
+  // Starting a plan for a parent: straight to that form once signed in.
+  const next = sp.start === "someone" && !sp.next ? "/plans/new?for=someone" : safeNext(sp.next);
   const viewer = await getViewer();
   if (viewer && sp.again !== "1") redirect(next);
   return (
@@ -47,7 +48,9 @@ export default async function SignInPage({
                   ? "invited"
                   : sp.start === "1"
                     ? "plan"
-                    : undefined
+                    : sp.start === "someone"
+                      ? "someone"
+                      : undefined
             }
             email={viewer?.user.email ?? sp.email ?? ""}
           />

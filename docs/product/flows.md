@@ -678,3 +678,38 @@ recovery sheet ... If you weren't expecting that, check with Ruth."
 Not built from section 4.2: a code by text message (needs a text-message provider), helper-assisted
 recovery (a second vouch, a week's wait, 30 days of restricted use) and staff recovery with an ID
 check.
+
+## 21. A plan started for someone else
+
+A son or daughter setting up a plan for a parent (`/plans/new?for=someone`). "What is your full
+name?" carries a card under the form, "Starting one for someone else?", with **"Start a plan for
+someone else"**; "Your plans" always has it too, for a second parent.
+
+1. "Who are you starting a plan for?": "Their full name", "Their email address" ("We won't email
+   them until you say so. It's how they'll take the plan over."), "Who they are to you" (optional),
+   and "Your name" if we don't have it, "So they know who started it." Beside it, "How it works"
+   in three steps. Primary: **"Start their plan"**.
+2. `/plan/[id]/welcome`, "You've started June's plan.": it's June's, in June's name; we ask one
+   question at a time as we'd ask June; when you're ready, invite June to take it over; until then
+   nothing in it is passed on to anyone. Primary: **"Start with the first question"**.
+3. The guided start, as June's: "A question for June: answer what you know" above each question,
+   "This doesn't apply to June" and "Not sure yet". The first form starts with June's name filled
+   in.
+4. The contents page reads "You're setting this up for June", with the progress card and a card
+   "When June is ready" ("Invite June to take it over", secondary: filling it in is the main thing),
+   which once sent says when and to which address, with "Send it again". The circle card offers
+   "Invite someone to help": a helper is emailed at once; a trusted contact waits for June's yes.
+   No report link: nothing can be passed on.
+5. June's email: "Tom Parker has started a plan for you on Afterword", saying it's hers, nothing
+   is passed on until she takes it over, and then she decides who sees and receives what. Its page,
+   "Tom Parker has started a plan for you", has **"Take over my plan"** once she's signed in with
+   that address (from "Continue with ..." or "Your plans").
+6. She lands on her contents page: "This is your plan now. Everything in it says who added it ...
+   From now on you decide who sees each part, and who receives what. The people who helped set it
+   up are still helpers", and a link if a trusted contact is waiting for her yes. Tom is emailed
+   "June has taken over June's plan".
+
+A planner alone in her own circle sees "Would someone like to help?" beside "Have notes already?",
+with **"Invite someone to help"**.
+
+Driven by `for-someone-check.ts`; the rules by `test/started-for.test.ts`.

@@ -174,8 +174,10 @@ export async function invite(
   );
   const id = newId("m");
   const token = randomToken(32);
-  const byPlanner = p.isPlanner;
-  const executor = byPlanner ? !!input.executor : false;
+  // While a plan is being set up, its helpers bring in other helpers themselves: there's no planner
+  // yet to ask. A trusted contact, who confirms a death and receives, always waits for the planner.
+  const byPlanner = p.isPlanner || (p.settingUp && input.role === "helper");
+  const executor = p.isPlanner ? !!input.executor : false;
   const relationship = input.relationship?.trim().slice(0, 120) || null;
   const [user] = await pg()<
     { id: string }[]
@@ -203,11 +205,12 @@ export async function invite(
     );
     await touchPlan(p.plan.id, tx);
   });
-  const fromName = byPlanner ? firstName(p.name) : p.actor.label;
+  const fromName = p.isPlanner ? firstName(p.name) : p.actor.label;
   if (byPlanner) {
     await sendMail(inviteLetter(p, { email, role: input.role, executor }, token, fromName));
   } else {
-    // No invitation goes out yet: approveMember() sends a fresh one once the planner says yes.
+    // No invitation goes out yet: approveMember() sends a fresh one once the planner says yes. A
+    // plan being set up has no planner to email: they see it when they take it over.
     const planner = await plannerOf(p);
     if (planner) {
       await sendQuietly(
@@ -236,6 +239,129 @@ async function plannerOf(p: OpenPlan): Promise<{ email: string } | undefined> {
     select u.email from afterword.members m join afterword.users u on u.id = m.user_id
     where m.plan_id = ${p.plan.id} and m.role = 'planner' and m.removed_at is null`;
   return row;
+}
+
+const TAKE_OVER_DAYS = 30;
+
+/**
+ * Invites the person a plan is about to take it over: a helper setting it up sends it when they're
+ * ready, and again if it's lost. The link works for 30 days, for that address only.
+ */
+export async function inviteToTakeOver(p: OpenPlan): Promise<void> {
+  if (!p.settingUp || p.role !== "helper") {
+    throw new AppError(409, "not_setting_up", "This plan is already its planner's.");
+  }
+  const [m] = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and role = 'planner'
+      and removed_at is null and accepted_at is null`;
+  if (!m) throw new AppError(409, "taken", "This plan has been taken over already.");
+  const limited = await take([
+    { name: "invite-email-d", who: m.email, limit: 5, windowSec: 86_400 },
+  ]);
+  if (!limited.ok) {
+    throw new AppError(
+      429,
+      "slow_down",
+      "We've sent this invitation a few times today. Try tomorrow.",
+    );
+  }
+  const token = randomToken(32);
+  await pg()`
+    update afterword.members set invite_hash = ${sha256(token)}, invite_sent_at = now(),
+      invite_expires_at = ${new Date(Date.now() + TAKE_OVER_DAYS * 86_400_000)}
+    where id = ${m.id}`;
+  await logEvent(p.actor, { planId: p.plan.id, action: "plan.offered", target: m.id });
+  const planner = firstName(p.name);
+  await sendMail(
+    letter({
+      to: m.email,
+      subject: `${p.actor.label} has started a plan for you on Afterword`,
+      heading: `${p.actor.label} has started a plan for you`,
+      body: [
+        `${p.actor.label} has been writing down what your family will need one day: your wishes, where your papers are, the people to call. It's your plan, in your name, ${planner}.`,
+        "Nothing in it is passed on to anyone until you take it over. Then you decide who sees each part, and who receives what after you die. You can change or remove anything.",
+        `The link below works for ${TAKE_OVER_DAYS} days, and only when you sign in with this email address (${m.email}). There's no password: we email you a code.`,
+      ],
+      action: { label: "See your plan", url: `${env().PUBLIC_ORIGIN}/invite/${token}` },
+      footnote: `If you weren't expecting this, check with ${p.actor.label} first. Nothing happens unless you take it over.`,
+      key: `offer:${sha256(token).slice(0, 24)}`,
+    }),
+  );
+}
+
+/** When the person a plan is about was last invited to take it over, if they have been. */
+export async function takeOverOffer(
+  p: OpenPlan,
+): Promise<{ email: string; sentAt: Date | null } | null> {
+  if (!p.settingUp) return null;
+  const [m] = await pg()<MemberRow[]>`
+    select * from afterword.members where plan_id = ${p.plan.id} and role = 'planner'
+      and removed_at is null and accepted_at is null`;
+  return m ? { email: m.email, sentAt: m.invite_sent_at } : null;
+}
+
+/**
+ * The person a plan is about takes it over: their seat becomes theirs, the plan is in their hands
+ * from now on, and the helpers who set it up are told. A person has one plan of their own.
+ */
+async function takeOver(
+  planId: string,
+  memberId: string,
+  user: { id: string; email: string; name: string | null },
+) {
+  const [own] = await pg()<{ id: string }[]>`
+    select id from afterword.plans where planner_user_id = ${user.id}`;
+  if (own) {
+    throw new AppError(
+      409,
+      "has_plan",
+      "You already have a plan of your own on Afterword. Ask whoever started this one to add what they wrote to yours instead.",
+    );
+  }
+  const taken = await pg().begin(async (tx) => {
+    const rows = await tx`
+      update afterword.members set user_id = ${user.id}, accepted_at = now(), invite_hash = null
+      where id = ${memberId} and accepted_at is null and removed_at is null and role = 'planner'`;
+    if (!rows.count) return false;
+    await tx`update afterword.plans set planner_user_id = ${user.id}, planner_seen_at = now()
+             where id = ${planId} and planner_user_id is null`;
+    return true;
+  });
+  if (!taken) throw new AppError(409, "used", "This plan has been taken over already.");
+  const actor = {
+    id: `user:${user.id}`,
+    label: user.name?.trim() || user.email,
+    via: "site" as const,
+    userId: user.id,
+  };
+  await logEvent(actor, { planId, action: "plan.taken_over", target: memberId });
+  await touchPlan(planId);
+  const [plan] = await pg()<{ data_key: string; name_sealed: string }[]>`
+    select data_key, name_sealed from afterword.plans where id = ${planId}`;
+  const { openPlanKey, unseal } = await import("../crypto");
+  const name = unseal(
+    openPlanKey(planId, plan!.data_key),
+    plan!.name_sealed,
+    `plan:${planId}:name`,
+  );
+  const helpers = await pg()<{ email: string; id: string }[]>`
+    select email, id from afterword.members where plan_id = ${planId} and role = 'helper'
+      and removed_at is null and accepted_at is not null`;
+  for (const h of helpers) {
+    await sendQuietly(
+      letter({
+        to: h.email,
+        subject: `${firstName(name)} has taken over ${planTitle(name)}`,
+        heading: `${firstName(name)} has taken over ${planTitle(name)}`,
+        body: [
+          `The plan you helped set up is ${firstName(name)}'s now. You're still a helper: you can see and add to what ${firstName(name)} shares with helpers.`,
+          `From now on ${firstName(name)} decides who sees each part, and who receives what.`,
+        ],
+        action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
+        key: `taken-over:${memberId}:${h.id}`,
+      }),
+    );
+  }
 }
 
 /** The planner says yes to someone a helper invited: a fresh invitation goes out. */
@@ -507,6 +633,10 @@ export async function acceptInvitation(
     );
   }
   await requireJoinable(inv.planId);
+  if (inv.role === "planner") {
+    await takeOver(inv.planId, inv.memberId, user);
+    return inv.planId;
+  }
   const rows = await pg()`
     update afterword.members set user_id = ${user.id}, accepted_at = now(), invite_hash = null
     where id = ${inv.memberId} and accepted_at is null and removed_at is null`;
@@ -543,9 +673,13 @@ export async function acceptWaiting(
   if (!m || m.email !== user.email) {
     throw new AppError(404, "not_found", "That invitation isn't waiting any more.");
   }
-  const [where] = await pg()<{ plan_id: string }[]>`
-    select plan_id from afterword.members where id = ${memberId}`;
+  const [where] = await pg()<{ plan_id: string; role: MemberRow["role"] }[]>`
+    select plan_id, role from afterword.members where id = ${memberId}`;
   await requireJoinable(where!.plan_id);
+  if (where!.role === "planner") {
+    await takeOver(where!.plan_id, memberId, user);
+    return where!.plan_id;
+  }
   const rows = await pg()`
     update afterword.members set accepted_at = now(), invite_hash = null
     where id = ${memberId} and accepted_at is null`;

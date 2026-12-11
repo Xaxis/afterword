@@ -22,6 +22,7 @@ keeps a photo with an entry, downloads everything and deletes the plan.
 | Make it count | Each entry that needs signing, filing or a company's form, its steps tracked, its state's own rule; the front page names each kind once, and one page shows how far every entry has come | `test/steps.test.ts`, `scripts/pathway-check.ts` |
 | Papers and photos | A scan or photo kept with an entry, sealed, following the entry's sharing and release | `test/entry-files.test.ts`, `scripts/files-check.ts` |
 | The circle | Invite helpers and trusted contacts, name an executor, approve, change, remove | `test/plan.test.ts`, shots |
+| For someone else | A son or daughter starts a plan for a parent, builds it with the helpers they invite, then invites the parent to take it over; until then nothing in it can be passed on, and who sees and receives what waits for them | `test/started-for.test.ts`, `scripts/for-someone-check.ts` |
 | Passing it on | Report, a second person's confirmation, a wait the planner can stop with one press (the same link in every email), incapacity and death releases, and a living planner taking a plan back | `test/release.test.ts`, `scripts/release-check.ts`, `scripts/takeback-check.ts` |
 | Notes | Photos, PDFs or typed notes read into suggestions a person keeps or sets aside; secrets left out first | `test/notes.test.ts`, `scripts/notes-check.ts`, one real reading in `scripts/reader-check.ts` |
 | Notes by email | The planner gives the plan an address and chooses who may send | `test/notes-email.test.ts` (production waits on the owner, below) |

@@ -15,9 +15,16 @@ export default function ForFamilies() {
         </p>
         <h2>Their plan, in their name</h2>
         <p>
-          A plan belongs to the person it's about. Help them start it with their own email address.
-          Then they can invite you as a helper, and you can add to it together, from your own
-          account, wherever you are.
+          A plan belongs to the person it's about. There are two ways to begin. Sit with them while
+          they start it with their own email address, and they can invite you to help. Or start it
+          for them yourself: write down what you know, invite your brothers and sisters to add what
+          they know, and when it's ready, invite your parent to take it over. Until they do, nothing
+          in it is passed on to anyone, and once they have, it's theirs to decide who sees what.
+        </p>
+        <p>
+          <Link href="/signin?start=someone" className="button">
+            Start a plan for a parent
+          </Link>
         </p>
         <h2>Start small</h2>
         <p>
@@ -26,8 +33,8 @@ export default function ForFamilies() {
         </p>
         <h2>Let them decide</h2>
         <p>
-          Only the planner can invite people, decide who sees what, or change how the plan is passed
-          on. As a helper, you can add and correct things, and anything you change shows your name.
+          Only the planner decides who sees what, who receives what, or how the plan is passed on.
+          As a helper, you can add and correct things, and anything you change shows your name.
           Money details stay private to them unless they choose to share them with you.
         </p>
         <h2>Talk about the hard parts</h2>

@@ -72,7 +72,7 @@ puts on one or more helpers or trusted contacts.
 | Adds and changes entries and their papers, says "It's right" | Yes | Those they can see now | No |
 | Adds notes | Yes, sees all notes | Yes, sees their own | No |
 | Decides who sees and receives | Yes | No | No |
-| Invites someone | Yes | Yes, waits for the planner's yes | No |
+| Invites someone | Yes | Yes, waits for the planner's yes (a helper, at once, while it's being set up) | No |
 | Removes people, changes roles, marks executor | Yes | No | No |
 | Sets the release wait and notes by email | Yes | No | No |
 | Deletes the plan, or takes it back after a release | Yes | No | No |
@@ -94,6 +94,27 @@ during an incapacity release, and the release email.
 - Trusted contacts see others by name only, never their addresses.
 - Removing someone ends their access at once and takes them off every entry's "certain people".
 - Every change to the circle needs a sign-in from the last 15 minutes.
+
+**A plan started for someone else** (`createPlanFor` in `access.ts`, `inviteToTakeOver` and
+`takeOver` in `circle.ts`). A son or daughter can start a plan for a parent. The plan is the
+parent's from the first moment: in their name, with the planner's seat held for their address and
+nobody in it (`plans.planner_user_id` is null; `OpenPlan.settingUp`). The person who started it is
+its first helper, with a helper's powers and two more, both because there is nobody yet to ask:
+they invite other helpers without waiting for a yes, and they answer the guided questions. Until the
+planner takes the plan over:
+- nothing can be reported, so nothing can be passed on to anyone (`makeReport` refuses
+  `not_taken_over`);
+- a trusted contact can be suggested but waits for the planner's yes, like any helper's
+  suggestion, and only the planner marks an executor;
+- who sees and receives each entry, the release wait, removing people and deleting the plan stay the
+  planner's, so nobody can do them;
+- a helper's first week doesn't apply (there is nothing of the planner's to hold back), and the
+  keeping-in-touch emails, digests and alerts, which go to the planner's account, aren't sent.
+
+The planner takes it over from an emailed link like any invitation (30 days, for that address
+only), sent when the helper chooses. Taking it over fills the seat and sets the plan's planner in one
+transaction; the helpers are emailed. A person who already has a plan of their own can't take over
+a second one.
 
 ## Passing a plan on
 

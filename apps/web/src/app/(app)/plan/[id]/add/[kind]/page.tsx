@@ -62,7 +62,9 @@ export default async function Add({
           kindKey={kind.key}
           then={guided ? "next" : undefined}
           // She gave her full name to start the plan: never ask for it twice.
-          start={kind.key === "me" && p.isPlanner ? { legal_name: p.name } : undefined}
+          start={
+            kind.key === "me" && (p.isPlanner || p.settingUp) ? { legal_name: p.name } : undefined
+          }
           cancelHref={
             guided
               ? `/plan/${id}/next?after=${kind.key}`

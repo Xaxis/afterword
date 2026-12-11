@@ -14,10 +14,13 @@ const LABELS: Record<string, string> = {
 export function InviteForm({
   planId,
   isPlanner,
+  settingUp = false,
   means,
 }: {
   planId: string;
   isPlanner: boolean;
+  /** A plan being set up for someone: a helper's invitations go out at once. */
+  settingUp?: boolean;
   /** What a helper and a trusted contact do, in the words the circle page uses. */
   means: { helper: string; trusted: string };
 }) {
@@ -123,7 +126,9 @@ export function InviteForm({
           </label>
         </fieldset>
       ) : null}
-      <Submit busy="Sending…">{isPlanner ? "Send the invitation" : "Ask for a yes"}</Submit>
+      <Submit busy="Sending…">
+        {isPlanner || settingUp ? "Send the invitation" : "Ask for a yes"}
+      </Submit>
     </form>
   );
 }

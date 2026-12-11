@@ -116,7 +116,8 @@ export default async function Chapter({
           </ul>
         ) : skippedHere ? (
           <p className="mb-3 text-ink-soft">
-            {p.isPlanner ? "You said" : `${owner} said`} this doesn't apply.
+            {p.isPlanner ? "You said" : p.settingUp ? "It was marked as" : `${owner} said`}
+            {p.settingUp && !p.isPlanner ? " not applying." : " this doesn't apply."}
           </p>
         ) : unsureHere ? (
           <p className="mb-5 text-ink-soft">
@@ -124,7 +125,7 @@ export default async function Chapter({
             {p.isPlanner ? "you find" : "it's found"} out, add it
             {answersFor(k).includes("doesnt_apply") ? ", or say it doesn't apply." : "."}
           </p>
-        ) : p.isPlanner ? (
+        ) : p.isPlanner || p.settingUp ? (
           <p className="mb-5 text-ink-soft">{k.prompt}</p>
         ) : null}
         {canWrite ? (
@@ -257,7 +258,7 @@ export default async function Chapter({
               {written.length ? "Still to answer" : "Where to start"}
             </h2>
             <p className="note mb-4">
-              {p.isPlanner
+              {p.isPlanner || p.settingUp
                 ? "These are among the essentials: what families say they needed most."
                 : p.settlingUntil && SETTLING_SECTIONS.includes(sec.key)
                   ? `${owner} may have written some of these already. You'll see what ${owner} has shared from ${dateWords(p.settlingUntil)}.`
@@ -282,7 +283,7 @@ export default async function Chapter({
                 >
                   <div>
                     <h3 className="text-[1.125rem]">{named(k.plural)}</h3>
-                    {p.isPlanner ? <p className="note mt-1">{k.prompt}</p> : null}
+                    {p.isPlanner || p.settingUp ? <p className="note mt-1">{k.prompt}</p> : null}
                   </div>
                   <p className="-ml-1">
                     <Link href={`/plan/${id}/add/${k.key}`} className="link-button">

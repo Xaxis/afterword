@@ -93,7 +93,9 @@ export default async function Circle({
       <p className="text-lead mb-8 font-serif">
         {p.isPlanner
           ? "The people who help you now, and who receive what you've chosen for them after you die. Only you decide who is here and what they see."
-          : `The people ${owner} has asked to help now, and to receive what ${owner} chose for them after ${owner} dies. ${owner} decides who is here and what they see.`}
+          : p.settingUp
+            ? `You're setting this plan up for ${owner}. Anyone you invite as a helper can add to it with you. A trusted contact, who confirms a death and receives what ${owner} chose, waits until ${owner} takes the plan over and says yes.`
+            : `The people ${owner} has asked to help now, and to receive what ${owner} chose for them after ${owner} dies. ${owner} decides who is here and what they see.`}
       </p>
 
       {p.isPlanner && !viewer.fresh && canInvite ? (
@@ -177,11 +179,13 @@ export default async function Circle({
                   </p>
                 ) : null}
                 <p className="note mt-2">
-                  {m.status === "joined"
-                    ? roleMeans(m.role, p.isPlanner ? undefined : owner)
-                    : m.status === "invited"
-                      ? "Invited. They haven't accepted yet."
-                      : "The invitation ran out before they accepted."}
+                  {m.role === "planner" && m.status !== "joined"
+                    ? `It's ${owner}'s plan. ${owner} hasn't taken it over yet.`
+                    : m.status === "joined"
+                      ? roleMeans(m.role, p.isPlanner ? undefined : owner)
+                      : m.status === "invited"
+                        ? "Invited. They haven't accepted yet."
+                        : "The invitation ran out before they accepted."}
                 </p>
                 {p.isPlanner && !m.isYou && p.state !== "death" ? (
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -209,7 +213,11 @@ export default async function Circle({
         <p className="mb-12">
           <Link href={`/plan/${id}/circle/invite`} className="button">
             <UserPlus aria-hidden="true" className="size-5" strokeWidth={2.25} />
-            {p.isPlanner ? "Invite someone" : `Suggest someone to ${owner}`}
+            {p.isPlanner
+              ? "Invite someone"
+              : p.settingUp
+                ? "Invite someone to help"
+                : `Suggest someone to ${owner}`}
           </Link>
         </p>
       ) : null}

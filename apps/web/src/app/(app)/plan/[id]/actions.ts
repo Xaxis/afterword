@@ -13,6 +13,7 @@ import {
   approveMember,
   changeMember,
   invite,
+  inviteToTakeOver,
   removeMember,
   resendInvite,
 } from "@/server/plan/circle";
@@ -350,4 +351,18 @@ export async function deletePlan(form: FormData): Promise<void> {
   }
   revalidatePath("/plans");
   redirect("/plans?deleted=1");
+}
+
+/** A helper setting a plan up invites the person it's about to take it over, or again. */
+export async function offerPlan(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const { p } = await pagePlan(planId);
+  try {
+    await inviteToTakeOver(p);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`/plan/${planId}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(`/plan/${planId}`, "layout");
+  redirect(`/plan/${planId}?offered=1`);
 }

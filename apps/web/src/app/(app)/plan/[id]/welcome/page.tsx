@@ -17,6 +17,39 @@ export default async function Welcome({ params }: { params: Promise<{ id: string
   const { p, viewer } = await pagePlan(id, `/plan/${id}/welcome`);
   const prog = progress({ counts: await countKinds(p), ...(await skipsOf(p)) });
   const hasPasskey = (await listPasskeys(viewer.user.id)).length > 0;
+  const owner = firstName(p.name);
+  if (p.settingUp) {
+    return (
+      <Page>
+        <p className="running mb-2">{owner}'s plan is ready to fill in</p>
+        <h1 className="text-h1 mb-6">You've started {owner}'s plan.</h1>
+        <div className="mb-10 space-y-5">
+          <p>
+            It's {owner}'s plan, in {owner}'s name: a book with {SECTIONS.length} chapters, from{" "}
+            {owner}'s details and people to wishes and letters. Most people start with the {prog.of}{" "}
+            essentials, the things families say they needed most.
+          </p>
+          <p>
+            We'll ask one question at a time, as we'd ask {owner}. Write down what you know, skip
+            what you don't, and stop whenever you like. You can invite anyone else who can help.
+          </p>
+          <p>
+            When you're ready, invite {owner} to take it over. Then it's {owner}'s: {owner} decides
+            who sees each part, and who receives what. Until then, nothing in it is passed on to
+            anyone.
+          </p>
+        </div>
+        <div className="mb-12 flex flex-wrap items-center gap-3">
+          <Link href={`/plan/${id}/next`} className="button">
+            Start with the first question
+          </Link>
+          <Link href={`/plan/${id}`} className="button button-secondary">
+            Look at the contents first
+          </Link>
+        </div>
+      </Page>
+    );
+  }
   return (
     <Page>
       <p className="running mb-2">Your plan is ready</p>
