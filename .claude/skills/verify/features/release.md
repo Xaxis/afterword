@@ -21,11 +21,14 @@ and after a wait the planner can stop with one press, each part goes to the peop
 - here (`/here/[token]`): "I'm here" stops the report without signing in (a press, because mail
   scanners follow links). The link is the same in every email about one report (`hereToken`, an
   HMAC of its id), so the first email's link works after reminders. A used or ended link never
-  says all is well: it says to sign in, which stops anything still waiting.
+  says all is well: it says to sign in, to see where things stand. For a report that the planner
+  can't manage, the page and button say "I'm managing: stop this", and the press counts as her answer.
 - confirmation: the planner is mailed at once ("passed on unless you stop it"), and the
-  reminders on days 2, 4 and 6 count again from the confirmation. The planner opening their plan on the site stops it too; an
-  assistant's call does not.
-- release: incapacity opens only what the planner marked for it, and closes when they sign in, or
+  reminders on days 2, 4 and 6 count again from the confirmation. The planner opening their plan on the site stops a report of
+  their death; an assistant's call does not. A report that they can't manage stays: the contents page asks "Are you managing
+  your own affairs?" and only the press stops it (`managing` in release.ts, `managingNow` in release-actions.ts).
+- release: incapacity opens only what the planner marked for it, and closes when they press "I'm managing: make it
+  private again" (a visit leaves it open), or
   after 90 days (the cron's `ended`) unless a new report from day 60 renewed it; a
   death release passes each entry to its receivers (unchecked ones too, named "not yet checked"
   in the preview) and makes the plan read-only.
@@ -101,7 +104,8 @@ that server, so don't run it beside release-check.
 Proves it when: release-check prints its pass line (Tom, the demo's only trusted contact, reports a
 death and is made to name the funeral home; Sarah, a helper, sees it and has no confirm button;
 Margaret stops it from the link in her mail without signing in; Sarah reports that Margaret can't
-manage, Tom confirms, and Margaret opening her plan stops that too); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
+manage, Tom confirms, and Margaret opening her plan only asks her; once open, her press makes it private and Tom sees it
+closed; Sarah reports a death and Margaret's visit stops it); takeback-check prints `takeback check passed` (a throwaway plan marked passed on
 is taken back with one press); letters-check prints `letters check passed` (a throwaway plan's
 letter gets an address, the plan is marked passed on four days ago, the cron sends the mail, and a
 signed-out browser reads the letter at both widths; it erases its plan); touch-check prints `touch

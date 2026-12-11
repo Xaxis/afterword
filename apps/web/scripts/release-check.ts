@@ -2,8 +2,10 @@
  * Drives passing a plan on for real, in Chromium against the running app, on the demo plan
  * (scripts/demo.ts): Tom, her only trusted contact, tells Afterword that Margaret has died and must
  * name the funeral home; Sarah, a helper, sees it but can't confirm; Margaret stops it from the
- * link in her email without signing in. Then Sarah reports that Margaret can't manage, Tom
- * confirms it, and Margaret opening her plan stops that too. Screenshots each step into .local/shots.
+ * link in her email without signing in. Then Sarah reports that Margaret can't manage and Tom
+ * confirms it: Margaret opening her plan doesn't stop that, she's asked. Once it opens, she makes it
+ * private again with a press. Last, Sarah reports a death, and Margaret's visit stops it at once.
+ * Screenshots each step into .local/shots.
  * Clears the demo plan's reports first, so it can run again. Local only.
  *   heavy pnpm exec tsx scripts/release-check.ts [port]
  */
@@ -26,6 +28,7 @@ for (const who of [MOM, TOM, SARAH]) cookies.set(who, await sessionCookie(port, 
 const { pg, closeDb } = await import("../src/server/db");
 const { userByEmail } = await import("../src/server/auth/users");
 const { listPlans } = await import("../src/server/plan/access");
+const { runRelease } = await import("../src/server/plan/release");
 const mom = await userByEmail(MOM);
 const planId = (await listPlans(mom!.id)).find((x) => x.role === "planner")!.id;
 await pg()`delete from afterword.reports where plan_id = ${planId}`;
@@ -152,9 +155,42 @@ try {
   step("Sarah reported that Margaret can't manage, and Tom, a trusted contact, confirmed it");
   const margaret = await as(MOM);
   await margaret.page.goto(`${base}/plan/${planId}`);
+  await expectText(margaret.page, "Are you managing your own affairs?");
+  await expectText(margaret.page, "Sarah Ellis told Afterword");
+  await margaret.page.getByRole("button", { name: "I'm managing: stop this" }).waitFor();
+  await shot(margaret.page, "contents-asked");
+  await tom.page.goto(`${base}/plan/${planId}`);
+  await expectText(tom.page, "Sarah Ellis told Afterword that Margaret can no longer manage");
+  step("Margaret opening her plan didn't stop it: she's asked, and it's still waiting for Tom");
+
+  // The wait passes: what Margaret marked for it opens to her helpers and executor.
+  await runRelease(new Date(Date.now() + 31 * 86_400_000), [planId]);
+  await tom.page.goto(`${base}/plan/${planId}`);
+  await expectText(tom.page, "If Margaret tells Afterword they're managing again");
+  await margaret.page.goto(`${base}/plan/${planId}`);
+  await expectText(margaret.page, "your helpers and your executor can see what you chose to open");
+  await margaret.page.getByRole("link", { name: "See what they've looked at" }).waitFor();
+  await shot(margaret.page, "contents-opened");
+  const press = margaret.page.waitForURL(/managing=release/);
+  await margaret.page.getByRole("button", { name: "I'm managing: make it private again" }).click();
+  await press;
+  await expectText(margaret.page, "It's private to you again, and we've told your circle.");
+  await shot(margaret.page, "contents-managing");
+  await tom.page.goto(`${base}/plan/${planId}`);
+  if (await tom.page.getByText("If Margaret tells Afterword").count()) {
+    throw new Error("Tom still sees it open");
+  }
+  step("once open, Margaret made it private again with one press, and Tom sees it closed");
+
+  await sarah.page.goto(`${base}/plan/${planId}/report`);
+  await sarah.page.getByLabel("Margaret has died").check();
+  await sarah.page.getByLabel(/I understand/).check();
+  await sarah.page.getByRole("button", { name: "Tell Afterword" }).click();
+  await expectText(sarah.page, "asking Margaret's trusted contacts to confirm it");
+  await margaret.page.goto(`${base}/plan/${planId}`);
   await expectText(margaret.page, "Because you're here, we've stopped it");
   await shot(margaret.page, "contents-stopped");
-  step("Margaret opening her plan stopped it");
+  step("a report of her death stopped the moment Margaret opened her plan");
 
   const wide = await as(MOM, 1280);
   await wide.page.goto(`${base}/plan/${planId}/release`);

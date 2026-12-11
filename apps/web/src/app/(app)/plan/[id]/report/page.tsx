@@ -104,8 +104,11 @@ export default async function ReportPage({
                       ? `${r.confirmer.name === "you" ? "You" : r.confirmer.name} confirmed it. `
                       : ""}
                     On <LocalTime iso={r.releaseAt.toISOString()} as="date" />, each person can open
-                    what {owner} chose for them, unless {owner} signs in or someone says it's a
-                    mistake.
+                    what {owner} chose for them, unless{" "}
+                    {r.kind === "death"
+                      ? `${owner} signs in`
+                      : `${owner} tells us they're managing`}{" "}
+                    or someone says it's a mistake.
                   </>
                 ) : (
                   <>
@@ -116,7 +119,10 @@ export default async function ReportPage({
                         by <LocalTime iso={r.confirmBy.toISOString()} as="date" />
                       </>
                     ) : null}
-                    . In case it's a mistake, we've emailed {owner}: if {owner} signs in, it stops.
+                    .{" "}
+                    {r.kind === "death"
+                      ? `In case it's a mistake, we've emailed ${owner}: if ${owner} signs in, it stops.`
+                      : `We've emailed ${owner} too: if ${owner} tells us they're managing, it stops.`}
                   </>
                 )}
               </dd>
@@ -175,7 +181,7 @@ export default async function ReportPage({
               {canRenew
                 ? ` If ${owner} still can't manage, you can tell Afterword again below to keep it open for another ${INCAPACITY_DAYS} days.`
                 : ""}{" "}
-              If {owner} signs in, it becomes private again.
+              If {owner} tells Afterword they're managing again, it becomes private again.
             </p>
           ) : null}
           <p className="text-lead mb-8 font-serif">
@@ -245,10 +251,7 @@ export default async function ReportPage({
                   We email everyone in {owner}'s circle now. If they don't know yet, you may want to
                   tell them yourself first.
                 </li>
-                <li>
-                  In case it's a mistake, we email {owner} too, with a way to stop it. If {owner}{" "}
-                  signs in, it stops.
-                </li>
+                <li>We email {owner} too, with a way to stop it if it isn't so.</li>
                 <li>
                   {sole
                     ? `Nobody else can confirm it yet, so we wait twice as long, at least 14 days.`

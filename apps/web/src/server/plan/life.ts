@@ -1,10 +1,14 @@
 /**
  * The planner being here. The planner opening their plan on Afterword's site (never an assistant
- * answering whoever holds their Claude or ChatGPT account) stops a waiting report at once and ends
- * an incapacity release: cancelling never needs more proof than that
- * (docs/research/03-trust-release-security.md). Undoing a death release takes more: a deliberate
- * press after a fresh sign-in (release.ts, takeBackPlan). Everyone in the
- * circle is told. Kept apart from release.ts so openPlan() can call it without a cycle.
+ * answering whoever holds their Claude or ChatGPT account) stops a waiting report of their death at
+ * once: cancelling that never needs more proof (docs/research/03-trust-release-security.md).
+ *
+ * Being here says nothing about managing, though. A planner whose family reported she can no longer
+ * manage may still open her signed-in tablet every day, so a visit leaves an incapacity report or
+ * release as it is, and she's asked instead: her own press of "I'm managing" ends it (managingAgain).
+ * Undoing a death release takes more: a deliberate press after a fresh sign-in (release.ts,
+ * takeBackPlan). Everyone in the circle is told. Kept apart from release.ts so openPlan() can call
+ * it without a cycle.
  */
 import { pg } from "../db";
 import { env } from "../env";
@@ -43,9 +47,9 @@ async function tellCircle(
 /** Returns what it stopped, so the page can say so. */
 export async function signOfLife(
   actor: Actor,
-  plan: { id: string; release_state: string },
+  plan: { id: string },
   planName: string,
-): Promise<{ stopped: "report" | "incapacity" | null }> {
+): Promise<{ stopped: "report" | null }> {
   // "Check on me": any sign of the planner ends a round of check-ins. If the circle was asked to
   // check on them, the circle hears they're all right.
   const [round] = await pg()<{ circle_asked_at: Date | null }[]>`
@@ -69,47 +73,72 @@ export async function signOfLife(
       );
     }
   }
-  const stopped = await pg()<{ id: string; kind: string }[]>`
+  return { stopped: (await stopWaiting(actor, plan.id, planName, "death")) ? "report" : null };
+}
+
+/** Stops a waiting report of this kind, cancelled by the planner, and tells the circle. */
+async function stopWaiting(
+  actor: Actor,
+  planId: string,
+  planName: string,
+  kind: "death" | "incapacity",
+): Promise<boolean> {
+  const stopped = await pg()<{ id: string }[]>`
     update afterword.reports set status = 'cancelled', cancelled_at = now(), cancelled_by = ${actor.id},
       cancel_reason = 'planner', cancel_hash = null
-    where plan_id = ${plan.id} and status = 'waiting'
-    returning id, kind`;
-  if (stopped.length) {
-    await logEvent(actor, {
-      planId: plan.id,
-      action: "release.stopped",
-      target: stopped[0]!.id,
-      detail: { reason: "planner" },
-    });
-    await tellCircle(
-      plan.id,
-      planName,
-      `${first(planName)} is here: nothing will be passed on`,
-      [
-        `Someone told Afterword that ${first(planName)} ${stopped[0]!.kind === "death" ? "had died" : "could no longer manage their affairs"}. ${first(planName)} has since signed in, so we've stopped it. Nothing has been passed on.`,
-        "If you have questions, please talk with them directly.",
-      ],
-      `stopped:${stopped[0]!.id}`,
-    );
-    return { stopped: "report" };
-  }
-  if (plan.release_state === "incapacity") {
-    const ended = await pg()`
-      update afterword.plans set release_state = 'none', released_at = null
-      where id = ${plan.id} and release_state = 'incapacity'`;
-    if (ended.count) {
-      await logEvent(actor, { planId: plan.id, action: "release.incapacity_ended" });
-      await tellCircle(
-        plan.id,
-        planName,
-        `${first(planName)} is managing their own affairs again`,
-        [
-          `${first(planName)} has signed in to Afterword, so what was opened while they couldn't manage is private to them again.`,
-        ],
-        `incapacity-ended:${plan.id}:${Date.now()}`,
-      );
-      return { stopped: "incapacity" };
-    }
-  }
-  return { stopped: null };
+    where plan_id = ${planId} and status = 'waiting' and kind = ${kind}
+    returning id`;
+  if (!stopped.length) return false;
+  await logEvent(actor, {
+    planId,
+    action: "release.stopped",
+    target: stopped[0]!.id,
+    detail: { reason: "planner" },
+  });
+  const name = first(planName);
+  await tellCircle(
+    planId,
+    planName,
+    kind === "death"
+      ? `${name} is here: nothing will be passed on`
+      : `${name} is managing: nothing will be opened`,
+    [
+      kind === "death"
+        ? `Someone told Afterword that ${name} had died. ${name} has since signed in, so we've stopped it. Nothing has been passed on.`
+        : `Someone told Afterword that ${name} could no longer manage their affairs. ${name} has told us they're managing, so we've stopped it. Nothing has been opened.`,
+      "If you have questions, please talk with them directly.",
+    ],
+    `stopped:${stopped[0]!.id}`,
+  );
+  return true;
+}
+
+/**
+ * The planner's own "I'm managing my affairs": a press, never a visit. It stops a waiting report
+ * that they can't manage, or ends an incapacity release, and the circle is told. Whoever reported
+ * it can't report again for 30 days, as after any report the planner stopped.
+ */
+export async function managingAgain(
+  actor: Actor,
+  plan: { id: string },
+  planName: string,
+): Promise<"report" | "release" | null> {
+  // A report renewing an open release can be waiting too: "I'm managing" answers both.
+  const stopped = await stopWaiting(actor, plan.id, planName, "incapacity");
+  const ended = await pg()`
+    update afterword.plans set release_state = 'none', released_at = null
+    where id = ${plan.id} and release_state = 'incapacity'`;
+  if (!ended.count) return stopped ? "report" : null;
+  await logEvent(actor, { planId: plan.id, action: "release.incapacity_ended" });
+  await tellCircle(
+    plan.id,
+    planName,
+    `${first(planName)} is managing their own affairs again`,
+    [
+      `${first(planName)} has told Afterword they're managing their own affairs again, so what was opened while they couldn't manage is private to them again.`,
+      "If you have questions, please talk with them directly.",
+    ],
+    `incapacity-ended:${plan.id}:${Date.now()}`,
+  );
+  return "release";
 }

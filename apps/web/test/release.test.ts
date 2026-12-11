@@ -5,7 +5,9 @@ import { addItem, listItems } from "../src/server/plan/items";
 import {
   confirmReport,
   makeReport,
+  managing,
   preview,
+  reportByLink,
   runRelease,
   stopByLink,
   stopReport,
@@ -136,7 +138,7 @@ describe("passing a plan on", () => {
     expect(await waitingReport(await open(b.tom, b.planId))).toBeNull();
   });
 
-  it("opens only what's marked for incapacity, and closes it when the planner returns", async () => {
+  it("opens only what's marked for incapacity, and closes it only when the planner says so", async () => {
     const { mom, tom, sarah, planId } = await family();
     const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
     await confirmReport(await open(tom, planId), r.id);
@@ -149,9 +151,53 @@ describe("passing a plan on", () => {
       "doctor",
       "funeral",
     ]);
+    // Margaret opening her signed-in tablet isn't an answer: it stays open, and she's asked.
     const mp = await open(mom, planId);
-    expect(mp.stopped).toBe("incapacity");
+    expect(mp.stopped).toBeNull();
+    expect(mp.state).toBe("incapacity");
+    expect((await open(tom, planId)).state).toBe("incapacity");
+    // An assistant can't answer for her.
+    await expect(
+      managing({ ...mp, actor: { ...mp.actor, via: "assistant" } }),
+    ).rejects.toMatchObject({ code: "planner_only" });
+    await expect(managing(await open(tom, planId))).rejects.toMatchObject({ code: "planner_only" });
+    // Her own press does, and the circle is told.
+    expect(await managing(mp)).toBe("release");
     expect((await open(tom, planId)).state).toBe("none");
+    expect((await mailTo(sarah.email)).at(-1)?.subject).toBe(
+      "Margaret is managing their own affairs again",
+    );
+  });
+
+  it("asks the planner about a report that they can't manage, instead of stopping it on a visit", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    const r = await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    // Her letter says how to stop it, without promising that signing in does.
+    const alert = (await mailTo(mom.email)).at(-1)!.text;
+    expect(alert).toContain("You can also stop it from your plan on Afterword.");
+    expect(alert).not.toContain("Signing in to Afterword stops it");
+    const mp = await open(mom, planId);
+    expect(mp.stopped).toBeNull();
+    expect((await waitingReport(await open(tom, planId)))?.id).toBe(r.id);
+    // A visit didn't block Sarah from anything; Margaret's press stops it, and then Sarah waits.
+    expect(await managing(mp)).toBe("report");
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
+    expect((await mailTo(tom.email)).at(-1)?.subject).toBe(
+      "Margaret is managing: nothing will be opened",
+    );
+    await expect(
+      makeReport(await open(sarah, planId), { kind: "incapacity" }),
+    ).rejects.toMatchObject({ code: "too_soon" });
+  });
+
+  it("counts the emailed link as the planner's answer to a report that they can't manage", async () => {
+    const { mom, tom, sarah, planId } = await family();
+    await makeReport(await open(sarah, planId), { kind: "incapacity" });
+    const token = linkIn((await mailTo(mom.email)).at(-1)!.text);
+    expect(await reportByLink(token)).toEqual({ kind: "incapacity" });
+    expect(await stopByLink(token)).toMatchObject({ planName: "Margaret Ellis" });
+    expect(await reportByLink(token)).toBeNull();
+    expect(await waitingReport(await open(tom, planId))).toBeNull();
   });
 
   it("shows the planner what each person would receive, and what reaches nobody", async () => {

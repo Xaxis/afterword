@@ -35,12 +35,12 @@ import { outsideSent } from "@/server/plan/letters";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
 import { readiness } from "@/server/plan/ready";
-import { canConfirm, waitingReport } from "@/server/plan/release";
+import { canConfirm, incapacityDates, waitingReport } from "@/server/plan/release";
 import { pausedUntil } from "@/server/plan/safeguards";
 import { type EntrySteps, entrySteps } from "@/server/plan/steps";
 import { dateWords, ROLE_NAME } from "@/server/plan/words";
 import { offerPlan } from "./actions";
-import { takeBack } from "./release-actions";
+import { managingNow, takeBack } from "./release-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Contents" };
@@ -58,6 +58,7 @@ export default async function Contents({
     rest?: string;
     yours?: string;
     offered?: string;
+    managing?: string;
   }>;
 }) {
   const { id } = await params;
@@ -67,7 +68,9 @@ export default async function Contents({
     countKinds(p),
     skipsOf(p),
     listMembers(p),
-    p.isPlanner ? null : waitingReport(p),
+    // The planner's visit has already stopped a report of their death: what's left waiting for
+    // them is one that they can't manage, which they're asked about.
+    p.isPlanner && p.state !== "none" ? null : waitingReport(p),
     notesWaiting(p),
     listItems(p, { includeDrafts: true }),
     p.role !== "trusted" && p.state !== "death" ? entrySteps(p) : Promise.resolve([]),
@@ -112,6 +115,13 @@ export default async function Contents({
     p.role === "trusted" || p.state === "death" ? rows.filter((r) => r.entries > 0) : rows;
 
   const paused = p.role === "helper" ? null : pausedUntil(p);
+  // Someone said the planner can't manage: they're asked, never assumed, either way.
+  const opened = p.isPlanner ? incapacityDates(p) : null;
+  const ask =
+    p.isPlanner && (opened || waiting?.kind === "incapacity")
+      ? { opened, report: waiting?.kind === "incapacity" ? waiting : null }
+      : null;
+  const forCare = all.filter((i) => i.sharing.incapacity).length;
   const notices = (
     <>
       {p.state === "death" && !p.isPlanner ? (
@@ -196,12 +206,60 @@ export default async function Contents({
       ) : null}
       {p.stopped ? (
         <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
-          {p.stopped === "report"
-            ? "Someone told Afterword that you had died or could no longer manage. Because you're here, we've stopped it, and told your circle. Nothing was passed on."
-            : "Welcome back. What was opened while you couldn't manage is private to you again, and we've told your circle."}
+          Someone told Afterword that you had died. Because you're here, we've stopped it, and told
+          your circle. Nothing was passed on.
         </p>
       ) : null}
-      {waiting ? (
+      {ask ? (
+        <section aria-labelledby="h-managing" className="card card-pad border-press mb-6">
+          <h2 id="h-managing" className="mb-2 flex items-center gap-3 text-h3">
+            <span className="icon-chip" aria-hidden="true">
+              <HeartHandshake className="size-6" strokeWidth={1.75} />
+            </span>
+            Are you managing your own affairs?
+          </h2>
+          {ask.report ? (
+            <p className="mb-3">
+              {ask.report.reporter.name} told Afterword on {dateWords(ask.report.createdAt)} that
+              you might need help managing things for a while.{" "}
+              {ask.report.releaseAt
+                ? `From ${dateWords(ask.report.releaseAt)}, your helpers and your executor can see what you chose to open if you can't manage.`
+                : "If one of your trusted contacts agrees, your helpers and your executor can see what you chose to open if you can't manage."}
+            </p>
+          ) : ask.opened ? (
+            <p className="mb-3">
+              Your trusted contacts told Afterword you might need help managing things for a while.
+              So until {dateWords(ask.opened.ends)}, your helpers and your executor can see what you
+              chose to open if you can't manage
+              {forCare ? `: ${forCare === 1 ? "one entry" : `${forCare} entries`}` : ""}, such as
+              bills, doctors and insurance. Nothing meant for after you die is open.
+            </p>
+          ) : null}
+          <p className="mb-5">
+            If you're glad of the help, you don't need to do anything. If you're managing on your
+            own, it's yours to stop, and we'll tell your circle.
+          </p>
+          <form action={managingNow} className="mb-4">
+            <input type="hidden" name="plan" value={id} />
+            <Submit busy="One moment…">
+              {ask.report ? "I'm managing: stop this" : "I'm managing: make it private again"}
+            </Submit>
+          </form>
+          {ask.opened ? (
+            <Link href={`/plan/${id}/activity`} className="font-sans text-[1.1875rem]">
+              See what they've looked at
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
+      {sp.managing && p.isPlanner && !ask ? (
+        <p role="status" className="inset inset-ok mb-6 font-sans text-[1.1875rem]">
+          {sp.managing === "report"
+            ? "Stopped. Nothing will be opened, and we've told your circle."
+            : "It's private to you again, and we've told your circle."}
+        </p>
+      ) : null}
+      {waiting && !p.isPlanner ? (
         <div role="status" className="inset inset-press mb-6">
           <p className="mb-3 font-sans text-[1.1875rem]">
             {waiting.reporter.name === "you" ? "You" : waiting.reporter.name} told Afterword that{" "}
@@ -255,7 +313,7 @@ export default async function Contents({
     p.state === "death" && !p.isPlanner
       ? `${owner} wrote these down for the family, and chose these for you. Take your time: nothing in it will change.`
       : p.state === "incapacity" && !p.isPlanner
-        ? `${owner} chose to open these to you while ${owner} can't manage. When ${owner} signs in again, these become private again.`
+        ? `${owner} chose to open these to you while ${owner} can't manage. If ${owner} tells Afterword they're managing again, these become private again.`
         : p.role === "helper"
           ? `This is what ${owner} has shared with you so far. Add what you know: ${owner} decides who sees it.`
           : !p.isPlanner

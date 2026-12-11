@@ -6,6 +6,7 @@ import { isNextSignal, messageFor, pagePlan } from "@/server/plan/page";
 import {
   confirmReport,
   makeReport,
+  managing,
   setWait,
   stopReport,
   takeBackPlan,
@@ -98,4 +99,20 @@ export async function takeBack(form: FormData): Promise<void> {
   }
   revalidatePath(back, "layout");
   redirect(`${back}?takenback=1`);
+}
+
+/** The planner's own "I'm managing my affairs": stops a report that they can't, or ends a release. */
+export async function managingNow(form: FormData): Promise<void> {
+  const planId = str(form, "plan");
+  const back = `/plan/${planId}`;
+  let what: "report" | "release" | null = null;
+  try {
+    const { p } = await pagePlan(planId, back);
+    what = await managing(p);
+  } catch (e) {
+    if (isNextSignal(e)) throw e;
+    redirect(`${back}?problem=${encodeURIComponent(messageFor(e))}`);
+  }
+  revalidatePath(back, "layout");
+  redirect(`${back}?managing=${what ?? "ended"}`);
 }

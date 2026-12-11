@@ -50,7 +50,8 @@ export default async function ReleasePage({
       <h1 className="text-h1 mb-4">How your plan is passed on</h1>
       <p className="text-lead mb-8 font-serif">
         Nothing is passed on until Afterword is told, one of your trusted contacts confirms it, and
-        a wait has passed. If you sign in at any point, it stops.
+        a wait has passed. If you sign in at any point, a report of your death stops. If someone
+        says you can no longer manage, you'll be asked when you sign in, and one press stops it.
       </p>
 
       <section aria-labelledby="h-steps" className="card card-pad mb-6">

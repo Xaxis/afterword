@@ -71,8 +71,8 @@ export interface OpenPlan {
   state: ReleaseState;
   isPlanner: boolean;
   actor: Actor;
-  /** What the planner's arrival just stopped: a waiting report, or an incapacity release. */
-  stopped: "report" | "incapacity" | null;
+  /** What the planner's arrival just stopped: a waiting report of their death. */
+  stopped: "report" | null;
   /** A helper in their first week: when it ends (money and property shows from then). */
   settlingUntil: Date | null;
   /**
@@ -126,17 +126,14 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
   const key = openPlanKey(plan.id, plan.data_key);
   const isPlanner = member.role === "planner";
   const name = unseal(key, plan.name_sealed, planNameAad(plan.id));
-  let stopped: "report" | "incapacity" | null = null;
+  let stopped: "report" | null = null;
   // The planner being here is what "they're still with us" looks like to the release rules. Only
   // their own visit counts: an assistant answering whoever holds their Claude or ChatGPT account
   // must never stop a release.
   if (isPlanner && actor.via === "site") {
     await pg()`update afterword.plans set planner_seen_at = now() where id = ${plan.id}
                and (planner_seen_at is null or planner_seen_at < now() - interval '10 minutes')`;
-    if (plan.release_state !== "death") {
-      stopped = (await signOfLife(actor, plan, name)).stopped;
-      if (stopped === "incapacity") plan.release_state = "none";
-    }
+    if (plan.release_state !== "death") stopped = (await signOfLife(actor, plan, name)).stopped;
   }
   // A new helper waits a week before seeing money and property (research 03, section 5.4), counted
   // from when they said yes: an invitation is always approved before it can be accepted.

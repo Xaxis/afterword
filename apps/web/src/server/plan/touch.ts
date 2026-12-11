@@ -122,7 +122,7 @@ export async function fineByLink(token: string): Promise<{ planName: string } | 
   const { signOfLife } = await import("./life");
   await signOfLife(
     { id: `user:${r.planner_user_id}`, label: planName, via: "site", userId: r.planner_user_id },
-    { id: r.id, release_state: "none" },
+    { id: r.id },
     planName,
   );
   await pg()`update afterword.plans set planner_seen_at = now() where id = ${r.id}`;

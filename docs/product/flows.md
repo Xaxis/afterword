@@ -341,7 +341,9 @@ Margaret checking Claude's entry on the site).
 
 Rules: `apps/web/src/server/plan/release.ts` and `life.ts`. The planner reads them on
 `/plan/[id]/release`, "How your plan is passed on": "Nothing is passed on until Afterword is told, one
-of your trusted contacts confirms it, and a wait has passed. If you sign in at any point, it stops."
+of your trusted contacts confirms it, and a wait has passed. If you sign in at any point, a report
+of your death stops. If someone says you can no longer manage, you'll be asked when you sign in, and
+one press stops it."
 With fewer than two trusted contacts, the page says what that means and offers "Invite a trusted
 contact".
 
@@ -394,8 +396,9 @@ with "Save the wait" (fresh sign-in). Everyone is told the date.
 - She opens the emailed link, `/here/[token]`, "Are you all right?", and presses **"I'm here: stop
   this"**. No sign-in; a press, so a mail scanner following the link can't stop anything. Then
   "Thank you. It's stopped." A link with nothing left to stop says "This link has nothing waiting
-  to stop", tells her that signing in stops anything still waiting, and offers **"Sign in to
-  Afterword"**.
+  to stop", tells her that signing in shows where things stand and lets her stop anything still
+  waiting, and offers **"Sign in to Afterword"**. For a report that she can't manage, the page
+  says so and its button is **"I'm managing: stop this"**.
 - Anyone in the circle presses "It's a mistake: stop this" (the reporter: "Take back my report"), a
   secondary button, since stopping is the safe choice.
 
@@ -428,9 +431,13 @@ opening "We're writing because Margaret Ellis has died." The plan is read-only f
 "This plan is now kept as it was." Only a living planner can undo it (section 13).
 
 **Incapacity is different.** Helpers and the executor see what the planner marked "Let my helpers and
-executor see it" (health and money entries, by default). The plan stays editable, and it all closes
-the moment the planner signs in: "Welcome back. What was opened while you couldn't manage is private
-to you again." Otherwise it lasts 90 days: the report page says "Margaret's plan is open to the
+executor see it" (health and money entries, by default). The plan stays editable for her. Her visit
+doesn't close it: a card at the top asks "Are you managing your own affairs?", says what's open and
+until when ("Nothing meant for after you die is open"), says "If you're glad of the help, you don't
+need to do anything", and offers **"I'm managing: make it private again"** and "See what they've
+looked at". One press closes it: "It's private to you again, and we've told your circle." While the
+report still waits, the same card names who reported it, and the button is **"I'm managing: stop
+this"**. Otherwise it lasts 90 days: the report page says "Margaret's plan is open to the
 people who look after things until March 9, 2027", and from day 60 offers "Margaret still can't
 manage: keep the plan open for another 90 days", a new report that is confirmed like any other and
 starts 90 days again. On day 90 without one, it closes, and everyone in the circle and the planner
@@ -467,8 +474,8 @@ touch yourself." Primary: **"It's me: take my plan back"**.
 
 Opening the plan is not enough, unlike stopping a waiting report: after a real death someone else
 may be using her signed-in tablet. It takes a fresh sign-in and a press (`takeBackPlan`,
-`apps/web/src/server/plan/release.ts`). An incapacity release needs none of this; it ends when she
-signs in.
+`apps/web/src/server/plan/release.ts`). An incapacity release needs no fresh sign-in; it ends
+when she presses "I'm managing" (section 12).
 
 Driven by `takeback-check.ts` (a throwaway plan marked passed on, its planner sees what happened,
 presses once, and the plan is hers again).

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Page } from "@/components/Page";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Submit } from "@/components/Submit";
+import { reportByLink } from "@/server/plan/release";
 import { stopIt } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,8 @@ export default async function Here({
 }) {
   const { token } = await params;
   const sp = await searchParams;
+  const report = sp.done || sp.gone ? null : await reportByLink(token);
+  const managing = report?.kind === "incapacity";
   return (
     <>
       <SiteHeader signedIn={false} />
@@ -38,8 +41,8 @@ export default async function Here({
             <h1 className="text-h1 mb-6">This link has nothing waiting to stop</h1>
             <p className="mb-4">
               It was used already, or what it was about has ended. If you are worried that someone
-              has told Afterword you have died or can no longer manage, sign in: that stops anything
-              still waiting, straight away, and shows you where things stand.
+              has told Afterword you have died or can no longer manage, sign in. You'll see where
+              things stand, and you can stop anything still waiting.
             </p>
             <p>
               <Link href="/signin" className="button">
@@ -51,12 +54,15 @@ export default async function Here({
           <>
             <h1 className="text-h1 mb-6">Are you all right?</h1>
             <p className="text-lead mb-8 font-serif">
-              Someone told Afterword that you have died, or can no longer manage. If you're reading
-              this, press the button and we'll stop it.
+              {managing
+                ? "Someone told Afterword that you can no longer manage your own affairs. If you're managing them yourself, press the button and we'll stop it."
+                : "Someone told Afterword that you have died, or can no longer manage. If you're reading this, press the button and we'll stop it."}
             </p>
             <form action={stopIt}>
               <input type="hidden" name="token" value={token} />
-              <Submit busy="Stopping…">I'm here: stop this</Submit>
+              <Submit busy="Stopping…">
+                {managing ? "I'm managing: stop this" : "I'm here: stop this"}
+              </Submit>
             </form>
           </>
         )}

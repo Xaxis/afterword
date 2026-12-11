@@ -11,12 +11,14 @@
  * - The planner is emailed at once with a link that stops it without signing in (the same link in
  *   every email about the report), again on days 2, 4 and 6, and when it is confirmed, after which
  *   the reminders count again from the confirmation. The planner opening their plan on the site
- *   stops it too (life.ts). Anyone in the circle can say it's a mistake, which stops it, and
- *   everyone is told who did.
+ *   stops a report of their death too (life.ts). A report that they can't manage stops only when
+ *   they press "I'm managing": a visit from a signed-in tablet isn't an answer to that. Anyone in
+ *   the circle can say it's a mistake, which stops it, and everyone is told who did.
  * - Once confirmed, the plan's wait (7 days unless the planner chose 3 to 30) runs. When it is
  *   over, each person can open what the planner chose for them. After a death the plan is kept
  *   read-only unless the living planner takes it back (takeBackPlan); an incapacity release ends
- *   when the planner signs in, or after 90 days unless a new report renews it (from day 60).
+ *   when the planner presses "I'm managing" (managing), or after 90 days unless a new report
+ *   renews it (from day 60).
  * - Someone whose report the planner stopped can't report again for 30 days.
  */
 import { createHmac } from "node:crypto";
@@ -231,6 +233,10 @@ function plannerLetter(
   confirmed?: { by?: string; opens: Date },
 ) {
   const planner = firstName(p.name);
+  const stopToo =
+    kind === "death"
+      ? "Signing in to Afterword stops it too."
+      : "You can also stop it from your plan on Afterword.";
   return letter({
     to: "",
     subject: confirmed
@@ -244,8 +250,8 @@ function plannerLetter(
         ? `${reporter} told Afterword that you have died. ${planner}, if you're reading this, it's a mistake, and you can stop it with one click.`
         : `${reporter} told Afterword that you can no longer manage your own affairs. If that's not so, you can stop it with one click.`,
       confirmed
-        ? `${confirmed.by ? `${confirmed.by} has confirmed it. ` : ""}Unless you stop it, on ${dateWords(confirmed.opens)} each person you chose can open what you chose for them. Signing in to Afterword stops it too.`
-        : `If one of your trusted contacts confirms it, each person you chose can open what you chose for them ${p.plan.wait_days} days later. Signing in to Afterword stops it too.`,
+        ? `${confirmed.by ? `${confirmed.by} has confirmed it. ` : ""}Unless you stop it, on ${dateWords(confirmed.opens)} each person you chose can open what you chose for them. ${stopToo}`
+        : `If one of your trusted contacts confirms it, each person you chose can open what you chose for them ${p.plan.wait_days} days later. ${stopToo}`,
       `If you're reading this email for ${planner}, you don't need to do anything.`,
     ],
     action: { label: "I'm here: stop this", url: `${env().PUBLIC_ORIGIN}/here/${token}` },
@@ -288,7 +294,7 @@ export async function makeReport(
     throw new AppError(
       429,
       "too_soon",
-      `${firstName(p.name)} signed in after your last report, so you can't make another for 30 days. If you're worried, please contact them, or someone close to them.`,
+      `${firstName(p.name)} stopped your last report, so you can't make another for 30 days. If you're worried, please contact them, or someone close to them.`,
     );
   }
   const others = await confirmers(p.plan.id, p.member.id);
@@ -370,7 +376,9 @@ export async function makeReport(
           able.has(o.id)
             ? `Before anyone can open what ${planner} chose for them, one of ${planner}'s trusted contacts needs to confirm it. You can: open Afterword to confirm it, or to say it isn't true, and it stops.`
             : `Before anyone can open what ${planner} chose for them, one of ${planner}'s trusted contacts needs to confirm it. If it isn't true, you can say so in Afterword, and it stops.`,
-          `In case this is a mistake, we have emailed ${planner} too. If ${planner} signs in, it stops at once.`,
+          kind === "death"
+            ? `In case this is a mistake, we have emailed ${planner} too. If ${planner} signs in, it stops at once.`
+            : `We have emailed ${planner} too. If ${planner} tells us they're managing, it stops.`,
         ],
         action: {
           label: able.has(o.id) ? "Confirm, or say it's a mistake" : "Open Afterword",
@@ -436,7 +444,9 @@ export async function confirmReport(p: OpenPlan, reportId: string): Promise<void
         subject: `${who} has confirmed it`,
         heading: `${who} has confirmed it`,
         body: [
-          `On ${dateWords(opensOn(p))}, each person can open what ${planner} chose for them, unless ${planner} signs in or someone in the circle says it's a mistake.`,
+          r.kind === "death"
+            ? `On ${dateWords(opensOn(p))}, each person can open what ${planner} chose for them, unless ${planner} signs in or someone in the circle says it's a mistake.`
+            : `On ${dateWords(opensOn(p))}, each person can open what ${planner} chose for them, unless ${planner} tells us they're managing or someone in the circle says it's a mistake.`,
           "We'll email you then.",
         ],
         action: { label: "Open Afterword", url: `${env().PUBLIC_ORIGIN}/plan/${p.plan.id}/report` },
@@ -487,7 +497,19 @@ export async function stopReport(p: OpenPlan, reportId: string, why?: string): P
   }
 }
 
-/** The planner's "I'm here" link from the email: stops a waiting report without signing in. */
+/** What a planner's "I'm here" link is about, so its page can say so; null once it has ended. */
+export async function reportByLink(token: string): Promise<{ kind: Report["kind"] } | null> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const [r] = await pg()<{ kind: Report["kind"] }[]>`
+    select kind from afterword.reports where cancel_hash = ${sha256(token)} and status = 'waiting'`;
+  return r ?? null;
+}
+
+/**
+ * The planner's "I'm here" link from the email: stops a waiting report without signing in. Pressing
+ * it is the planner's own answer, so for a report that they can't manage it counts as "I'm
+ * managing", which a visit never does.
+ */
 export async function stopByLink(token: string): Promise<{ planName: string } | null> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const [r] = await pg()<
@@ -506,10 +528,24 @@ export async function stopByLink(token: string): Promise<{ planName: string } | 
     via: "site",
     userId: r.planner_user_id,
   };
-  const { signOfLife } = await import("./life");
-  await signOfLife(actor, { id: r.plan_id, release_state: "none" }, planName);
+  const { managingAgain, signOfLife } = await import("./life");
+  await signOfLife(actor, { id: r.plan_id }, planName);
+  if (r.kind === "incapacity") await managingAgain(actor, { id: r.plan_id }, planName);
   await pg()`update afterword.plans set planner_seen_at = now() where id = ${r.plan_id}`;
   return { planName };
+}
+
+/**
+ * The planner's "I'm managing my own affairs": stops a report that they can't, or ends an
+ * incapacity release. Only the planner, on Afterword's site, by pressing it: never an assistant,
+ * and never just a visit.
+ */
+export async function managing(p: OpenPlan): Promise<"report" | "release" | null> {
+  if (!p.isPlanner || p.actor.via !== "site") {
+    throw new AppError(403, "planner_only", "Only the planner can do this.");
+  }
+  const { managingAgain } = await import("./life");
+  return managingAgain(p.actor, p.plan, p.name);
 }
 
 /**
@@ -884,7 +920,7 @@ async function tellRecipients(
               ]
             : [
                 `${planner} chose to open some of their plan to you if they couldn't manage their own affairs, so you can look after things for them.`,
-                `When ${planner} signs in again, it becomes private to them again. Otherwise it stays open for ${INCAPACITY_DAYS} days, until ${dateWords(new Date(releasedAt.getTime() + INCAPACITY_DAYS * DAY))}, unless a trusted contact tells Afterword again and another confirms it.`,
+                `If ${planner} tells Afterword they're managing their own affairs again, it becomes private to them again. Otherwise it stays open for ${INCAPACITY_DAYS} days, until ${dateWords(new Date(releasedAt.getTime() + INCAPACITY_DAYS * DAY))}, unless a trusted contact tells Afterword again and another confirms it.`,
               ],
         action: { label: `Open ${planTitle(name)}`, url: `${env().PUBLIC_ORIGIN}/plan/${planId}` },
         key: `released:${reportId}:${m.id}`,

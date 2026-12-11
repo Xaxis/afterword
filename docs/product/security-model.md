@@ -134,15 +134,21 @@ cancellation can be fixed and a wrong release cannot, so stopping is easy and re
    one report carries the same "I'm here: stop this" link (`hereToken`, an HMAC of the report's
    id, stored only as a hash), so an older email still works. The link works without signing in
    and takes a press, so a mail scanner can't stop a report. A link with nothing left to stop says
-   to sign in, which stops anything still waiting.
+   to sign in, to see where things stand and stop anything still waiting.
 4. **Wait.** Once confirmed, 7 days unless the planner chose 3, 14 or 30.
-5. **Stop.** The planner opening their plan on the site, or pressing the link, stops it. Anyone in
-   the circle can say it's a mistake, and everyone is told who did. A reporter the planner stopped
-   can't report again for 30 days.
+5. **Stop.** The planner opening their plan on the site stops a report of their death; so does
+   pressing the link. A report that they can no longer manage stops only when they press "I'm
+   managing: stop this", on the contents page or from the link: being signed in on a tablet says
+   nothing about managing, and a parent with dementia may open hers every day. Anyone in the
+   circle can say it's a mistake, and everyone is told who did. A reporter the planner stopped
+   can't report again for 30 days; a visit never blocks anyone.
 6. **Release.** Each person can open what the planner chose for them, with the papers and photos
    kept with it. After a death the plan is kept read-only. An incapacity release opens only entries
-   marked for it, to helpers and the executor, and ends when the planner signs in, or after 90
-   days unless a new, confirmed report from day 60 renews it (research 03, section 1.7).
+   marked for it, to helpers and the executor, and ends when the planner presses "I'm managing:
+   make it private again", or after 90 days unless a new, confirmed report from day 60 renews it
+   (research 03, section 1.7). Research 03 has her sign-in end it; we ask instead, for the reason
+   in step 5, and her answer is one press, never a test: she keeps her rights, and ending it is
+   hers. The circle is told either way.
 7. **Take back.** A living planner can undo a release after a death: "It's me: take my plan back"
    on the contents page. It needs a sign-in from the last 15 minutes and a press, never a mere
    visit, because someone else may be using her signed-in tablet after a real death
