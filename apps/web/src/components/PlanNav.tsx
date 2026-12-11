@@ -1,7 +1,7 @@
 "use client";
 
 import { SECTIONS } from "@afterword/core";
-import { BookOpen, Camera, Printer, Scale, Send, Users } from "lucide-react";
+import { BookOpen, Camera, ClipboardCheck, Printer, Scale, Send, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CHAPTER_ICONS } from "./ui";
@@ -16,7 +16,7 @@ export function PlanNav({
 }: {
   planId: string;
   /** Which of the plan's other places are this person's: the rest aren't offered. */
-  places: { count: boolean; notes: boolean; release: boolean };
+  places: { count: boolean; notes: boolean; release: boolean; after: boolean };
 }) {
   const path = usePathname();
   const base = `/plan/${planId}`;
@@ -51,6 +51,7 @@ export function PlanNav({
         <p className="mt-6 mb-2 px-3 text-[1rem] font-semibold text-ink-soft">Around the plan</p>
         <ul className="list-none space-y-0.5 p-0">
           {item(`${base}/circle`, "The circle", Users)}
+          {places.after ? item(`${base}/after`, "What to do now", ClipboardCheck) : null}
           {places.count ? item(`${base}/count`, "Make it count", Scale) : null}
           {places.notes ? item(`${base}/notes`, "Notes and photos", Camera) : null}
           {places.release ? item(`${base}/release`, "Passing it on", Send) : null}

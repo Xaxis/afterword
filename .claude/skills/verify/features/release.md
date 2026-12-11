@@ -3,7 +3,7 @@
 When the planner dies or can no longer manage, the circle reports it, a second person confirms,
 and after a wait the planner can stop with one press, each part goes to the people chosen.
 
-<!-- covers: page:/plan/[id]/report, page:/plan/[id]/release, page:/here/[token], page:/fine/[token], api:GET /api/cron/release, page:/letter/[token], api:GET /letter/[token]/file/[file] -->
+<!-- covers: page:/plan/[id]/report, page:/plan/[id]/after, page:/plan/[id]/release, page:/here/[token], page:/fine/[token], api:GET /api/cron/release, page:/letter/[token], api:GET /letter/[token]/file/[file] -->
 
 ## Sub-features
 
@@ -85,6 +85,11 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/letter/xxxxxxxxxxxxxxxx
 curl -s localhost:$PORT/api/cron/release -H 'authorization: Bearer local-cron-secret-0123456789'
 curl -s -o /dev/null -w '%{http_code}\n' localhost:$PORT/api/cron/release
 ```
+
+- after (`/plan/[id]/after`, `server/plan/after.ts`, `afterTasks` in core): "What to do now" once a
+  plan is passed on after a death, for the circle (never the planner): tasks built from what each
+  person receives, taken on and marked done (`after_tasks`, migration 0014); `test/after.test.ts`,
+  `packages/core/test/after.test.ts`; after-visit drives Tom taking one on and Sarah seeing it.
 
 `scripts/after-visit.ts $PORT` walks a death end to end on a phone, for reading as the family would:
 a son reports it, the planner and the circle are emailed, a friend confirms, the wait passes

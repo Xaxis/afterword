@@ -451,6 +451,7 @@
       "tests": [
         "apps/web/test/plan.test.ts",
         "apps/web/test/activity.test.ts",
+        "apps/web/test/after.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
@@ -461,6 +462,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/proxy.test.ts",
+        "apps/web/test/ready.test.ts",
         "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
@@ -490,6 +492,16 @@
       "tests": []
     },
     {
+      "id": "page:/plan/[id]/after",
+      "kind": "page",
+      "entry": "apps/web/src/app/(app)/plan/[id]/after/page.tsx",
+      "reach": "http://localhost:$PORT/plan/[id]/after",
+      "area": "plan",
+      "tests": [
+        "apps/web/test/after.test.ts"
+      ]
+    },
+    {
       "id": "page:/plan/[id]/circle",
       "kind": "page",
       "entry": "apps/web/src/app/(app)/plan/[id]/circle/page.tsx",
@@ -497,6 +509,7 @@
       "area": "plan",
       "tests": [
         "apps/web/test/activity.test.ts",
+        "apps/web/test/after.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
@@ -507,6 +520,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
+        "apps/web/test/ready.test.ts",
         "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",
@@ -524,6 +538,7 @@
       "area": "plan",
       "tests": [
         "apps/web/test/activity.test.ts",
+        "apps/web/test/after.test.ts",
         "apps/web/test/answers.test.ts",
         "apps/web/test/billing.test.ts",
         "apps/web/test/entry-files.test.ts",
@@ -534,6 +549,7 @@
         "apps/web/test/notes-email.test.ts",
         "apps/web/test/notes.test.ts",
         "apps/web/test/plan.test.ts",
+        "apps/web/test/ready.test.ts",
         "apps/web/test/recovery.test.ts",
         "apps/web/test/release.test.ts",
         "apps/web/test/safeguards.test.ts",

@@ -879,6 +879,7 @@ async function tellRecipients(
                     ]
                   : []),
                 "You can read it whenever you're ready. There's no rush, and nothing in it will change.",
+                `There's also a list of what to do now, built from ${planner}'s plan, that the family can share out.`,
                 ...outsideNote,
               ]
             : [

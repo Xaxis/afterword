@@ -28,6 +28,7 @@ export default async function PlanLayout({
           count: !kept,
           notes: !kept && mine?.role !== "trusted",
           release: planner,
+          after: kept && !planner,
         }}
       />
       <div className="min-w-0 flex-1">{children}</div>

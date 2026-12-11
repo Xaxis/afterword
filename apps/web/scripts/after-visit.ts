@@ -205,6 +205,22 @@ try {
   }
   await tom.goto(`${base}${plan}`);
   await shot(tom, "tom-contents-after");
+  // What to do now: built from the plan, shared out among the family.
+  await tom.getByRole("link", { name: "See what to do now" }).click();
+  await tom.waitForURL(/\/after/);
+  await tom.getByRole("heading", { name: "What to do now" }).waitFor();
+  await shot(tom, "tom-what-now");
+  const ssa = tom.locator("#t-ssa");
+  await ssa.getByRole("button", { name: "I'll do this" }).click();
+  await ssa.getByText("You said you'd do this.").waitFor();
+  await ssa.getByRole("button", { name: "It's done" }).click();
+  await ssa.getByText(/Done by you/).waitFor();
+  await sarah.goto(`${base}${plan}/after`);
+  await sarah
+    .locator("#t-ssa")
+    .getByText(/Done by Tom Parker/)
+    .waitFor();
+  await shot(sarah, "sarah-what-now");
   await tom.goto(`${base}${plan}/s/money`);
   await shot(tom, "tom-money");
   await tom.goto(`${base}${plan}/count`);

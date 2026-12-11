@@ -144,6 +144,9 @@ try {
   await june.getByRole("button", { name: "Take over my plan" }).click();
   await june.waitForURL(/yours=1/);
   await june.getByText("This is your plan now.").waitFor();
+  // What only she can decide, so it can reach the family: nobody can confirm a death yet.
+  await june.getByRole("heading", { name: "Before your plan can reach your family" }).waitFor();
+  await june.getByText("Ask two people to be trusted contacts.").waitFor();
   await june.getByText("Your plan", { exact: true }).first().waitFor();
   await shot(june, "june-yours");
   await mailTo(TOM, /has taken over/);

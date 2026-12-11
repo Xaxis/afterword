@@ -34,6 +34,7 @@ import { countKinds, LOOK_AGAIN_DAYS, lastLooked, listItems, skipsOf } from "@/s
 import { outsideSent } from "@/server/plan/letters";
 import { notesWaiting } from "@/server/plan/notes";
 import { pagePlan } from "@/server/plan/page";
+import { readiness } from "@/server/plan/ready";
 import { canConfirm, waitingReport } from "@/server/plan/release";
 import { pausedUntil } from "@/server/plan/safeguards";
 import { type EntrySteps, entrySteps } from "@/server/plan/steps";
@@ -73,6 +74,15 @@ export default async function Contents({
     p.isPlanner && p.state === "death" ? outsideSent(p) : Promise.resolve([]),
   ]);
   const offer = p.settingUp ? await takeOverOffer(p) : null;
+  // Only once there's something to pass on: a first visit isn't the time for this.
+  const ready = all.length ? await readiness(p) : null;
+  const toDo = ready
+    ? [
+        !ready.executor && ready.toExecutor > 0 ? "executor" : null,
+        ready.trusted < 2 ? "trusted" : null,
+        ready.people > 0 && ready.nobody > 0 ? "nobody" : null,
+      ].filter((x): x is "executor" | "trusted" | "nobody" => !!x)
+    : [];
   // "Make it count", a few lines: each kind once, with the next step most of its entries share.
   const unfinished = legal.filter((l) => l.next);
   const byKind = new Map<string, EntrySteps[]>();
@@ -104,11 +114,23 @@ export default async function Contents({
   const paused = p.role === "helper" ? null : pausedUntil(p);
   const notices = (
     <>
-      {p.state === "death" && !p.isPlanner && p.member.executor ? (
-        <p className="inset mb-6 font-sans text-[1.1875rem]">
-          {owner} named you executor. What {owner} wrote down about money, property and papers is a
-          good place to start.
-        </p>
+      {p.state === "death" && !p.isPlanner ? (
+        <section aria-labelledby="h-now" className="card card-pad mb-6">
+          <h2 id="h-now" className="mb-2 flex items-center gap-3 text-h3">
+            <span className="icon-chip" aria-hidden="true">
+              <ClipboardCheck className="size-6" strokeWidth={1.75} />
+            </span>
+            What to do now
+          </h2>
+          <p className="mb-4">
+            {p.member.executor ? `${owner} named you executor. ` : ""}A list built from {owner}'s
+            plan, in the order the work comes: the funeral, the death certificates, each account.
+            Anyone in the circle can take a task on, and everyone sees what's done.
+          </p>
+          <Link href={`/plan/${id}/after`} className="button">
+            See what to do now
+          </Link>
+        </section>
       ) : null}
       {sp.yours && p.isPlanner ? (
         <div role="status" className="inset inset-ok mb-6 space-y-3 font-sans text-[1.1875rem]">
@@ -119,6 +141,9 @@ export default async function Contents({
           <p>
             From now on you decide who sees each part, and who receives what. The people who helped
             set it up are still helpers; you can change that in your circle.
+            {toDo.length
+              ? " Below are the few things only you can decide, so your plan can reach your family."
+              : ""}
           </p>
           {members.some((m) => m.status === "waiting") ? (
             <p>
@@ -355,6 +380,74 @@ export default async function Contents({
           ) : null}
         </div>
 
+        {ready && toDo.length ? (
+          <section aria-labelledby="h-ready" className="card card-pad">
+            <h2 id="h-ready" className="mb-2 flex items-center gap-3 text-h3">
+              <span className="icon-chip" aria-hidden="true">
+                <Send className="size-6" strokeWidth={1.75} />
+              </span>
+              Before your plan can reach your family
+            </h2>
+            <p className="note mb-4">Only you can decide these.</p>
+            <ul className="list-none space-y-5 p-0">
+              {toDo.includes("executor") ? (
+                <li>
+                  <p className="mb-2">
+                    <strong>Choose your executor.</strong>{" "}
+                    {ready.toExecutor === 1
+                      ? "One entry is meant for your executor"
+                      : `${ready.toExecutor} entries, like your accounts, are meant for your executor`}
+                    , and nobody is marked yet, so after you die{" "}
+                    {ready.toExecutor === 1 ? "it would" : "they would"} reach nobody.
+                  </p>
+                  {ready.willNames ? (
+                    <Link href={`/plan/${id}/circle/${ready.willNames.memberId}`}>
+                      Your will names {ready.willNames.name}: mark them as executor
+                    </Link>
+                  ) : ready.willExecutor ? (
+                    <Link href={`/plan/${id}/circle/invite`}>
+                      Your will names {ready.willExecutor}: invite them as your executor
+                    </Link>
+                  ) : ready.people ? (
+                    <Link href={`/plan/${id}/circle`}>Choose your executor in your circle</Link>
+                  ) : (
+                    <Link href={`/plan/${id}/circle/invite`}>Invite your executor</Link>
+                  )}
+                </li>
+              ) : null}
+              {toDo.includes("trusted") ? (
+                <li>
+                  <p className="mb-2">
+                    <strong>
+                      {ready.trusted === 0
+                        ? "Ask two people to be trusted contacts."
+                        : "Ask one more person to be a trusted contact."}
+                    </strong>{" "}
+                    They confirm it if you die: one tells Afterword, another confirms.{" "}
+                    {ready.trusted === 0
+                      ? "With nobody to confirm it, your family would wait twice as long, and need an obituary or the funeral home's name."
+                      : "With only one, your family would wait twice as long."}
+                  </p>
+                  <Link href={`/plan/${id}/circle/invite`}>Invite a trusted contact</Link>
+                </li>
+              ) : null}
+              {toDo.includes("nobody") ? (
+                <li>
+                  <p className="mb-2">
+                    <strong>
+                      {ready.nobody === 1
+                        ? "One entry would reach nobody"
+                        : `${ready.nobody} entries would reach nobody`}{" "}
+                      after you die.
+                    </strong>{" "}
+                    Choose who should receive {ready.nobody === 1 ? "it" : "them"}.
+                  </p>
+                  <Link href={`/plan/${id}/release#h-who`}>See what each person would receive</Link>
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        ) : null}
         {canWrite && (drafts.length || toCheck) ? (
           <section aria-labelledby="h-check" className="card card-pad">
             <h2 id="h-check" className="mb-3 flex items-center gap-3 text-h3">

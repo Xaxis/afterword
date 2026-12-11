@@ -15,6 +15,9 @@ entry now and who receives it later.
   (`inviteToTakeOver`); `/invite/<token>` then offers "Take over my plan" (`takeOver`), landing
   on `?yours=1`. `scripts/for-someone-check.ts $PORT` drives it all; `test/started-for.test.ts`
   holds the rules (no report, trusted contacts wait, a second own plan refused).
+- before it can reach the family (`readiness`, server/plan/ready.ts): a planner's contents card
+  listing a missing executor (suggested from the will entry's "Executor named in it"), fewer than
+  two trusted contacts, and entries that would reach nobody; `test/ready.test.ts`.
   Someone with no plan and no invitation goes from `/plans` straight to `/plans/new`.
   `scripts/first-visit.ts $PORT` walks a first visit on a phone (WIDTH=1280 for a computer) and
   shoots every screen in order into `.local/shots/first/`: read them as a newcomer would.

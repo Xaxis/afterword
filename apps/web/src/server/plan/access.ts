@@ -149,8 +149,17 @@ export async function openPlan(actor: Actor, userId: string, planId: string): Pr
       : null;
   const settingUp = !plan.planner_user_id && plan.release_state === "none";
   // While a plan is being set up, everything in it was written by its helpers: there's nothing of
-  // the planner's to hold back yet.
-  const settling = !settingUp && !!settlingUntil && settlingUntil.getTime() > Date.now();
+  // the planner's to hold back yet. And a helper who set it up for the planner, before they took it
+  // over, isn't new to it.
+  let settling = !settingUp && !!settlingUntil && settlingUntil.getTime() > Date.now();
+  if (settling) {
+    const [seat] = await pg()<{ accepted_at: Date | null; invited_by: string | null }[]>`
+      select accepted_at, invited_by from afterword.members
+      where plan_id = ${plan.id} and role = 'planner' and removed_at is null limit 1`;
+    if (seat?.invited_by && seat.accepted_at && member.accepted_at! <= seat.accepted_at) {
+      settling = false;
+    }
+  }
   return {
     plan,
     key,

@@ -92,6 +92,8 @@ describe("a plan started for someone else", () => {
     const asTom = await open(tom, planId);
     expect(asTom.role).toBe("helper");
     expect(asTom.settingUp).toBe(false);
+    // He set it up: he isn't a new helper waiting out a first week.
+    expect(asTom.viewer.settling).toBe(false);
     // The link works once.
     await expect(acceptInvitation(await inviteToken(june.email), june)).rejects.toMatchObject({
       status: 404,

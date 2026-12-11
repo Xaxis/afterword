@@ -410,7 +410,20 @@ and photos kept with each entry: "Margaret wrote these down for the family, and 
 Take your time: nothing in it will change." Each entry says who it was for ("Margaret chose this for
 Sarah Ellis."), never the "now" and "after" of a living plan; a letter is headed "A letter from
 Margaret", "For Sarah", and ends "Margaret wrote this on ...". "Make it count" isn't offered: its
-steps were Margaret's, to take while alive. A letter outside the circle goes three days later,
+steps were Margaret's, to take while alive. In its place, everyone in the circle gets **"What to do
+now"** (`/plan/[id]/after`, a card at the top of the contents page, and the release email says so):
+a list built from what Margaret wrote down, in the order the work comes (`afterTasks` in
+`packages/core/src/after.ts`, from research 01 section 8). In the first days: call the funeral
+home she named, order about as many certified copies of the death certificate as there are
+companies in her plan that keep one, plus two, make sure Social Security is told, find the
+original will where she said it is, tell the people on her list, see that pets and dependents are
+looked after, keep the home insured. In the first weeks: one task per bank, insurer, pension and
+debt ("Tell First Federal"), one credit bureau, bills and subscriptions, the VA for a veteran,
+licence, voter registration and passport. Then probate or the state's simpler path, the estate's
+free tax number, and the final tax return. Each has "What Margaret wrote" and an official page
+where one helps; each can be taken on ("I'll do this") and marked done ("It's done"), and everyone
+sees who. Each person sees the tasks about entries they receive, and the ones everyone needs. Then
+"What not to do" and the not-legal-advice note. A letter outside the circle goes three days later,
 opening "We're writing because Margaret Ellis has died." The plan is read-only for everyone, the planner included:
 "This plan is now kept as it was." Only a living planner can undo it (section 13).
 
@@ -711,5 +724,18 @@ someone else"**; "Your plans" always has it too, for a second parent.
 
 A planner alone in her own circle sees "Would someone like to help?" beside "Have notes already?",
 with **"Invite someone to help"**.
+
+**Before your plan can reach your family.** Once a plan has something in it, its planner's contents
+page lists, until each is done, what only she can put in place, because each fails silently
+otherwise (`readiness`, `apps/web/src/server/plan/ready.ts`):
+- "Choose your executor": entries meant for her executor (money and property, by default) would
+  reach nobody with nobody marked. If her will entry names someone in her circle, "Your will names
+  Tom Parker: mark them as executor"; if it names someone outside it, "invite them as your
+  executor".
+- "Ask two people to be trusted contacts" (or one more): one tells Afterword, another confirms;
+  without them the family waits twice as long, with an obituary or the funeral home's name.
+- "N entries would reach nobody after you die", linking to what each person would receive.
+After taking a plan over, her welcome points to this card. A helper who set the plan up before she
+took it over doesn't wait out a new helper's first week.
 
 Driven by `for-someone-check.ts`; the rules by `test/started-for.test.ts`.

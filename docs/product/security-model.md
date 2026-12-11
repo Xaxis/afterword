@@ -176,6 +176,12 @@ it is a sign of life like "I'm here". The emails carry first names and dates, no
 the planner's Claude or ChatGPT account must never stop a release (`openPlan()` checks
 `actor.via === "site"`, proven in `apps/web/test/mcp.test.ts`).
 
+**What to do now, after a death** (`apps/web/src/server/plan/after.ts`). The list is built from
+the plan for each reader, from the entries that reader receives, so a task never names an entry
+its reader couldn't open. Who took a task on and who marked it done are kept as the task's key
+("ssa", or "acct:" and an entry's id) and member ids, never content (`after_tasks`, migration
+0014). Only people in the circle, once a plan is passed on after a death; never its planner.
+
 ## One door into a plan
 
 Every route, page, server action and connector tool opens a plan through `openPlan()`
